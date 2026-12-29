@@ -109,7 +109,12 @@ fi
   echo "apt-cache policy (selected packages):"
   "${APT[@]}" policy qemu-system-x86 ovmf "${EXTRA_PKGS[@]}" 2>/dev/null | grep -E '^[a-z0-9-]+:|Candidate:' || true
   echo "# sha256  file"
-  sha256sum "$APT_DIR"/cache/archives/*.deb "$PKG_DIR"/*.deb 2>/dev/null | sort -k2
+  shopt -s nullglob
+  local_debs=("$APT_DIR"/cache/archives/*.deb "$PKG_DIR"/*.deb)
+  shopt -u nullglob
+  if [ "${#local_debs[@]}" -gt 0 ]; then
+    sha256sum "${local_debs[@]}" | sort -k2
+  fi
 } > "$ROOT/TOOL-PROVENANCE.txt"
 
 QEMU_VER=$(LD_LIBRARY_PATH="$ROOT/usr/lib/x86_64-linux-gnu:$ROOT/lib/x86_64-linux-gnu" "$ROOT/usr/bin/qemu-system-x86_64" --version 2>/dev/null | head -1 || echo "see LD_LIBRARY_PATH")

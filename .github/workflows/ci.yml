@@ -75,7 +75,9 @@ jobs:
       - name: Build test userspace + signed UKIs
         run: |
           python -m pip install "pefile"
-          KERNEL="$(ls -1 /boot/vmlinuz-* 2>/dev/null | sort -V | tail -1)"
+          # Prefer the Ubuntu generic test kernel (avoid runner Azure kernels).
+          KERNEL="$(ls -1 /boot/vmlinuz-*-generic 2>/dev/null | sort -V | tail -1)"
+          if [ -z "$KERNEL" ]; then KERNEL="$(ls -1 /boot/vmlinuz-* 2>/dev/null | sort -V | tail -1)"; fi
           if [ -z "$KERNEL" ] || [ ! -f "$KERNEL" ]; then
             echo "no kernel in /boot"; ls -l /boot; exit 1
           fi

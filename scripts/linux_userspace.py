@@ -224,6 +224,10 @@ class Env:
         if not Path(self.ukify_python).exists():
             self.ukify_python = sys.executable
         stub = QROOT / "usr" / "lib" / "systemd" / "boot" / "efi" / "linuxx64.efi.stub"
+        if not stub.exists():
+            # CI installs systemd-boot-efi from apt (/usr/lib/systemd/...).
+            host_stub = Path("/usr/lib/systemd/boot/efi/linuxx64.efi.stub")
+            stub = host_stub if host_stub.exists() else stub
         self.stub = str(stub) if stub.exists() else ""
         self.kernel = os.environ.get("UKI_KERNEL", "")
         if not self.kernel:
