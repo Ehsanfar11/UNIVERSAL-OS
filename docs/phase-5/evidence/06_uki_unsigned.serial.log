@@ -19,7 +19,7 @@ UOS_BOOT_EVENT seq=8 prev=1796cb32c68df795 event=manifest result=VALID alg=ed255
 UBM: config status=LOADED path=/EFI/UniversalOS/ubm.cfg bytes=280 signed=true
 UBM: measure pcr=8 label=manifest result=SKIPPED reason=TPM_ABSENT
 UOS_BOOT_EVENT seq=9 prev=49635292a80851bc event=measure pcr=8 label=manifest result=SKIPPED reason=TPM_ABSENT
-UBM: entry id=linux-uki os=linux mode=native strategy=chainload_signed loader=/EFI/UniversalOS/loaders/linux-uki.efi result=VALID sha256=d2c27de2885dd99b4803a96d18afe2708b1f36d510f50882370b1818e8b4f919
+UBM: entry id=linux-uki os=linux mode=native strategy=chainload_signed loader=/EFI/UniversalOS/loaders/linux-uki.efi result=VALID sha256=a2bf9b457e3912acbe7270b559c0bf622869c4fb51bb50aea521b393f6228074
 UOS_BOOT_EVENT seq=10 prev=1ebc3679542e4a7d event=entry id=linux-uki result=VALID os=linux strategy=chainload_signed
 UBM: summary entries=1 valid=1 invalid=0 disabled=0
 UOS_BOOT_EVENT seq=11 prev=243a2730f4f2fbec event=manifest_summary entries=1 valid=1 invalid=0 disabled=0

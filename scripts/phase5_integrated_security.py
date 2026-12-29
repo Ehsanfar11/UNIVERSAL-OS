@@ -503,7 +503,9 @@ def build_scenarios(files: dict[str, bytes], meta: dict) -> dict[str, dict]:
             "EFI stub: UEFI Secure Boot is enabled.",
             "Initramfs unpacking failed",
         ],
-        "expect_absent": ["LINUX_USERS:", "UOS_INIT: early initramfs pid=1", "secureboot: Secure boot enabled"],
+        # "secureboot: Secure boot enabled" and "Run /init as init process"
+        # are printed by the kernel itself, so only our userspace markers count.
+        "expect_absent": ["LINUX_USERS:", "UOS_INIT: early initramfs pid=1"],
         "expect_userspace": False,
         "expect_event_chain": False,
     }

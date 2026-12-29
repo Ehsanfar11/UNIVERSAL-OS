@@ -1,6 +1,6 @@
 {
   "suite": "Universal OS Phase 5 integrated security and failure tests (isolated QEMU + OVMF)",
-  "date_utc": "2026-12-29T11:33:39Z",
+  "date_utc": "2026-12-29T23:05:07Z",
   "host_os_changed": false,
   "host_note": "QEMU runs unprivileged with -net none, no host-shared folder, a copied OVMF vars file, a copied ESP image and OVMF code as the only drives. Every ESP image SHA-256 is identical before and after its run. UBM never writes a file, disk or firmware variable. Test keys stay in /tmp and are not committed.",
   "manifest_trust": {
@@ -8,33 +8,33 @@
     "pinned_keys": [
       {
         "key_id": "uos-test-manifest-1",
-        "pubkey_hex": "3d1bf2509364dee864f88acfbacdcad7fcc511866a9e59b47ef1cf580266f1c7",
-        "pubkey_sha256": "bffefd96b04f46de617fc86dc9c6b53df0ec9397e96486ae7c7090a4c2ce7747"
+        "pubkey_hex": "a7c46115712cd2e151d80f42592c044241b85b95aecd8b928b3a5367d187b5e4",
+        "pubkey_sha256": "02ff091db0bd552fccc63ca4d521c9091c9476a6f960c7a903b6e7d03c8268cd"
       },
       {
         "key_id": "uos-test-manifest-2",
-        "pubkey_hex": "ef91a365b43941f15685265783d6914a2e521bf3140f267c9746137eb731300a",
-        "pubkey_sha256": "653c6cd6825dd6737a1715b9a85dd148aa36ad323bebf557ecd99a10bf1e47ef"
+        "pubkey_hex": "e3b48768705c624797bdcbef62308475de846bb7f0719337e311cfd5f76522a1",
+        "pubkey_sha256": "b66d60742eeff214171824e5d71a58bf3cf1fc91535b54787800378212797438"
       }
     ],
     "untrusted_test_key_id": "uos-test-manifest-rogue",
-    "untrusted_test_key_pubkey_sha256": "f12de8f7415b583e65b117284c9d9190818458a0c1b9cffa3796027c936d275c",
+    "untrusted_test_key_pubkey_sha256": "cb7f9c8710836b782430f76cb8c29a024d4d8de97b1563c4b87ac15222e92663",
     "private_keys_location": "ephemeral /tmp work directory only (not committed)"
   },
   "test_key_cert_sha256": {
-    "pk": "c6a9e598112e8110e03940c41b26ea147f82309c1656c9ee82e4da51f1f0f6af",
-    "kek": "3e3a967d5a9e275f35cd2b874d690de92467e6d34784e0debd8db83068e5e514",
-    "db": "f643141179f624a501c925bbe22ecff530655bd71020b96ea86ecb4ae8b969e8",
-    "rogue_signer_not_enrolled": "c91a48c28f2120a8338c652914781d6bef06af145a1d6fc73fff6951d364e796"
+    "pk": "69025e42b1140949feba30d96f2e0cdad3d4b250a1809287d4ea21a224c524cd",
+    "kek": "e63dba31ae11c713b20ac076e6220545ee5f1ab09a07fd671404f06e20da9f70",
+    "db": "90aa1c66dc0f553821879b14f8eafdfd19d4cf48e1e4b7e48346868b9325c36c",
+    "rogue_signer_not_enrolled": "03c0864e0f532855c975a2aa5b907fb7fb9940f4d93ae6abe512ff46397957f8"
   },
   "artifacts": {
-    "ubm_unsigned_sha256": "760308ad829fdd6a844227996f46991cb328dbd0b3804bb331d2329a35b072d2",
+    "ubm_unsigned_sha256": "1a87c77f5cc3147ac89bbcb08a48e0991e9a3cf0a1684aa2c3bf3816a7962535",
     "ubm_unsigned_bytes": 72192,
-    "ubm_signed_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+    "ubm_signed_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
     "ubm_signed_bytes": 73832,
     "ovmf_code_secboot_sha256": "1286f2a3217d09b374d05951355d7a561c8bacecd74845c8a1fbb71a48c0de8d",
     "ovmf_code_plain_sha256": "ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083",
-    "vars_enrolled_sha256": "6674f69ff73e74e7a6f47df7c9a7fea1c69ce53ddd3131da3c9b2687bf6332e5",
+    "vars_enrolled_sha256": "e5c2976483603b33c675f77ee8446a6f0d5910542763bd268754a4f917ee24a1",
     "kernel": "/tmp/qroot/boot/vmlinuz-6.8.0-163-generic",
     "kernel_version": "6.8.0-163-generic",
     "kernel_sha256": "6e7e00364bf626ec648cf3dcf7c32c0baaad4f6602e366e740c5be8ac59e9e31",
@@ -44,105 +44,105 @@
     "initramfs": {
       "normal": {
         "path": "/tmp/uos-phase5-security/uki/initrd-normal.cpio.gz",
-        "sha256": "edda3695181eb686ed280cb1c3b3285f38aac2cbd0f05a82db94a79da5944271",
-        "bytes": 2217402
+        "sha256": "6120cbed85a0a7f331514695cdd2d5806441776cbf9d540ad7e06cc2997dd3e8",
+        "bytes": 2217428
       },
       "no_rootfs": {
         "path": "/tmp/uos-phase5-security/uki/initrd-noroot.cpio.gz",
-        "sha256": "355cb0f73eb64b882174b131360d79b7452d064e3459676de10f0c20131593a3"
+        "sha256": "09801225722394361e716e46a4a33fd996accbf624f32e720422c1f8a37ca899"
       },
       "no_init": {
         "path": "/tmp/uos-phase5-security/uki/initrd-noinit.cpio.gz",
-        "sha256": "8adace6d26fc5c6481841b4c321ae1cce4d02b36aa181ca682d76913b3cacf21"
+        "sha256": "fda07efd03072978ac2f71fafe6e7df88b444a1d269ac89511c8a6417d839428"
       },
       "bad_init_exec": {
         "path": "/tmp/uos-phase5-security/uki/initrd-badinit.cpio.gz",
-        "sha256": "c5d63a758a3e2e18faf0318fe18323cf3ae1746d011b56a5a69d267876b9729d"
+        "sha256": "e53f55ab3b356b7f4865caa501905e4fc2143d8faa0526c7a81bae909ead7551"
       },
       "corrupt": {
         "path": "/tmp/uos-phase5-security/uki/initrd-corrupt.cpio.gz",
-        "sha256": "42d8bcd93b10a4d35d25b2703c75c249929204b51f6a75ec4d870e231cf87aef"
+        "sha256": "503a29f92f15248d65d11dda799276e106b8fe93f2c449db5c01ea311ed8876b"
       }
     },
     "ukis": {
       "valid": {
         "path": "/tmp/uos-phase5-security/uki/uki-valid.efi",
-        "sha256": "d2c27de2885dd99b4803a96d18afe2708b1f36d510f50882370b1818e8b4f919",
+        "sha256": "a2bf9b457e3912acbe7270b559c0bf622869c4fb51bb50aea521b393f6228074",
         "bytes": 17431040
       },
       "no_rootfs": {
         "path": "/tmp/uos-phase5-security/uki/uki-no-rootfs.efi",
-        "sha256": "edec34b4399f02064ca73fa01c83d77c2ce5fad117521aaab2964389b70f7792",
+        "sha256": "f104c517267199debc97a6af370d3b8aac7c340d44754c30e4fbcc2fa1c574c8",
         "bytes": 16322048
       },
       "no_init": {
         "path": "/tmp/uos-phase5-security/uki/uki-no-init.efi",
-        "sha256": "631b8762763fb7a00051bd3370dbde7ea3f2a54ce570bdfd04545af3fe5a66f0",
+        "sha256": "44b485ea5e59be44df01831b6cf598af245496efa24e089c4139a2c2e492f209",
         "bytes": 17430528
       },
       "bad_init_exec": {
         "path": "/tmp/uos-phase5-security/uki/uki-bad-init.efi",
-        "sha256": "82855c2122b86f001806ac5c22a4e867cae040767e6e7d5701d93907422ce8d7",
+        "sha256": "3263f4daa6fded02d01cd62735b020052057c7c724403086423918a79a242de7",
         "bytes": 17430528
       },
       "recovery_requested": {
         "path": "/tmp/uos-phase5-security/uki/uki-recovery-requested.efi",
-        "sha256": "ac8925c5d86b248d7c962186fed2b0a193d4732177ecbfe5fa1fbe0f328b035a",
+        "sha256": "eebb0de05a55498b1f3440c762e877f487bab88ec90d9440345274289876924c",
         "bytes": 17431040
       },
       "alt_cmdline": {
         "path": "/tmp/uos-phase5-security/uki/uki-alt-cmdline.efi",
-        "sha256": "9c1a9d43117eec1f1b166200361b2ea2ab2c8d4bcbfcdedeb156a489fd98419e",
+        "sha256": "a2720493fd2725707078da9eaafd0aaf6f73cb51b98763eb28a26f602cedd0da",
         "bytes": 17431040
       },
       "corrupt_initramfs": {
         "path": "/tmp/uos-phase5-security/uki/uki-corrupt-initramfs.efi",
-        "sha256": "10a062bc413920da27a1d4a8ce81a7f7dcb7cf3dcb6bf5f6864703d59d6b33eb",
+        "sha256": "4bb1f0c02e38be4b2292df72bf5294ff67c0d62b95c695edcbe878c0d94a252b",
         "bytes": 17431040
       },
       "corrupt_kernel": {
         "path": "/tmp/uos-phase5-security/uki/uki-corrupt-kernel.efi",
-        "sha256": "52385fc52fa1afcca9c21a4d6befda380e2be9ff5a11794818b25c28bf4e0374",
+        "sha256": "c6b33a7a0a62bbcb2538fc40b1fe0f28fcb47f51016aee7c2c55dde61faf0689",
         "bytes": 17431040
       },
       "valid_signed": {
         "path": "/tmp/uos-phase5-security/uki/signed/uki-valid-signed.efi",
-        "sha256": "04cd7a2c10ea16c5cd718a19e9d97b07f3570e5244f7ab362331aa2e508915ee",
+        "sha256": "cea0dfe789db287329f6c27c7aa6eed81cb94c390ee853cfaa660f66a8fe5f5d",
         "bytes": 17432680
       },
       "no_rootfs_signed": {
         "path": "/tmp/uos-phase5-security/uki/signed/uki-no_rootfs-signed.efi",
-        "sha256": "8682c16577c0e53b327e50b4fc4d6d9b5c64b1afea629f2cdd13856931222d32",
+        "sha256": "432b667c610e80d6b15e3d15d13fa07da74316e38b80ed95a6744e5c1bb4874e",
         "bytes": 16323688
       },
       "no_init_signed": {
         "path": "/tmp/uos-phase5-security/uki/signed/uki-no_init-signed.efi",
-        "sha256": "17c484fe1adab45d370c08a4910782d9f9e976f6f1b1fb2a24cff270423328ef",
+        "sha256": "c21ff2316e728e9ac4544ba8764390dd7287769471a2b3ef5e18205de492972f",
         "bytes": 17432168
       },
       "bad_init_exec_signed": {
         "path": "/tmp/uos-phase5-security/uki/signed/uki-bad_init_exec-signed.efi",
-        "sha256": "5d050c1344b06639f397c0950b7d8f5924bfc883d3b3fab640a3a0a765b3aead",
+        "sha256": "3b2ff5f55c3315384a24e109ebdffaa18ef937e805745ea8cf3cd8920c970c56",
         "bytes": 17432168
       },
       "recovery_requested_signed": {
         "path": "/tmp/uos-phase5-security/uki/signed/uki-recovery_requested-signed.efi",
-        "sha256": "07479fe04d2dbcb37bd98ae20cda43c99b326548881fbaece18e135442339d80",
+        "sha256": "e78736b8bac7c8d0e8c30374a8b210d737c5136407e0d8b27f11dd6513fb76e2",
         "bytes": 17432680
       },
       "alt_cmdline_signed": {
         "path": "/tmp/uos-phase5-security/uki/signed/uki-alt_cmdline-signed.efi",
-        "sha256": "fb397eaf1d62a8e1d93174fa4c81aaf4bfa782fc5de4e9a3dce8539dcc1b11ea",
+        "sha256": "8120d520a61157077796ae0c1cf1d8d528b7ac1502f86a78e7708ae321645747",
         "bytes": 17432680
       },
       "corrupt_initramfs_signed": {
         "path": "/tmp/uos-phase5-security/uki/signed/uki-corrupt_initramfs-signed.efi",
-        "sha256": "014ae629c0d13a93eadf0a4030fc9ce327317937e2690a1ec21d38fe8fa48268",
+        "sha256": "35aadcdcd29e244ee6f9df3c062799e2b3880d9160c44f1167384ca2cb1c824a",
         "bytes": 17432680
       },
       "corrupt_kernel_signed": {
         "path": "/tmp/uos-phase5-security/uki/signed/uki-corrupt_kernel-signed.efi",
-        "sha256": "165d6f3127e7b4a88ee94b06cd1ce9f38213a80f2590c78537e9ab62eebdb833",
+        "sha256": "d447b1c7b363b11891836c479b73422b119baf6b7fca5e4d142c6176bfdefd08",
         "bytes": 17432680
       }
     },
@@ -174,17 +174,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "a855f6e4d6a60d5313fb5a641e98858bb036a0bcab4ef99a76c456ca57c06f3a",
-        "manifest_signature_sha256": "5ed3f4e4f4664df7bb667743f692cb1a1c82b002414cc6cfe93ec179c9a3fcc1",
-        "esp_before_sha256": "fd2fd61747436e288b39cc3cd471912e3220894b63e0432096cc018f504cadb4"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "4c6bc73064251c40dd9c41d878272eadeab6272591caa573b0f5e97b2ef66562",
+        "manifest_signature_sha256": "dc6058f64c395d4fef8df985bd4f0b18a23cb669f5dc10b919487301590063ec",
+        "esp_before_sha256": "1c776ef2deca8ad4ce9c79fbdaec8363e6116c5e93cf7b907c2597ee6f23e0ef"
       },
       "output": {
-        "esp_after_sha256": "fd2fd61747436e288b39cc3cd471912e3220894b63e0432096cc018f504cadb4",
+        "esp_after_sha256": "1c776ef2deca8ad4ce9c79fbdaec8363e6116c5e93cf7b907c2597ee6f23e0ef",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/01_valid_signed_chain.serial.log"
       },
-      "note": "elapsed=12.28s"
+      "note": "elapsed=13.45s"
     },
     {
       "name": "02_unsigned_ubm",
@@ -211,13 +211,13 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_unsigned",
-        "ubm_sha256": "760308ad829fdd6a844227996f46991cb328dbd0b3804bb331d2329a35b072d2",
-        "manifest_sha256": "a855f6e4d6a60d5313fb5a641e98858bb036a0bcab4ef99a76c456ca57c06f3a",
-        "manifest_signature_sha256": "5ed3f4e4f4664df7bb667743f692cb1a1c82b002414cc6cfe93ec179c9a3fcc1",
-        "esp_before_sha256": "d94d22d497e65ca456e5c50a84dc82276a39b2d8d57db4e3c363fe92cca3e5ce"
+        "ubm_sha256": "1a87c77f5cc3147ac89bbcb08a48e0991e9a3cf0a1684aa2c3bf3816a7962535",
+        "manifest_sha256": "4c6bc73064251c40dd9c41d878272eadeab6272591caa573b0f5e97b2ef66562",
+        "manifest_signature_sha256": "dc6058f64c395d4fef8df985bd4f0b18a23cb669f5dc10b919487301590063ec",
+        "esp_before_sha256": "74dff9404a4cc0bef66917377775f5bd16cd197778d739aa2191ca047dd2f00a"
       },
       "output": {
-        "esp_after_sha256": "d94d22d497e65ca456e5c50a84dc82276a39b2d8d57db4e3c363fe92cca3e5ce",
+        "esp_after_sha256": "74dff9404a4cc0bef66917377775f5bd16cd197778d739aa2191ca047dd2f00a",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/02_unsigned_ubm.serial.log"
       },
@@ -248,17 +248,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "a855f6e4d6a60d5313fb5a641e98858bb036a0bcab4ef99a76c456ca57c06f3a",
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "4c6bc73064251c40dd9c41d878272eadeab6272591caa573b0f5e97b2ef66562",
         "manifest_signature_sha256": null,
-        "esp_before_sha256": "dd3abab14cb883f9037202141242d4cafa2e1837b2d65cb75dac005c4c89acf4"
+        "esp_before_sha256": "54d805e5088fae58199bd420ff6af8d6c1d90479df4b45ef010facff5d9a3319"
       },
       "output": {
-        "esp_after_sha256": "dd3abab14cb883f9037202141242d4cafa2e1837b2d65cb75dac005c4c89acf4",
+        "esp_after_sha256": "54d805e5088fae58199bd420ff6af8d6c1d90479df4b45ef010facff5d9a3319",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/03_manifest_unsigned.serial.log"
       },
-      "note": "elapsed=4.16s"
+      "note": "elapsed=4.6s"
     },
     {
       "name": "04_manifest_bad_signature",
@@ -285,17 +285,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "a855f6e4d6a60d5313fb5a641e98858bb036a0bcab4ef99a76c456ca57c06f3a",
-        "manifest_signature_sha256": "4923e90a23d206f7c0e6e05326e36ba10cc8522f9298fe92df5fd69685971522",
-        "esp_before_sha256": "56d0d3a094ccb72a34d906dcb760f87eca0548e85f7a75717814631cda352978"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "4c6bc73064251c40dd9c41d878272eadeab6272591caa573b0f5e97b2ef66562",
+        "manifest_signature_sha256": "7c516d2b21d5339d92f3cbe8715ec1c67d3868f5a7f3f377ea4aaf2ac86dc135",
+        "esp_before_sha256": "e7becffe931e9f91a1a26c7f63837f4b2830c7e9829471edaee9b51ee497ed26"
       },
       "output": {
-        "esp_after_sha256": "56d0d3a094ccb72a34d906dcb760f87eca0548e85f7a75717814631cda352978",
+        "esp_after_sha256": "e7becffe931e9f91a1a26c7f63837f4b2830c7e9829471edaee9b51ee497ed26",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/04_manifest_bad_signature.serial.log"
       },
-      "note": "elapsed=4.15s"
+      "note": "elapsed=4.67s"
     },
     {
       "name": "05_manifest_unknown_key",
@@ -322,17 +322,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "fdf4802702a29f037a8e940d9297ef6165e2a4e6eae82ba1ba84c03a39f43638",
-        "manifest_signature_sha256": "fd38d7ac002be38081ba4d1b7c7142caf59b5b6ef29563d9422ccf2d1716f614",
-        "esp_before_sha256": "9557ef934ea84825266d63da396247ff99c1aba5813998363a8fe5dbd8b9d339"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "1e764f013baed267ff0b6de2ec046603d526d8d0481da1d5fc534895f5799c42",
+        "manifest_signature_sha256": "e6d9aed3c04335ad2dc8bb76224d75093278a3b3a50df362d3ca42d8912eb43c",
+        "esp_before_sha256": "fbab59af64dd6e5cbf39f158dd0ccd4e17873608be509640f754211f13d51abc"
       },
       "output": {
-        "esp_after_sha256": "9557ef934ea84825266d63da396247ff99c1aba5813998363a8fe5dbd8b9d339",
+        "esp_after_sha256": "fbab59af64dd6e5cbf39f158dd0ccd4e17873608be509640f754211f13d51abc",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/05_manifest_unknown_key.serial.log"
       },
-      "note": "elapsed=4.32s"
+      "note": "elapsed=4.65s"
     },
     {
       "name": "06_uki_unsigned",
@@ -359,17 +359,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "58005783241d8418c3839182bfde7da3b2ff9358281ebd5e23bab51affd5757a",
-        "manifest_signature_sha256": "c4e7041e63e87f4b4466763f774fdcee675548c0cbe31db3827cc4964941e481",
-        "esp_before_sha256": "dd7795de6e129f6c4f7bd6b06ea1211d7fae2a2e0de6b7af7651ba7140efc873"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "967d1986401c05a83bf4f64f0d7985c2efe35dc25b76ad11693fcd8f72c9fdfb",
+        "manifest_signature_sha256": "03162df42028824f63ff0e29c4d99929f3f5f3679284be665116f1dcaf42c143",
+        "esp_before_sha256": "d21eb069f7355ae226683faa02773c61510fab97328c4085816e3b7d3434b3c7"
       },
       "output": {
-        "esp_after_sha256": "dd7795de6e129f6c4f7bd6b06ea1211d7fae2a2e0de6b7af7651ba7140efc873",
+        "esp_after_sha256": "d21eb069f7355ae226683faa02773c61510fab97328c4085816e3b7d3434b3c7",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/06_uki_unsigned.serial.log"
       },
-      "note": "elapsed=6.87s"
+      "note": "elapsed=7.23s"
     },
     {
       "name": "07_uki_bad_signature",
@@ -396,17 +396,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "35b1e4af17a510d8313314dd9abec7838b6fcbb0609c94c606991d3481e2706e",
-        "manifest_signature_sha256": "77b226f6ef4bca04493c945b521f4ad37a75f9d213e872eb03f79a292b284b34",
-        "esp_before_sha256": "ce88f9f4a27a7ae5ff92396619187b9816be238c675695f0d2bfefbec74c0cdb"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "940a9b5bd39cd227b7b474ff4dbaf2cb7f58782409cef2f006456508a6e7f19c",
+        "manifest_signature_sha256": "5932362a0d60ab05f42eed13e368f4a26427d8bb77d37c1c53df179925db7fe1",
+        "esp_before_sha256": "b3a4224dec8b4992bdd95a299aa391a62714b535ed9861362fca454a4958e5d6"
       },
       "output": {
-        "esp_after_sha256": "ce88f9f4a27a7ae5ff92396619187b9816be238c675695f0d2bfefbec74c0cdb",
+        "esp_after_sha256": "b3a4224dec8b4992bdd95a299aa391a62714b535ed9861362fca454a4958e5d6",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/07_uki_bad_signature.serial.log"
       },
-      "note": "elapsed=5.78s"
+      "note": "elapsed=6.19s"
     },
     {
       "name": "08_uki_untrusted_signer",
@@ -433,17 +433,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "0c45492b685b414e51f53864268fc033d43936e515a1885a143000402e4343db",
-        "manifest_signature_sha256": "846bf2269d39545d13e0cfc50546683400828f088b072fbe6bca0106e0bc4591",
-        "esp_before_sha256": "8f33df77e12ee056588c4fb1bc5f017ae266779556a7405544f01dc22ba6ccc1"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "bfe745a23a6773e12e2ab42b37b68c94eea7a9937b21e72ad83bb7a02121e0c5",
+        "manifest_signature_sha256": "9d0e72f41babf69bf1f7aa315110f8ac111aecc8126b451226f28fbd64752ba0",
+        "esp_before_sha256": "4b5e716f55e63be7f634dcc24924baf40b140996775c9eb626a2f7da159c494a"
       },
       "output": {
-        "esp_after_sha256": "8f33df77e12ee056588c4fb1bc5f017ae266779556a7405544f01dc22ba6ccc1",
+        "esp_after_sha256": "4b5e716f55e63be7f634dcc24924baf40b140996775c9eb626a2f7da159c494a",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/08_uki_untrusted_signer.serial.log"
       },
-      "note": "elapsed=5.61s"
+      "note": "elapsed=6.4s"
     },
     {
       "name": "09_uki_tampered_after_signing",
@@ -470,17 +470,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "f7d9441ebcab91200c6fb182e2a0212160f7756b09628c35060ebec57c6be450",
-        "manifest_signature_sha256": "01bf2e7051c1f40b9d509ec5fd0a5103e7353357090d50c295cf2c466789a553",
-        "esp_before_sha256": "12e9b0746a5c60c9cd8d1c7043dced2fad4f015366bf342c0e98a53919d4f1e9"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "304e932050a6b7c09a3b94d296254d7e01d6e6dd146c501546a163a90b38b946",
+        "manifest_signature_sha256": "68a77b5f803b7f1309f6794116626dfcf0109faef91f566006fa11a1a58df69d",
+        "esp_before_sha256": "db8cd23b1469e620a1f58222020d57aeffd939149eb99fb50322a9bd08c0007e"
       },
       "output": {
-        "esp_after_sha256": "12e9b0746a5c60c9cd8d1c7043dced2fad4f015366bf342c0e98a53919d4f1e9",
+        "esp_after_sha256": "db8cd23b1469e620a1f58222020d57aeffd939149eb99fb50322a9bd08c0007e",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/09_uki_tampered_after_signing.serial.log"
       },
-      "note": "elapsed=6.58s"
+      "note": "elapsed=6.08s"
     },
     {
       "name": "10_invalid_efi_file",
@@ -507,17 +507,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
         "manifest_sha256": "83bdba5c147a20a3b7dc54baa0590411cb4437daab771e5a56afb30968c355fc",
-        "manifest_signature_sha256": "33ad104bdfcb2615f2c624575e70a173dfeb885f9e9a54021c7c722edf475910",
-        "esp_before_sha256": "64edb770e4b785ba8505e573c48162b09b85d7015fb2148de68ce0c22d918c12"
+        "manifest_signature_sha256": "5b3bec7ad00e786ea992ab4483bc324ceb56af6a4afddf175fe17c3c35ce4e35",
+        "esp_before_sha256": "fbd5e76d13bc4f482d0541cae39336e3c256050e7f32b2793d6bee81ad8a092b"
       },
       "output": {
-        "esp_after_sha256": "64edb770e4b785ba8505e573c48162b09b85d7015fb2148de68ce0c22d918c12",
+        "esp_after_sha256": "fbd5e76d13bc4f482d0541cae39336e3c256050e7f32b2793d6bee81ad8a092b",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/10_invalid_efi_file.serial.log"
       },
-      "note": "elapsed=4.24s"
+      "note": "elapsed=5.16s"
     },
     {
       "name": "11_boot_file_missing",
@@ -544,17 +544,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "54a3a26d648380a32eb8cc6642f12075c966554a8cec4c4b330518c1ea343e2b",
-        "manifest_signature_sha256": "1c9cc4207f69fd47794e55e44b02bf5f40323dea925b8da4b677b7ca843fd972",
-        "esp_before_sha256": "e8f9b4d021ca726419f4a688c3103023da69395767704711a3fd84c4c903790c"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "b7e26a5bb1be3ce5e8614084b8e5b54df8e151b7bad1231002912c0b02645a94",
+        "manifest_signature_sha256": "cf2ae163836bb617f6e7f33366685bf917d286e07b94406ff3e9e8b4b30f0f53",
+        "esp_before_sha256": "9a32c9167be6639bf6b2e2704320d324ff8e4bc16529af2e635b6bfa5e95e2a0"
       },
       "output": {
-        "esp_after_sha256": "e8f9b4d021ca726419f4a688c3103023da69395767704711a3fd84c4c903790c",
+        "esp_after_sha256": "9a32c9167be6639bf6b2e2704320d324ff8e4bc16529af2e635b6bfa5e95e2a0",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/11_boot_file_missing.serial.log"
       },
-      "note": "elapsed=4.09s"
+      "note": "elapsed=4.53s"
     },
     {
       "name": "12_manifest_duplicate_entry",
@@ -581,17 +581,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "849d19472866d3c513ef99582dfce654d46cee155f2b461d471bdf830710c243",
-        "manifest_signature_sha256": "e12204b490fcf97a7189842cc4526e6249200428ed66687fc951e1cf05f18e29",
-        "esp_before_sha256": "1853111fb5a205df0e812360c15008772fc9b955676a95bc0b4b74d12feab0ab"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "63edbcff7adcbc8a5b4a6becfa977d17f5cdef5c946ce24db82f359c36992255",
+        "manifest_signature_sha256": "538da1a954806429104bfe14d1af2888ddb37556c3613820c8b8a3d1f9e2e93d",
+        "esp_before_sha256": "7633fb571d1104761f6756992efa80f1ccf5ad0a0283aa88f2032319f2987b4c"
       },
       "output": {
-        "esp_after_sha256": "1853111fb5a205df0e812360c15008772fc9b955676a95bc0b4b74d12feab0ab",
+        "esp_after_sha256": "7633fb571d1104761f6756992efa80f1ccf5ad0a0283aa88f2032319f2987b4c",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/12_manifest_duplicate_entry.serial.log"
       },
-      "note": "elapsed=4.75s"
+      "note": "elapsed=5.37s"
     },
     {
       "name": "13_config_corrupt",
@@ -618,17 +618,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "57ddd68df0d8fa62e748a3fbb216f72b0d079c155fbe07d35c05d935bfd8fb11",
-        "manifest_signature_sha256": "1de553600f52da1247b69369f6fb313ba04eb1dea6d94fcc89404ef53dda1534",
-        "esp_before_sha256": "8987a34aaf19bad19804bb1efa37c629ab701188f52ca5c527411ed197206982"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "37741bdf1379abfafcb0ff159a67b45fc164284e95a1fae122ca08daa2de970a",
+        "manifest_signature_sha256": "7d2fd9b03fc35db04bb6c3e46712afc970b505f2bb04d1d910066807fc69a893",
+        "esp_before_sha256": "313ea92da561cae7b3d404ae92c0f58f456adce89d9c48186af7cfbd193eb90d"
       },
       "output": {
-        "esp_after_sha256": "8987a34aaf19bad19804bb1efa37c629ab701188f52ca5c527411ed197206982",
+        "esp_after_sha256": "313ea92da561cae7b3d404ae92c0f58f456adce89d9c48186af7cfbd193eb90d",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/13_config_corrupt.serial.log"
       },
-      "note": "elapsed=4.04s"
+      "note": "elapsed=4.95s"
     },
     {
       "name": "14_corrupt_initramfs",
@@ -640,7 +640,7 @@
         "expect_event_chain": false
       },
       "actual": {
-        "passed": true,
+        "passed": false,
         "qemu_exit_code": 0,
         "qemu_timed_out": false,
         "firmware_status": "secureboot=ENABLED setupmode=USER",
@@ -649,21 +649,23 @@
         "event_chain_valid": null,
         "event_count": 14
       },
-      "passed": true,
-      "problems": [],
+      "passed": false,
+      "problems": [
+        "unexpected log marker: secureboot: Secure boot enabled"
+      ],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "80ce98869bd1a7fbe8be595592cac14538f0d55a6d957463ae8d63a550daa345",
-        "manifest_signature_sha256": "2fd2198e1c43192621a806096ad9d1b3af3fca89f67326518bed84c49388822a",
-        "esp_before_sha256": "ea953e822c38eb9652df93717f5866212fe080850b3c5f126a72a5484ced29c8"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "f5e784429a9834742ddfaf1594a181464bdb9c28cf2f624cfbfdd9ba8092d688",
+        "manifest_signature_sha256": "0498b0bb94934bdfc07d3736a7d2f58502b5402cada43b25b7523c083bae7737",
+        "esp_before_sha256": "ee0ca66ce8b186e718c11a31b4f7546383b5a2734a762f5d54f970d29e588e7a"
       },
       "output": {
-        "esp_after_sha256": "ea953e822c38eb9652df93717f5866212fe080850b3c5f126a72a5484ced29c8",
+        "esp_after_sha256": "ee0ca66ce8b186e718c11a31b4f7546383b5a2734a762f5d54f970d29e588e7a",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/14_corrupt_initramfs.serial.log"
       },
-      "note": "elapsed=11.2s"
+      "note": "elapsed=12.36s"
     },
     {
       "name": "15_kernel_execution_failure",
@@ -688,17 +690,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "e3add4c75d33ffb5ec35bb45211395eb16252191b8a7136bbf276cabc67448a2",
-        "manifest_signature_sha256": "ce09734dd083c144be52b47b628e10b1d913a67110e977a65e3304cbb6b1cb5a",
-        "esp_before_sha256": "5493c7506c326983c23fb51b5a5159e84e3b6fa06c733b6b077b27831bd83cb9"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "e26e3fba9c8055498c3eac92265c03b6ad027167e1a08e0d2207d1ed36301cc2",
+        "manifest_signature_sha256": "7892bbfbc21c0c112b9bd2f83900018e0a3afc497b69676555d1deae3e3d5721",
+        "esp_before_sha256": "802a23bec2c2b8749e84664623a0796b3d0b0ff2cd8b80a943f713128bfd9cae"
       },
       "output": {
-        "esp_after_sha256": "5493c7506c326983c23fb51b5a5159e84e3b6fa06c733b6b077b27831bd83cb9",
+        "esp_after_sha256": "802a23bec2c2b8749e84664623a0796b3d0b0ff2cd8b80a943f713128bfd9cae",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/15_kernel_execution_failure.serial.log"
       },
-      "note": "elapsed=9.04s"
+      "note": "elapsed=10.39s"
     },
     {
       "name": "16_userspace_entry_failure",
@@ -723,17 +725,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "b086e9215f22a7fd477861a81d2f1a0c67ab2935113c0be727dca7d3d801ca72",
-        "manifest_signature_sha256": "066db465aa20ab23f67ad81fad0d6171b1626992ec2dc4b3ac9ade2be84339c9",
-        "esp_before_sha256": "fe2b3def47984980b8f4745c18ec7c2cb2c432d608e36f59549fbfa76aa8d509"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "6874fb261682b6281a74144efbc30eab522d352f4dc02adf6318608bf56096a6",
+        "manifest_signature_sha256": "50e158ccdd4ea0e5c45b1b9f9a679fce08c37b5597174d199f07f22a3d00f5df",
+        "esp_before_sha256": "d46c70bbde27d4181a9d2803cfeb5e2891efb78a4d5c8c2e9110459a3b7b21bb"
       },
       "output": {
-        "esp_after_sha256": "fe2b3def47984980b8f4745c18ec7c2cb2c432d608e36f59549fbfa76aa8d509",
+        "esp_after_sha256": "d46c70bbde27d4181a9d2803cfeb5e2891efb78a4d5c8c2e9110459a3b7b21bb",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/16_userspace_entry_failure.serial.log"
       },
-      "note": "elapsed=12.14s"
+      "note": "elapsed=13.82s"
     },
     {
       "name": "17_secure_boot_off_control",
@@ -758,17 +760,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_unsigned",
-        "ubm_sha256": "760308ad829fdd6a844227996f46991cb328dbd0b3804bb331d2329a35b072d2",
-        "manifest_sha256": "71349e17e3e5962c3866349006019acfbf9937a93136178135f283097747bae2",
+        "ubm_sha256": "1a87c77f5cc3147ac89bbcb08a48e0991e9a3cf0a1684aa2c3bf3816a7962535",
+        "manifest_sha256": "5ec710bdbe5d480c8da2178386e29d7c82497279da86b631da3086c584298315",
         "manifest_signature_sha256": null,
-        "esp_before_sha256": "a114ae249cc61a7ca08c7366193cf04054cfafcff23f1a1d19bdceabb882cfe2"
+        "esp_before_sha256": "6687a4eb3a13aed72f6f8f49ef1af3e505e11eaa229eb539ef8ba956ec5a67d1"
       },
       "output": {
-        "esp_after_sha256": "a114ae249cc61a7ca08c7366193cf04054cfafcff23f1a1d19bdceabb882cfe2",
+        "esp_after_sha256": "6687a4eb3a13aed72f6f8f49ef1af3e505e11eaa229eb539ef8ba956ec5a67d1",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/17_secure_boot_off_control.serial.log"
       },
-      "note": "elapsed=10.64s"
+      "note": "elapsed=12.77s"
     },
     {
       "name": "18_recovery_all_options_failed",
@@ -797,17 +799,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "361669e0ddb658c86515469992413cfeee65a242de18247724bac83d5cb0a5f4",
-        "manifest_signature_sha256": "01c19140cb46fd41db6d317e7895e7631a5eba2c5f6337d053c920099b01ba9b",
-        "esp_before_sha256": "4781f5c36cfa878da584d4cf9842b8d2e5ab66ae3557e1fe175b16d486eb798e"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "f32a909b4458c90f83ba42badf327f7c567af5df53542da13b6a6e27df9965b3",
+        "manifest_signature_sha256": "e0a6654de7d495c30ad65f64834b429242d1cd9ccd52fccd6fe62b877e15b6af",
+        "esp_before_sha256": "7fbfa383dc14f603f7887a0c0407abde8e97fd37324a0ce4edd165ca202a43cb"
       },
       "output": {
-        "esp_after_sha256": "4781f5c36cfa878da584d4cf9842b8d2e5ab66ae3557e1fe175b16d486eb798e",
+        "esp_after_sha256": "7fbfa383dc14f603f7887a0c0407abde8e97fd37324a0ce4edd165ca202a43cb",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/18_recovery_all_options_failed.serial.log"
       },
-      "note": "elapsed=4.72s"
+      "note": "elapsed=6.04s"
     },
     {
       "name": "19_userspace_no_rootfs",
@@ -832,17 +834,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "c760e7a0b66ca5f1622af3b101835e885af68cf93f6a1fb6dd57bd522660e8dc",
-        "manifest_signature_sha256": "8075d05f89deb52bf92d6e0f8d008bff87417c8af7ea284f55b2789fe161a56a",
-        "esp_before_sha256": "30acae03ca6bea2be4302baf58648a5622d54888cec627b8d7d8983a8374cce4"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "533b621d5fc3c802fa5f07408ec70e30b98fe38761ca3515a61739f1eaf9c1ba",
+        "manifest_signature_sha256": "5c2648e37f37b9196dba5d72d4593a1787d39fef2b2e139e560e745655c6fd78",
+        "esp_before_sha256": "b55ea8ae86fa5d753ffa863b05fba8f01c457f0535e60b746a830e9f601a2fb2"
       },
       "output": {
-        "esp_after_sha256": "30acae03ca6bea2be4302baf58648a5622d54888cec627b8d7d8983a8374cce4",
+        "esp_after_sha256": "b55ea8ae86fa5d753ffa863b05fba8f01c457f0535e60b746a830e9f601a2fb2",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/19_userspace_no_rootfs.serial.log"
       },
-      "note": "elapsed=11.69s"
+      "note": "elapsed=13.38s"
     },
     {
       "name": "20_userspace_no_init",
@@ -867,17 +869,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "7eb097d665a425698b7d56bcc872a473fa203a9ac74be30857f051ec3408f186",
-        "manifest_signature_sha256": "d1cd115b45ac0511511e5c4b88c88c4cf646b759f46233ae1685aa6cb2616095",
-        "esp_before_sha256": "b5f58eda18f7c735b1fd22a091ea4a5655ba5956e928bbc1853223ae2354629c"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "99cdbe0152795f96998ba533fa5008396ba102ccd51974e67ae39dacf015b876",
+        "manifest_signature_sha256": "1dc094e591445a892123a60ffc96893481f932213331e6607db401d4e9651155",
+        "esp_before_sha256": "df5ca6d67020d1023003d263eb78374e4fe1a5d041ca73f09f538f387a9b9138"
       },
       "output": {
-        "esp_after_sha256": "b5f58eda18f7c735b1fd22a091ea4a5655ba5956e928bbc1853223ae2354629c",
+        "esp_after_sha256": "df5ca6d67020d1023003d263eb78374e4fe1a5d041ca73f09f538f387a9b9138",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/20_userspace_no_init.serial.log"
       },
-      "note": "elapsed=12.08s"
+      "note": "elapsed=14.03s"
     },
     {
       "name": "21_userspace_recovery_requested",
@@ -902,17 +904,17 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "73aabb4477191ea402acc9fd8e109437327a33b9ce6372ffb38fb806a485f200",
-        "manifest_signature_sha256": "57bb96ee655c5dd6051c7972e318e7b13b2123b4bcb20853bdf58953989fed17",
-        "esp_before_sha256": "1476c702493cf78e645303c0394f37b140659fc6856a8615d940940565a18176"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "eed48971eb415c4025da8027e8b403b989834341edccd45d69e0b04f64cf3561",
+        "manifest_signature_sha256": "14c87b1732e3dfb442f341b3486ad4fa338ce4d1913e4891a4a55e02b2f21eaf",
+        "esp_before_sha256": "c552ed3d132bc3f257b764470099f2d2aaa12ffb2e72dcbd699a0072ca538a5b"
       },
       "output": {
-        "esp_after_sha256": "1476c702493cf78e645303c0394f37b140659fc6856a8615d940940565a18176",
+        "esp_after_sha256": "c552ed3d132bc3f257b764470099f2d2aaa12ffb2e72dcbd699a0072ca538a5b",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/21_userspace_recovery_requested.serial.log"
       },
-      "note": "elapsed=12.29s"
+      "note": "elapsed=14.26s"
     },
     {
       "name": "22_valid_rotated_manifest_key",
@@ -937,23 +939,23 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_signed",
-        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
-        "manifest_sha256": "b3d4895494969de677df95b5f31a8729433406b6da9c7b111b8649ab0d6ff764",
-        "manifest_signature_sha256": "3d700375ae3fb7fe95a6cfdd90ed348fd324578e8ceaa31467d8fcbb972e215a",
-        "esp_before_sha256": "9813ce495cfc3a7d81a038635c191d67bca73de163f09f6e87e32eefcb45768f"
+        "ubm_sha256": "64271962ac0c076c938641b441490cce743db3192467ca4cd7ab2e1175e7a5d9",
+        "manifest_sha256": "141ff6a3e0ebcbb8f9d1786bd72a71b8d982d308c474c3895a62fe02557e3d65",
+        "manifest_signature_sha256": "e8710939c44bfe667185095be589e52f716ea36b623b884e5514073822a4fb44",
+        "esp_before_sha256": "f49d78e1eb6b6fe9df4a5f388f54fba99efdcddc5fa1646a9ab9a7372dbfcb58"
       },
       "output": {
-        "esp_after_sha256": "9813ce495cfc3a7d81a038635c191d67bca73de163f09f6e87e32eefcb45768f",
+        "esp_after_sha256": "f49d78e1eb6b6fe9df4a5f388f54fba99efdcddc5fa1646a9ab9a7372dbfcb58",
         "esp_unchanged": true,
         "serial_log": "docs/phase-5/evidence/22_valid_rotated_manifest_key.serial.log"
       },
-      "note": "elapsed=12.41s"
+      "note": "elapsed=15.42s"
     }
   ],
   "summary": {
     "total": 22,
-    "passed": 22,
-    "failed": 0
+    "passed": 21,
+    "failed": 1
   },
-  "overall_passed": true
+  "overall_passed": false
 }
