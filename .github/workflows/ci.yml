@@ -84,6 +84,11 @@ jobs:
               echo "no kernel in /boot"; ls -l /boot; exit 1
             fi
             echo "using kernel: $KERNEL"
+            # /boot is root-only on the runner; copy the kernel to a readable path.
+            mkdir -p /tmp/kernel-test
+            cp "$KERNEL" "/tmp/kernel-test/$(basename "$KERNEL")"
+            chmod 644 "/tmp/kernel-test/$(basename "$KERNEL")"
+            KERNEL="/tmp/kernel-test/$(basename "$KERNEL")"
             UKI_KERNEL="$KERNEL" python3 scripts/linux_userspace.py --out /tmp/uos-linux-userspace --sign --manifest-key
           } 2>&1 | tee /tmp/linux-uki-build.log
       - name: Upload UKI build log
