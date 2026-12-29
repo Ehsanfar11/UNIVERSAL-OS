@@ -25,8 +25,10 @@ only): hand-written Ed25519/SHA-512 replaced by maintained `ed25519-dalek`
 strict verification and `sha2` (no_std), manifest `serial` anti-rollback,
 key rotation/revocation tests, TPM 2.0 measured boot into PCR 8 with virtual
 `swtpm` (UBM image, policy, manifest and UKI measured; guest reads PCR 8 and
-matches the event ledger), UBM hardening scenarios (path traversal, priority,
-replaced file, missing/oversized config, recovery cannot bypass signature),
+matches the event ledger; absent TPM continues unmeasured, present-TPM
+command failure fails closed into recovery), UBM hardening scenarios (path
+traversal, priority, replaced file, missing/oversized config, recovery cannot
+bypass signature),
 and a real Ubuntu 24.04.5 base guest booted behind the signed UBM + signed
 UKI chain under Secure Boot + virtual TPM. Final isolated results: 100 Rust
 tests, 22/22 Phase 5, 13/13 Phase 6, 6/6 Secure Boot + UKI, 5/5 OVMF proof,

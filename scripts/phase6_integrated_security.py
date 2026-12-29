@@ -201,7 +201,17 @@ def run_qemu(
     try:
         if tpm_mode == "fail":
             proc = subprocess.Popen(cmd, env=tools.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-            time.sleep(0.7)
+            # Wait until OVMF has started UBM (serial log shows the UBM banner),
+            # then kill swtpm so the TPM fails in the middle of UBM. Killing it
+            # at a fixed early time can hang OVMF's TPM init on slow runners.
+            kill_deadline = time.monotonic() + 30.0
+            while time.monotonic() < kill_deadline and proc.poll() is None:
+                try:
+                    if serial.exists() and "UBM: start build=" in serial.read_text(encoding="utf-8", errors="replace"):
+                        break
+                except OSError:
+                    pass
+                time.sleep(0.1)
             if sw is not None and sw.poll() is None:
                 sw.kill()
                 tpm_info["swtpm_killed"] = True
@@ -340,12 +350,14 @@ def main() -> int:
             "expect_absent": ["UBM: measure pcr=8 label=ubm_policy sha256=", "UBM: recovery status="],
         },
         "p6_04_tpm_failure_injection": {
-            "description": "swtpm killed mid-boot: TPM unavailable, UBM logs it and boot still completes",
+            "description": "swtpm killed after UBM starts: TPM command fails, UBM fails closed into recovery",
             "tpm": "fail", "ubm": "ubm_base", "uki": "uki_valid",
             "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], MIN_SERIAL),
-            "sign_key": "old", "expect_userspace": True, "tpm_failure": True,
-            "expect_present": ["UBM: start build=ubm-p6-1"],
-            "expect_absent": ["UBM_PANIC", "UBM: recovery status="],
+            "sign_key": "old", "expect_userspace": False, "tpm_failure": True,
+            "expect_present": ["UBM: start build=ubm-p6-1", "UBM: tpm status=PRESENT",
+                               "result=FAIL tcg2_status=",
+                               "UBM: exit action=reset_cold mode=recovery"],
+            "expect_absent": ["UBM_PANIC", "LINUX_USERS: REACHED", "Run /init as init process"],
         },
         "p6_05_manifest_rollback_rejected": {
             "description": "validly signed manifest with serial 2 below pinned minimum 5 is rejected",

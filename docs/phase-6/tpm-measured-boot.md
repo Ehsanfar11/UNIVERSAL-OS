@@ -60,14 +60,18 @@ event ledger makes the recomputed PCR not match the recorded PCR.
 | Scenario | Result |
 |---|---|
 | `p6_03_tpm_absent_control` — no `-tpmdev` | `UBM: tpm status=ABSENT`, all `measure ... SKIPPED`, guest prints `LINUX_TPM: pcr8=UNAVAILABLE`, valid chain still boots to userspace |
-| `p6_04_tpm_failure_injection` — swtpm killed 0.7 s after QEMU start | OVMF detects no usable TPM; UBM logs `tpm status=ABSENT` + `SKIPPED`; boot completes to userspace; no panic, no hang |
+| `p6_04_tpm_failure_injection` — swtpm killed after `UBM: start` appears on serial | TPM was `PRESENT`; first two measurements are `result=OK`; then `PCR_Extend` fails (`result=FAIL tcg2_status=0x8000000000000003`) and UBM fails closed into recovery (`reset_cold mode=recovery`); UKI is not started; no panic, no hang |
 | PCR mismatch (verifier negative test) | tampered ledger detected: recomputed PCR != recorded PCR |
 | Tap `p6_01` / `p6_02` TPM present, Secure Boot on | 4 `result=OK` measurements, PCR match |
 
-`p6_04` verified TPM unavailability handling (firmware disables TPM, boot
-continues logged). A TPM that answers `Startup` but fails a later
-`PCR_Extend` would hit the `result=FAIL` path in `measure()`; that exact
-mid-operation failure was not injected.
+Past TPM handling differs by condition: a TPM that is **absent** at
+firmware level lets UBM continue unmeasured (logged `ABSENT`/`SKIPPED`,
+`p6_03`); a TPM that is **present but fails a command** makes UBM fail
+closed into recovery (`p6_04`). Earlier Phase 6 runs killed swtpm 0.7 s after
+QEMU start, so OVMF saw no TPM at all and boot continued; the harness now
+kills swtpm after the UBM banner, which injects a real mid-operation
+`PCR_Extend` failure. Killing swtpm before OVMF initialises the TPM could
+hang OVMF on slow CI runners, so the timing is tied to the serial banner.
 
 ## 4. Secure Boot vs Measured Boot vs Remote Attestation
 
@@ -91,7 +95,7 @@ attestation key, a nonce and a verifier, and a real hardware TPM.
 - No sealing / unsealing (e.g. LUKS/TPM keys) and no TPM NV counter.
 - TCG2 event header must match the packed UEFI layout; this was verified in
   OVMF 2024.02 only.
-- TPM failure injection was tested as "swtpm killed mid-boot" (observed:
-  firmware disabled TPM → UBM logs ABSENT); a TPM that fails only at a later
-  command was not injected.
+- TPM failure injection covers a killed `swtpm` during UBM measurements
+  (observed: `PRESENT` → OK → FAIL → fail-closed recovery). A TPM that
+  returns garbage or a different TCG2 status code was not separately tested.
 - Virtual TPM results must never be reported as hardware TPM validation.

@@ -90,7 +90,7 @@ matches its 20 s timeout rule from Phase 4/5).
 | p6_01_tpm_valid_pcr_match | 0 | SIGNED | BOOTED | present, 4 events, PCR 8 match `b773d13b...44fb` | PASS |
 | p6_02_changed_uki_changes_pcr | 0 | SIGNED | BOOTED | present, PCR 8 `eb9df15a...9b16` ≠ baseline | PASS |
 | p6_03_tpm_absent_control | 0 | SIGNED | BOOTED | ABSENT/SKIPPED, guest `pcr8=UNAVAILABLE` | PASS |
-| p6_04_tpm_failure_injection | 0 | SIGNED | BOOTED | swtpm killed mid-boot → ABSENT, boot continues | PASS |
+| p6_04_tpm_failure_injection | 0 | SIGNED | not started (recovery) | TPM PRESENT, swtpm killed after UBM start → 2×OK then `result=FAIL tcg2_status=0x8000000000000003` → fail-closed recovery | PASS |
 | p6_05_manifest_rollback_rejected | 0 | REJECTED `E_MANIFEST_ROLLBACK` | not started | n/a | PASS |
 | p6_06_revoked_key_rejected | 0 | REJECTED `E_MANIFEST_UNKNOWN_KEY` | not started | n/a | PASS |
 | p6_07_rotated_key_accepted | 0 | SIGNED (key `new`) | BOOTED | n/a | PASS |
@@ -142,7 +142,7 @@ Vocabulary: `implemented`, `tested`, `passed`, `failed`, `blocked`, `untested`.
 | PCR read-back from guest and reconciliation with event ledger | passed |
 | Changed boot file changes PCR measurement | passed |
 | TPM absent control (boot continues, logged) | passed |
-| TPM failure injection (swtpm killed mid-boot, boot completes) | passed |
+| TPM failure injection (swtpm killed after UBM start; present TPM fails → fail closed into recovery) | passed |
 | TPM present-but-command-fails mid-operation injection | untested |
 | Hardware TPM 2.0 / firmware PCRs 0–7 / remote attestation | untested / blocked |
 | UBM fail-closed paths, path traversal, priority, oversized/missing config, replaced file | passed |
