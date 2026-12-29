@@ -74,15 +74,25 @@ jobs:
             openssl linux-image-virtual
       - name: Build test userspace + signed UKIs
         run: |
-          python -m pip install "pefile"
-          # Prefer the Ubuntu generic test kernel (avoid runner Azure kernels).
-          KERNEL="$(ls -1 /boot/vmlinuz-*-generic 2>/dev/null | sort -V | tail -1)"
-          if [ -z "$KERNEL" ]; then KERNEL="$(ls -1 /boot/vmlinuz-* 2>/dev/null | sort -V | tail -1)"; fi
-          if [ -z "$KERNEL" ] || [ ! -f "$KERNEL" ]; then
-            echo "no kernel in /boot"; ls -l /boot; exit 1
-          fi
-          echo "using kernel: $KERNEL"
-          UKI_KERNEL="$KERNEL" python3 scripts/linux_userspace.py --out /tmp/uos-linux-userspace --sign --manifest-key
+          set -o pipefail
+          {
+            python -m pip install "pefile"
+            # Prefer the Ubuntu generic test kernel (avoid runner Azure kernels).
+            KERNEL="$(ls -1 /boot/vmlinuz-*-generic 2>/dev/null | sort -V | tail -1)"
+            if [ -z "$KERNEL" ]; then KERNEL="$(ls -1 /boot/vmlinuz-* 2>/dev/null | sort -V | tail -1)"; fi
+            if [ -z "$KERNEL" ] || [ ! -f "$KERNEL" ]; then
+              echo "no kernel in /boot"; ls -l /boot; exit 1
+            fi
+            echo "using kernel: $KERNEL"
+            UKI_KERNEL="$KERNEL" python3 scripts/linux_userspace.py --out /tmp/uos-linux-userspace --sign --manifest-key
+          } 2>&1 | tee /tmp/linux-uki-build.log
+      - name: Upload UKI build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-uki-build-log
+          path: /tmp/linux-uki-build.log
+          if-no-files-found: ignore
       - name: Verify signatures
         run: |
           OUT=/tmp/uos-linux-userspace/work
