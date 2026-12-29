@@ -495,12 +495,15 @@ def build_scenarios(files: dict[str, bytes], meta: dict) -> dict[str, dict]:
         "sign_key": "manifest1",
         "files": {"uki_corrupt_initramfs_signed": UKI_ESP_PATH},
         "expect_exit": 0,
+        # The exact panic text depends on how much of the gzip stream the
+        # kernel can decode (VFS mount panic vs "No working init found"), and
+        # the kernel itself prints "Run /init as init process" while probing
+        # fallback init paths. Require the unpack failure and no userspace.
         "expect_present": [
             "EFI stub: UEFI Secure Boot is enabled.",
             "Initramfs unpacking failed",
-            "Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)",
         ],
-        "expect_absent": ["LINUX_USERS:", "UOS_INIT: early initramfs pid=1", "Run /init as init process"],
+        "expect_absent": ["LINUX_USERS:", "UOS_INIT: early initramfs pid=1", "secureboot: Secure boot enabled"],
         "expect_userspace": False,
         "expect_event_chain": False,
     }
