@@ -1,6 +1,6 @@
 {
   "suite": "Universal OS Phase 6 Ubuntu 24.04 base guest (isolated QEMU + OVMF + swtpm)",
-  "date_utc": "2026-12-29T11:36:32Z",
+  "date_utc": "2026-12-29T23:25:57Z",
   "ubuntu_source": {
     "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.5-base-amd64.tar.gz",
     "tarball_sha256": "e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86",
@@ -12,22 +12,22 @@
     "rootfs_bytes": 108538328,
     "initrd": {
       "path": "/tmp/uos-ubuntu-guest/ubuntu-initrd.cpio.gz",
-      "sha256": "b48cc00df915e518fd3135f344fe534e6ea6281b917536a39d43326fac46f8c1",
-      "bytes": 30040260
+      "sha256": "bbcaea35c5608b7df504fa4d11bb7a5e972e4ea000851abf3514f46467d72de4",
+      "bytes": 30007720
     },
     "uki_unsigned": {
       "path": "/tmp/uos-ubuntu-guest/ubuntu-uki.efi",
-      "sha256": "10aa99bbb6155d034b3ab4bae497a2c9483086de85620059c04aa26b7dd62251",
-      "bytes": 45254144
+      "sha256": "0fa2baff99aba95838d8cebccf76817803cd08c11feb466807ecab6279ddd965",
+      "bytes": 45221376
     }
   },
   "artifacts": {
-    "ubm_unsigned_sha256": "96145903ed044f09c53e3a9b15356f9cc59c2c410cb073363ffb58e471336d59",
-    "ubm_signed_sha256": "362e2007aad0ac07060efd7883d910bc1f2fd91dcc3466a7e60e556880cb75e9",
-    "ubuntu_uki_signed_sha256": "e797a82aba633c47187d8900752723b50a65cf62d54fc7721f33d891345c86a8",
-    "ubuntu_uki_signed_bytes": 45255784,
-    "manifest_sha256": "8f1df1e3c651f4bf52e4bffda3236c271f9c8313ab2fe139f56693b3adb5ce09",
-    "manifest_signature_sha256": "0fba5d2c875e4e22ead813896f1005e0e235742c831060d320bf60f5b0685dd8",
+    "ubm_unsigned_sha256": "12a120d6a472edc6ddab275ccb955a59d23a8421896fe1fb56a6942f3abab1a9",
+    "ubm_signed_sha256": "57a44726d12dbb89a1487681f54611aee4307fbee6af80a07a4a65dd903aef92",
+    "ubuntu_uki_signed_sha256": "b761c88983f7294593882cd0b8b0ec614074b6cdf78af5839785d23e0ba5710f",
+    "ubuntu_uki_signed_bytes": 45223016,
+    "manifest_sha256": "cf0eee2bfdea77c5ef8379c441d304f13e8ad2654a192c5c86d7d144e32be772",
+    "manifest_signature_sha256": "66b1ba73ec630fdc75937f813cfd97aa129353d44490c18fa5ba91d9bdd21bae",
     "kernel": "/tmp/qroot/boot/vmlinuz-6.8.0-163-generic",
     "kernel_sha256": "6e7e00364bf626ec648cf3dcf7c32c0baaad4f6602e366e740c5be8ac59e9e31",
     "systemd_stub_sha256": "f3ff12dda94ade395e46c69b542a6e731d19e2be63995c63f8929ad17546b0d0",
@@ -37,14 +37,14 @@
     "secure_boot": true,
     "tpm_mode": "present (swtpm virtual TPM 2.0)",
     "qemu_exit_code": 0,
-    "esp_before_sha256": "d4762a31548d682e0c1220fbbd6ec83a500b7ee1548f1de4a5e4c789c9ecf523",
-    "esp_after_sha256": "d4762a31548d682e0c1220fbbd6ec83a500b7ee1548f1de4a5e4c789c9ecf523",
+    "esp_before_sha256": "3b0ec745e7cf23f7e7e775f7559678605620aeeb6c4759b5a0d9889aa55a01cb",
+    "esp_after_sha256": "3b0ec745e7cf23f7e7e775f7559678605620aeeb6c4759b5a0d9889aa55a01cb",
     "esp_unchanged": true,
     "event_chain_valid": true,
     "event_chain_events": 4,
     "pcr8": {
-      "expected_pcr8": "50f14561eaf67bf974dd62960ee19624d0a901f137935a707552b4001e45a87b",
-      "actual_pcr8": "50f14561eaf67bf974dd62960ee19624d0a901f137935a707552b4001e45a87b",
+      "expected_pcr8": "8c9b9039b51f9402ee3becd0dbe216801101b02a7fb879ec14cec79b6bbc6c2c",
+      "actual_pcr8": "8c9b9039b51f9402ee3becd0dbe216801101b02a7fb879ec14cec79b6bbc6c2c",
       "match": true,
       "measured_events": [
         {
@@ -54,24 +54,24 @@
         },
         {
           "label": "ubm_image",
-          "sha256": "362e2007aad0ac07060efd7883d910bc1f2fd91dcc3466a7e60e556880cb75e9",
+          "sha256": "57a44726d12dbb89a1487681f54611aee4307fbee6af80a07a4a65dd903aef92",
           "result": "OK"
         },
         {
           "label": "manifest",
-          "sha256": "8f1df1e3c651f4bf52e4bffda3236c271f9c8313ab2fe139f56693b3adb5ce09",
+          "sha256": "cf0eee2bfdea77c5ef8379c441d304f13e8ad2654a192c5c86d7d144e32be772",
           "result": "OK"
         },
         {
           "label": "uki",
-          "sha256": "e797a82aba633c47187d8900752723b50a65cf62d54fc7721f33d891345c86a8",
+          "sha256": "b761c88983f7294593882cd0b8b0ec614074b6cdf78af5839785d23e0ba5710f",
           "result": "OK"
         }
       ],
       "measured_count": 4
     },
     "serial_log": "docs/phase-6/evidence/p6_14_ubuntu_guest.serial.log",
-    "note": "elapsed=40.88s"
+    "note": "elapsed=40.15s"
   },
   "recovery_case": {
     "description": "signed Ubuntu UKI with corrupted initramfs: kernel fails, no userspace, chain not bypassed",
@@ -80,7 +80,7 @@
     "qemu_exit_code": 0,
     "event_chain_valid": true,
     "serial_log": "docs/phase-6/evidence/p6_15_ubuntu_corrupt_rootfs.serial.log",
-    "corrupt_uki_signed_sha256": "df47ebe72b69f4cf9b0c7777cadfd3b003af6638397d7295f47c66d3d953a4cc"
+    "corrupt_uki_signed_sha256": "2038fccef0d9e5cbc9b8c66e2621fb274dd64615c5fa0ef88628690648756596"
   },
   "passed": true,
   "problems": []

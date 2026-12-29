@@ -28,14 +28,14 @@ networking, graphics and an installed disk root are not tested.
 | busybox | BusyBox v1.36.1 (Ubuntu 1:1.36.1-6ubuntu3.1) | — |
 | QEMU / OVMF | QEMU 8.2.2; OVMF 2024.02 (`secboot` sha256 `1286f2a3...`, `plain` `ad23261d...`) | — |
 | swtpm / tpm2-tools | swtpm 0.7.3; tpm2-tools 5.6 | — |
-| Diagnostic initramfs (normal) | sha256 `edda3695181eb686ed280cb1c3b3285f38aac2cbd0f05a82db94a79da5944271` | 2 217 402 B |
-| Diagnostic UKI valid (unsigned) | sha256 `d2c27de2885dd99b4803a96d18afe2708b1f36d510f50882370b1818e8b4f919` | 17 431 040 B |
-| Diagnostic UKI valid (signed) | sha256 `04cd7a2c10ea16c5cd718a19e9d97b07f3570e5244f7ab362331aa2e508915ee` | 17 432 680 B |
-| Ubuntu 24.04 base initramfs | sha256 `b48cc00df915e518fd3135f344fe534e6ea6281b917536a39d43326fac46f8c1` (changes between runs because directory timestamps are in the cpio) | 30 040 260 B |
+| Diagnostic initramfs (normal) | sha256 `03440b5768401300cb5ec481c3c9bd1f97f67b3fd7596373f01dc7d8421a8762` | 2 217 427 B |
+| Diagnostic UKI valid (unsigned) | sha256 `b8d7619cc1d9e0dfa22142bb5a2ac3f7bb115cd1208e078137afce991df2df4f` | 17 431 040 B |
+| Diagnostic UKI valid (signed) | sha256 `9e77f0b532d710d01739e821811a5b8dbc85d8ff832b358dd6f294df66596081` | 17 432 680 B |
+| Ubuntu 24.04 base initramfs | sha256 `bbcaea35c5608b7df504fa4d11bb7a5e972e4ea000851abf3514f46467d72de4` (changes between runs because directory timestamps are in the cpio) | 30 007 720 B |
 | Ubuntu root filesystem (unpacked) | 108 538 328 bytes | 78 MiB |
-| Ubuntu UKI (unsigned) | sha256 `10aa99bbb6155d034b3ab4bae497a2c9483086de85620059c04aa26b7dd62251` | 45 254 144 B |
-| Ubuntu UKI (signed) | sha256 `e797a82aba633c47187d8900752723b50a65cf62d54fc7721f33d891345c86a8` | 45 255 784 B |
-| Ubuntu signed UBM | sha256 `362e2007aad0ac07060efd7883d910bc1f2fd91dcc3466a7e60e556880cb75e9` (unsigned `96145903ed044f09c53e3a9b15356f9cc59c2c410cb073363ffb58e471336d59`) | — |
+| Ubuntu UKI (unsigned) | sha256 `0fa2baff99aba95838d8cebccf76817803cd08c11feb466807ecab6279ddd965` | 45 221 376 B |
+| Ubuntu UKI (signed) | sha256 `b761c88983f7294593882cd0b8b0ec614074b6cdf78af5839785d23e0ba5710f` | 45 223 016 B |
+| Ubuntu signed UBM | sha256 `57a44726d12dbb89a1487681f54611aee4307fbee6af80a07a4a65dd903aef92` (unsigned `12a120d6a472edc6ddab275ccb955a59d23a8421896fe1fb56a6942f3abab1a9`) | — |
 
 Full input/output hashes and paths are stored in
 `docs/phase-6/evidence/ubuntu-guest-report.json` and
@@ -61,14 +61,14 @@ UBUNTU_GUEST: init running as pid 1
 UBUNTU_GUEST: os_release=Ubuntu 24.04.5 LTS id=ubuntu version=24.04
 UBUNTU_GUEST: pkg=base-files 13ubuntu10.5
 UBUNTU_GUEST: pkg=libc6 2.39-0ubuntu8.8
-LINUX_TPM: pcr8=50f14561eaf67bf974dd62960ee19624d0a901f137935a707552b4001e45a87b
+LINUX_TPM: pcr8=8c9b9039b51f9402ee3becd0dbe216801101b02a7fb879ec14cec79b6bbc6c2c
 UBUNTU_GUEST: REACHED
 reboot: Power down
 ```
 
 - PCR 8 recomputed from the 4 UBM measurement events equals the guest PCR:
-  `50f14561eaf67bf974dd62960ee19624d0a901f137935a707552b4001e45a87b
-  (run `2026-12-29T11:36:32Z`; PCR changes with the generated initramfs hash).`
+  `8c9b9039b51f9402ee3becd0dbe216801101b02a7fb879ec14cec79b6bbc6c2c
+  (run `2026-12-29T23:25:57Z`; PCR changes with the generated initramfs hash).`
 - Event hash chain valid; ESP image unchanged; QEMU exit code 0.
 - Report: `docs/phase-6/evidence/ubuntu-guest-report.json` → PASS.
 

@@ -70,16 +70,16 @@ Modified:
 | `cargo test --workspace --locked` | **100 tests, 0 failed** (74 uhdm-model, 10 ubm-manifest, 1 bootvars, 3 phase3 contracts, 5 fixtures, 7 os-catalog) | host run |
 | `scripts/validate_schemas.py` | PASS (all schemas + data incl. manifest `serial`) | host run |
 | `python3 scripts/scan_secrets.py` | PASS, `clean: true`, 161 files scanned, 0 findings | host run + CI |
-| `scripts/phase6_integrated_security.py` | **13/13 PASS** (`2026-12-29T11:27:36Z`) | `docs/phase-6/evidence/phase6-security-report.json` |
-| `scripts/phase6_ubuntu_guest.py` | **PASS** valid Ubuntu guest + recovery case (`2026-12-29T11:36:32Z`) | `docs/phase-6/evidence/ubuntu-guest-report.json` |
-| `scripts/phase5_integrated_security.py` | **22/22 PASS** (`2026-12-29T11:33:39Z`) | `docs/phase-5/evidence/integrated-security-report.json` |
+| `scripts/phase6_integrated_security.py` | **13/13 PASS** (`2026-12-29T23:21:59Z`) | `docs/phase-6/evidence/phase6-security-report.json` |
+| `scripts/phase6_ubuntu_guest.py` | **PASS** valid Ubuntu guest + recovery case (`2026-12-29T23:25:57Z`) | `docs/phase-6/evidence/ubuntu-guest-report.json` |
+| `scripts/phase5_integrated_security.py` | **22/22 PASS** (`2026-12-29T23:12:04Z`) | `docs/phase-5/evidence/integrated-security-report.json` |
 | `scripts/ovmf_secureboot_uki_proof.py` | **6/6 PASS** (`2026-12-29T11:34:49Z`) | `docs/phase-4/evidence/secureboot-uki-proof-report.json` |
 | `scripts/ovmf_proof.py` | **5/5 PASS** (`2026-12-29T11:35:10Z`) | `docs/phase-4/evidence/ovmf-proof-report.json` |
-| UEFI target build (`x86_64-unknown-uefi`) | PASS (`ubm.efi`, `ubm-payload.efi`) | harness logs |
+| UEFI target build (`x86_64-unknown-uefi`) | PASS (`ubm.efi`, `ubm-payload.efi`) | harness logs + CI job |
+| GitHub Actions CI (run `52636392703`, commit `cce831f`) | **success**, all 5 jobs; OVMF suites ran, none skipped | `docs/phase-6/ci-validation.md` |
 
-Total QEMU scenarios executed in the final runs: 46 (13 + 1 valid Ubuntu +
-1 corrupt-rootfs recovery + 22 + 6 + 5 = 47 runs including both Ubuntu
-cases); all passed. Every scenario records ESP SHA-256 before/after
+Total QEMU runs in the final local regressions: 48 (13 Phase 6 + 22
+Phase 5 + 6 Secure Boot/UKI + 5 OVMF proof + 2 Ubuntu cases); all passed. Every scenario records ESP SHA-256 before/after
 (unchanged) and QEMU exit code (0; the unsigned-UBM firmware-reject case
 matches its 20 s timeout rule from Phase 4/5).
 
@@ -87,8 +87,8 @@ matches its 20 s timeout rule from Phase 4/5).
 
 | Scenario | QEMU rc | Manifest | UKI | TPM / PCR | Result |
 |---|---|---|---|---|---|
-| p6_01_tpm_valid_pcr_match | 0 | SIGNED | BOOTED | present, 4 events, PCR 8 match `b773d13b...44fb` | PASS |
-| p6_02_changed_uki_changes_pcr | 0 | SIGNED | BOOTED | present, PCR 8 `eb9df15a...9b16` ≠ baseline | PASS |
+| p6_01_tpm_valid_pcr_match | 0 | SIGNED | BOOTED | present, 4 events, PCR 8 match `cd095309...4b88` | PASS |
+| p6_02_changed_uki_changes_pcr | 0 | SIGNED | BOOTED | present, PCR 8 `dbe8ade1...08e1` ≠ baseline | PASS |
 | p6_03_tpm_absent_control | 0 | SIGNED | BOOTED | ABSENT/SKIPPED, guest `pcr8=UNAVAILABLE` | PASS |
 | p6_04_tpm_failure_injection | 0 | SIGNED | not started (recovery) | TPM PRESENT, swtpm killed after UBM start → 2×OK then `result=FAIL tcg2_status=0x8000000000000003` → fail-closed recovery | PASS |
 | p6_05_manifest_rollback_rejected | 0 | REJECTED `E_MANIFEST_ROLLBACK` | not started | n/a | PASS |
@@ -100,23 +100,23 @@ matches its 20 s timeout rule from Phase 4/5).
 | p6_11_config_missing | 0 | ABSENT (`E_CONFIG_NOT_FOUND`) | not started | n/a | PASS |
 | p6_12_config_too_large | 0 | REJECTED `E_MANIFEST_TOO_LARGE` | not started | n/a | PASS |
 | p6_13_recovery_request_rogue_uki | 0 | SIGNED, firmware rejects UKI | REJECTED | n/a | PASS |
-| Ubuntu guest (`p6_14`) | 0 | SIGNED serial=7 | BOOTED Ubuntu 24.04.5 | present, PCR 8 `50f14561...a87b` match | PASS |
+| Ubuntu guest (`p6_14`) | 0 | SIGNED serial=7 | BOOTED Ubuntu 24.04.5 | present, PCR 8 `8c9b9039...6c2c` match | PASS |
 | Ubuntu corrupt rootfs (`p6_15`) | 0 | SIGNED serial=7 | kernel fails before userspace | absent | PASS |
 
 ### Input/output hashes (final runs)
 
 | Artifact | SHA-256 | Size |
 |---|---|---|
-| UBM unsigned (Phase 6 suite build, 2 keys, min serial 5, 64 MiB buffer) | `ab302058077a848ce302f1724e85c619b913c73458b7af02bb8581b6279e98b5` | — |
-| UBM signed (Phase 6 suite) | `469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b` | — |
-| UBM signed (revoked-key build) | `4a3da8cf6a9a964fbfa7df7d4498728ab594cfc47e46f0fc330ebbc0ddf770b0` | — |
-| UBM unsigned (Phase 5 suite, 2 keys, min serial 0) | `760308ad829fdd6a844227996f46991cb328dbd0b3804bb331d2329a35b072d2` | 72 192 B |
-| UBM signed (Phase 5 suite) | `89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9` | 73 832 B |
-| UBM unsigned / signed (Ubuntu guest, 1 key, min serial 7) | `96145903ed044f09c53e3a9b15356f9cc59c2c410cb073363ffb58e471336d59` / `362e2007aad0ac07060efd7883d910bc1f2fd91dcc3466a7e60e556880cb75e9` | — |
+| UBM unsigned (Phase 6 suite build, 2 keys, min serial 5, 64 MiB buffer) | `262d925adf7c7d39f8432ad50df311ce57928ca84d91e5c009e49f45e861b3f4` | — |
+| UBM signed (Phase 6 suite) | `78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5` | — |
+| UBM signed (revoked-key build) | `8d8da44bcc1e3c588744ee2cb84681a3747a9080b16cd412fb8e37e63ef64691` | — |
+| UBM unsigned (Phase 5 suite, 2 keys, min serial 0) | `3bfa2f7fdc7522e83cb96a3d95bbca9e1a7c147e775f45c60db4527bc38a9a7b` | 72 192 B |
+| UBM signed (Phase 5 suite) | `c681e5fcba8daf39fbffdf19e3966573732e953b89cf0d0456a122a0fe7458df` | 73 832 B |
+| UBM unsigned / signed (Ubuntu guest, 1 key, min serial 7) | `12a120d6a472edc6ddab275ccb955a59d23a8421896fe1fb56a6942f3abab1a9` / `57a44726d12dbb89a1487681f54611aee4307fbee6af80a07a4a65dd903aef92` | — |
 | Kernel 6.8.0-163-generic | `6e7e00364bf626ec648cf3dcf7c32c0baaad4f6602e366e740c5be8ac59e9e31` | — |
 | systemd-stub `linuxx64.efi.stub` | `f3ff12dda94ade395e46c69b542a6e731d19e2be63995c63f8929ad17546b0d0` | — |
-| Diagnostic UKI valid signed | `4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7` | 17 432 680 B |
-| Ubuntu UKI signed | `e797a82aba633c47187d8900752723b50a65cf62d54fc7721f33d891345c86a8` | 45 255 784 B |
+| Diagnostic UKI valid signed | `9e77f0b532d710d01739e821811a5b8dbc85d8ff832b358dd6f294df66596081` | 17 432 680 B |
+| Ubuntu UKI signed | `b761c88983f7294593882cd0b8b0ec614074b6cdf78af5839785d23e0ba5710f` | 45 223 016 B |
 | Ubuntu base tarball | `e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86` | 30 028 293 B |
 | OVMF secboot / plain | `1286f2a3217d09b374d05951355d7a561c8bacecd74845c8a1fbb71a48c0de8d` / `ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083` | — |
 
@@ -154,7 +154,7 @@ Vocabulary: `implemented`, `tested`, `passed`, `failed`, `blocked`, `untested`.
 | systemd PID 1 / installed Ubuntu / desktop / networking | untested |
 | BootNext write API / approval token | untested (design only) |
 | Phase 4 OVMF regressions | passed |
-| GitHub Actions CI execution | see `docs/phase-6/ci-validation.md` |
+| GitHub Actions CI execution | passed (run `52636392703`, all 5 jobs, 2026-12-29T23:33:18Z; see `docs/phase-6/ci-validation.md`) |
 | Surface Book 2 real boot and 16 hardware features | blocked on owner approval / untested |
 
 ## 4. Remaining errors, problems and limits

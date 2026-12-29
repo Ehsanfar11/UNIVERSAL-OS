@@ -45,11 +45,11 @@ the `measure ... result=OK` event ledger and compares it with the guest value.
 
 Scenario `p6_01_tpm_valid_pcr_match` (valid signed chain, TPM present):
 4 measured events (`ubm_policy`, `ubm_image`, `manifest`, `uki`), recomputed
-PCR 8 = guest PCR 8 = `b773d13b462cefb088ead52953f4e2687edf9451b19b6c51917c59e5736544fb`.
+PCR 8 = guest PCR 8 = `cd09530997d375050e19ef5a98fab04ef02774ad08006f5d4e82c3c688c04b88`.
 
 Scenario `p6_02_changed_uki_changes_pcr` (different signed UKI with an extra
 command line argument): same flow, PCR 8 changes to
-`eb9df15a7c8bf09958bb81d08d3122f4117ef6ce258e32b6205f7d87280e9b16`.
+`dbe8ade1115d7b9baf3e51164efa48fe3be5d8a5a2e15d24469931b307e908e1`.
 This shows that changing a boot file changes the measurement.
 
 The harness also does a negative check: changing one digest in the parsed
