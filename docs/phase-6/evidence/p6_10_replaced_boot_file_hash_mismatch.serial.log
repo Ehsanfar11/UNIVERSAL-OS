@@ -1,0 +1,28 @@
+BdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+UBM: start build=ubm-p6-1 mode=read-only catalog=[linux] implemented=[linux/native/chainload_signed]
+UBM: secureboot status=ENABLED setupmode=USER
+UOS_BOOT_EVENT seq=1 prev=0000000000000000 event=firmware secureboot=ENABLED setupmode=USER
+UOS_BOOT_EVENT seq=2 prev=83bf8d594133b420 event=ubm_start build=ubm-p6-1 mode=read-only
+UBM: tpm status=ABSENT policy=continue_unmeasured
+UOS_BOOT_EVENT seq=3 prev=6009bc3c28043587 event=tpm status=ABSENT pcr=8 policy=continue_unmeasured
+UBM: measure pcr=8 label=ubm_policy result=SKIPPED reason=TPM_ABSENT
+UOS_BOOT_EVENT seq=4 prev=749ec15f73405ae0 event=measure pcr=8 label=ubm_policy result=SKIPPED reason=TPM_ABSENT
+UBM: measure pcr=8 label=ubm_image result=SKIPPED reason=TPM_ABSENT
+UOS_BOOT_EVENT seq=5 prev=6cf64de4a40efe54 event=measure pcr=8 label=ubm_image result=SKIPPED reason=TPM_ABSENT
+UBM: bootorder status=PRESENT entries=2 duplicate=false odd_length=false first_duplicate=0 truncated=false
+UOS_BOOT_EVENT seq=6 prev=d34cc7fb1c7ca425 event=bootorder entries=2 duplicate=false odd_length=false
+UBM: bootnext status=ABSENT
+UOS_BOOT_EVENT seq=7 prev=e4aa470f758fc9c3 event=bootnext status=ABSENT
+UBM: manifest status=SIGNED alg=ed25519 version=1 key_id=uos-test-manifest-old serial=5 entries=1 sig=VALID
+UOS_BOOT_EVENT seq=8 prev=1796cb32c68df795 event=manifest result=VALID alg=ed25519 version=1 serial=5 entries=1
+UBM: config status=LOADED path=/EFI/UniversalOS/ubm.cfg bytes=282 signed=true
+UBM: measure pcr=8 label=manifest result=SKIPPED reason=TPM_ABSENT
+UOS_BOOT_EVENT seq=9 prev=d4e2c21c5f95e687 event=measure pcr=8 label=manifest result=SKIPPED reason=TPM_ABSENT
+UBM: entry id=linux-uki loader=/EFI/UniversalOS/loaders/linux-uki.efi result=INVALID reason=E_HASH_MISMATCH
+UOS_BOOT_EVENT seq=10 prev=be488f5dbb3efd9d event=entry id=linux-uki result=INVALID code=E_HASH_MISMATCH
+UBM: summary entries=1 valid=0 invalid=1 disabled=0
+UOS_BOOT_EVENT seq=11 prev=de0317213de7a7ac event=manifest_summary entries=1 valid=0 invalid=1 disabled=0
+UBM: recovery status=NO_VALID_BOOT_ENTRY reason=ALL_ENTRIES_REJECTED_OR_DISABLED
+UOS_BOOT_EVENT seq=12 prev=4163276fea3a635c event=recovery reason=ALL_ENTRIES_REJECTED_OR_DISABLED stage=validation
+UBM: exit action=reset_cold mode=recovery

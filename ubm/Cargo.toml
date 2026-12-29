@@ -1,0 +1,29 @@
+[package]
+name = "ubm-uefi"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Own workspace so the host workspace tests do not try to build this UEFI app.
+[workspace]
+
+[lib]
+name = "ubm_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ubm"
+path = "src/bin/ubm.rs"
+
+[[bin]]
+name = "ubm-payload"
+path = "src/bin/payload.rs"
+
+[dependencies]
+ubm-manifest = { path = "../crates/ubm-manifest" }
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1

@@ -1,0 +1,36 @@
+BdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+UBM: start build=ubm-p6-1 mode=read-only catalog=[linux] implemented=[linux/native/chainload_signed]
+UBM: secureboot status=UNKNOWN setupmode=UNKNOWN
+UOS_BOOT_EVENT seq=1 prev=0000000000000000 event=firmware secureboot=UNKNOWN setupmode=UNKNOWN
+UOS_BOOT_EVENT seq=2 prev=9cc78af9c4fe45dc event=ubm_start build=ubm-p6-1 mode=read-only
+UBM: tpm status=ABSENT policy=continue_unmeasured
+UOS_BOOT_EVENT seq=3 prev=aae0cd6f5224bf2b event=tpm status=ABSENT pcr=8 policy=continue_unmeasured
+UBM: measure pcr=8 label=ubm_policy result=SKIPPED reason=TPM_ABSENT
+UOS_BOOT_EVENT seq=4 prev=e920e6d9f3002660 event=measure pcr=8 label=ubm_policy result=SKIPPED reason=TPM_ABSENT
+UBM: measure pcr=8 label=ubm_image result=SKIPPED reason=TPM_ABSENT
+UOS_BOOT_EVENT seq=5 prev=53d2643fb7afc657 event=measure pcr=8 label=ubm_image result=SKIPPED reason=TPM_ABSENT
+UBM: bootorder status=PRESENT entries=3 duplicate=false odd_length=false first_duplicate=0 truncated=false
+UOS_BOOT_EVENT seq=6 prev=5e611009f184446c event=bootorder entries=3 duplicate=false odd_length=false
+UBM: bootnext status=ABSENT
+UOS_BOOT_EVENT seq=7 prev=b28f264c0b79cfda event=bootnext status=ABSENT
+UBM: manifest status=UNSIGNED policy=legacy_allowed_secureboot_off secureboot=UNKNOWN
+UOS_BOOT_EVENT seq=8 prev=8b01e6e174edc7b8 event=manifest result=UNSIGNED policy=legacy_allowed secureboot=UNKNOWN
+UBM: config status=LOADED path=/EFI/UniversalOS/ubm.cfg bytes=891 signed=false
+UBM: measure pcr=8 label=manifest result=SKIPPED reason=TPM_ABSENT
+UOS_BOOT_EVENT seq=9 prev=f26e499bf894d85c event=measure pcr=8 label=manifest result=SKIPPED reason=TPM_ABSENT
+UBM: entry id=bad-hash loader=/EFI/UniversalOS/loaders/linux-valid.efi result=INVALID reason=E_HASH_MISMATCH
+UOS_BOOT_EVENT seq=10 prev=6b5ebb6947ac0fef event=entry id=bad-hash result=INVALID code=E_HASH_MISMATCH
+UBM: entry id=bad-not-pe loader=/EFI/UniversalOS/loaders/not-pe.efi result=INVALID reason=E_NOT_PE
+UOS_BOOT_EVENT seq=11 prev=740146891282188c event=entry id=bad-not-pe result=INVALID code=E_NOT_PE
+UBM: entry id=bad-missing loader=/EFI/UniversalOS/loaders/missing.efi result=INVALID reason=E_FILE_NOT_FOUND
+UOS_BOOT_EVENT seq=12 prev=246302e731258b2c event=entry id=bad-missing result=INVALID code=E_FILE_NOT_FOUND
+UBM: entry id=bad-path result=INVALID reason=E_BAD_LOADER_PATH
+UOS_BOOT_EVENT seq=13 prev=3dc1ab1093c157e5 event=entry id=bad-path result=INVALID code=E_BAD_LOADER_PATH
+UBM: entry id=bad-os result=INVALID reason=E_UNKNOWN_OS
+UOS_BOOT_EVENT seq=14 prev=a4daa319dc47fd3f event=entry id=bad-os result=INVALID code=E_UNKNOWN_OS
+UBM: summary entries=5 valid=0 invalid=5 disabled=0
+UOS_BOOT_EVENT seq=15 prev=de138d06b0ec7c66 event=manifest_summary entries=5 valid=0 invalid=5 disabled=0
+UBM: recovery status=NO_VALID_BOOT_ENTRY reason=ALL_ENTRIES_REJECTED_OR_DISABLED
+UOS_BOOT_EVENT seq=16 prev=16525df7eabf96dc event=recovery reason=ALL_ENTRIES_REJECTED_OR_DISABLED stage=validation
+UBM: exit action=reset_cold mode=recovery

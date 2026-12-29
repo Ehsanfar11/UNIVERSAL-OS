@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://universal-os.invalid/schemas/adapter-contract.schema.json",
+  "title": "UHDM Driver Adapter Contract and Install Plan",
+  "description": "Strict JSON shapes for the OS-neutral Driver Adapter contract. The root object is an InstallPlan. Common reply shapes are in $defs. Mirrors crates/uhdm-model/src/adapter.rs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_id",
+    "os_id",
+    "adapter_id",
+    "package_id",
+    "device_id",
+    "resolution",
+    "steps",
+    "firmware_required",
+    "requires_approval"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "plan_id": { "$ref": "#/$defs/identifier" },
+    "os_id": { "$ref": "#/$defs/identifier" },
+    "adapter_id": { "$ref": "#/$defs/identifier" },
+    "package_id": { "$ref": "#/$defs/identifier" },
+    "device_id": { "$ref": "#/$defs/identifier" },
+    "resolution": { "$ref": "#/$defs/resolution" },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/plan_step" }
+    },
+    "firmware_required": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/firmware_name" }
+    },
+    "requires_approval": { "const": true }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "\\S"
+    },
+    "firmware_name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,127}$",
+      "not": { "pattern": "\\.\\." }
+    },
+    "hex4": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{4}$"
+    },
+    "acpi_token": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]{3,15}$"
+    },
+    "pci_observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bus", "vendor", "device"],
+      "properties": {
+        "bus": { "enum": ["pci", "pcie"] },
+        "vendor": { "$ref": "#/$defs/hex4" },
+        "device": { "$ref": "#/$defs/hex4" },
+        "subsystem_vendor": { "$ref": "#/$defs/hex4" },
+        "subsystem_device": { "$ref": "#/$defs/hex4" },
+        "class": { "$ref": "#/$defs/hex4" }
+      },
+      "dependentRequired": {
+        "subsystem_vendor": ["subsystem_device"],
+        "subsystem_device": ["subsystem_vendor"]
+      }
+    },
+    "usb_observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bus", "vendor", "product"],
+      "properties": {
+        "bus": { "enum": ["usb", "usb_c", "bluetooth_hid"] },
+        "vendor": { "$ref": "#/$defs/hex4" },
+        "product": { "$ref": "#/$defs/hex4" },
+        "bcd_device": { "$ref": "#/$defs/hex4" }
+      }
+    },
+    "acpi_observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bus", "hid"],
+      "properties": {
+        "bus": { "enum": ["acpi", "i2c_hid", "spi_hid"] },
+        "hid": { "$ref": "#/$defs/acpi_token" },
+        "cid": { "$ref": "#/$defs/acpi_token" }
+      }
+    },
+    "ps2_observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bus", "pnp_id"],
+      "properties": {
+        "bus": { "const": "ps2" },
+        "pnp_id": { "$ref": "#/$defs/acpi_token" }
+      }
+    },
+    "platform_observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bus", "modalias"],
+      "properties": {
+        "bus": { "const": "platform" },
+        "modalias": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9:_.-]{0,127}$"
+        }
+      }
+    },
+    "hardware_id_observed": {
+      "oneOf": [
+        { "$ref": "#/$defs/pci_observed" },
+        { "$ref": "#/$defs/usb_observed" },
+        { "$ref": "#/$defs/acpi_observed" },
+        { "$ref": "#/$defs/ps2_observed" },
+        { "$ref": "#/$defs/platform_observed" }
+      ]
+    },
+    "reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code"],
+      "properties": {
+        "code": { "$ref": "#/$defs/identifier" },
+        "detail": { "type": "string", "maxLength": 2000 }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "tested", "installable", "reasons"],
+      "properties": {
+        "state": {
+          "enum": [
+            "supported",
+            "supported_with_limitations",
+            "detected_driver_missing",
+            "proprietary_driver_required",
+            "firmware_required",
+            "blocked_by_firmware_or_platform",
+            "unsupported",
+            "untested"
+          ]
+        },
+        "driver_id": { "$ref": "#/$defs/identifier" },
+        "driver_version": { "$ref": "#/$defs/version" },
+        "hardware_id": { "$ref": "#/$defs/hardware_id_observed" },
+        "specificity": { "type": "integer", "minimum": 0, "maximum": 6 },
+        "tested": { "type": "boolean" },
+        "installable": { "type": "boolean" },
+        "reasons": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reason" }
+        }
+      }
+    },
+    "plan_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_id", "action", "target", "write"],
+      "properties": {
+        "step_id": { "$ref": "#/$defs/identifier" },
+        "action": { "$ref": "#/$defs/non_empty_string" },
+        "target": { "$ref": "#/$defs/non_empty_string" },
+        "write": { "type": "boolean" }
+      }
+    },
+    "installed_driver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["driver_id", "version", "hardware_ids", "source"],
+      "properties": {
+        "driver_id": { "$ref": "#/$defs/identifier" },
+        "version": { "$ref": "#/$defs/version" },
+        "hardware_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/hardware_id_observed" }
+        },
+        "source": { "$ref": "#/$defs/non_empty_string" }
+      }
+    },
+    "package_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["driver_id", "version", "valid", "os_matches", "signature_valid", "issues"],
+      "properties": {
+        "driver_id": { "$ref": "#/$defs/identifier" },
+        "version": { "$ref": "#/$defs/version" },
+        "valid": { "type": "boolean" },
+        "os_matches": { "type": "boolean" },
+        "signature_valid": { "type": "boolean" },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "$ref": "#/$defs/identifier" },
+              "message": { "type": "string", "minLength": 1, "maxLength": 512 }
+            }
+          }
+        }
+      }
+    },
+    "install_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["plan_id", "applied", "change_id", "audit_record_id"],
+      "properties": {
+        "plan_id": { "$ref": "#/$defs/identifier" },
+        "applied": { "type": "boolean" },
+        "change_id": { "$ref": "#/$defs/identifier" },
+        "audit_record_id": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "rollback_result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["change_id", "restored", "audit_record_id"],
+      "properties": {
+        "change_id": { "$ref": "#/$defs/identifier" },
+        "restored": { "type": "boolean" },
+        "audit_record_id": { "$ref": "#/$defs/identifier" }
+      }
+    }
+  }
+}

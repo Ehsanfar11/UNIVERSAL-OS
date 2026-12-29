@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "plan_id": "placeholder-install-plan-1",
+  "os_id": "placeholder-os",
+  "adapter_id": "placeholder-adapter",
+  "package_id": "placeholder-net-driver",
+  "device_id": "placeholder-net-device",
+  "resolution": {
+    "state": "supported_with_limitations",
+    "driver_id": "placeholder-net-driver",
+    "driver_version": "1.0.0",
+    "hardware_id": { "bus": "pci", "vendor": "1af4", "device": "1041" },
+    "specificity": 2,
+    "tested": true,
+    "installable": true,
+    "reasons": [
+      { "code": "driver_selected", "detail": "placeholder-net-driver 1.0.0 at specificity 2" },
+      { "code": "hcd_test_passed" },
+      { "code": "limitations_apply", "detail": "no_wake_on_lan" }
+    ]
+  },
+  "steps": [
+    {
+      "step_id": "verify-package",
+      "action": "verify_package_signature_and_hashes",
+      "target": "placeholder-net-driver@1.0.0",
+      "write": false
+    },
+    {
+      "step_id": "install-artifact",
+      "action": "install_artifact",
+      "target": "placeholder-net/placeholder-net.ko",
+      "write": true
+    }
+  ],
+  "firmware_required": [],
+  "requires_approval": true
+}

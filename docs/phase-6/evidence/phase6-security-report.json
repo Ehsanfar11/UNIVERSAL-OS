@@ -1,0 +1,692 @@
+{
+  "suite": "Universal OS Phase 6 integrated security, TPM measured boot and anti-rollback suite",
+  "date_utc": "2026-12-29T11:27:36Z",
+  "environment": "QEMU 8.2.2 + OVMF 2024.02 (TCG) + swtpm (virtual TPM 2.0); no real hardware",
+  "min_manifest_serial_pinned": 5,
+  "manifest_trust_base": "uos-test-manifest-old:417092ebe99c9fab7bdf6e36297847633441c0a76a6d932f4ff01f879cafcb56,uos-test-manifest-new:0d7d6e3cba4caaae24f02eff08ba1b7931f6e8543309919dcd72f9a74c358294",
+  "manifest_trust_revoked": "uos-test-manifest-new:0d7d6e3cba4caaae24f02eff08ba1b7931f6e8543309919dcd72f9a74c358294",
+  "tpm_note": "swtpm is a software TPM 2.0 emulator. PCR 8 measurement proves the UBM flow only in this isolated environment; it is not hardware TPM validation and not remote attestation.",
+  "artifacts": {
+    "ubm_base_unsigned_sha256": "ab302058077a848ce302f1724e85c619b913c73458b7af02bb8581b6279e98b5",
+    "ubm_base_signed_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+    "ubm_revoked_signed_sha256": "4a3da8cf6a9a964fbfa7df7d4498728ab594cfc47e46f0fc330ebbc0ddf770b0",
+    "uki_valid_sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+    "uki_alt_sha256": "424c0588c82d66ec7224dd85ed64cff0fcf7da1fbce7f8dda519202687f3f5bd",
+    "kernel_sha256": "6e7e00364bf626ec648cf3dcf7c32c0baaad4f6602e366e740c5be8ac59e9e31",
+    "stub_sha256": "f3ff12dda94ade395e46c69b542a6e731d19e2be63995c63f8929ad17546b0d0",
+    "swtpm_version": "TPM emulator version 0.7.3, Copyright (c) 2014-2021 IBM Corp.",
+    "tpm2_rc": "tool=\"/tmp/qroot/usr/bin/tpm2_pcrread\" version=\"5.6\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+    "ukis": {
+      "valid": {
+        "path": "/tmp/uos-phase6-security/uki/uki-valid.efi",
+        "sha256": "7b4c37933f26137746f71e78d6dc589183bb9aafb795f1840945005cbd117b6a",
+        "bytes": 17431040
+      },
+      "no_rootfs": {
+        "path": "/tmp/uos-phase6-security/uki/uki-no-rootfs.efi",
+        "sha256": "e0523e730876ac3d6997542adbe93c023bf2a66a9b9c347b6eb8ee1beb656b88",
+        "bytes": 16322048
+      },
+      "no_init": {
+        "path": "/tmp/uos-phase6-security/uki/uki-no-init.efi",
+        "sha256": "39b227bd8786ee108529c6f3d6aaf96a75d5f80f2aa7b03de77553d103eb486f",
+        "bytes": 17430528
+      },
+      "bad_init_exec": {
+        "path": "/tmp/uos-phase6-security/uki/uki-bad-init.efi",
+        "sha256": "e6b088836ef62ba60938fb736df8418509764064aab5a5feedebffd6a17458a2",
+        "bytes": 17430528
+      },
+      "recovery_requested": {
+        "path": "/tmp/uos-phase6-security/uki/uki-recovery-requested.efi",
+        "sha256": "f8509246fae6abd28dc062035f7ee81f3d340071b9df67e0bc93596c67ae2b02",
+        "bytes": 17431040
+      },
+      "alt_cmdline": {
+        "path": "/tmp/uos-phase6-security/uki/uki-alt-cmdline.efi",
+        "sha256": "b487c29fb0cd08dfa6198db0eaad39bc21663ef8e32e82c726cb96ded7dbc398",
+        "bytes": 17431040
+      },
+      "corrupt_initramfs": {
+        "path": "/tmp/uos-phase6-security/uki/uki-corrupt-initramfs.efi",
+        "sha256": "7f4256d754ec5c644a9a7dece8e9b9151b442fd36737d6bdc089022d2f6b53eb",
+        "bytes": 17431040
+      },
+      "corrupt_kernel": {
+        "path": "/tmp/uos-phase6-security/uki/uki-corrupt-kernel.efi",
+        "sha256": "4350c5a30253d2f65a0d422a864058cd128fc6c01c23ec5f3b40adc431ee4e0c",
+        "bytes": 17431040
+      },
+      "valid_signed": {
+        "path": "/tmp/uos-phase6-security/uki/signed/uki-valid-signed.efi",
+        "sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+        "bytes": 17432680
+      },
+      "no_rootfs_signed": {
+        "path": "/tmp/uos-phase6-security/uki/signed/uki-no_rootfs-signed.efi",
+        "sha256": "48ff0c9ee6fed0adaa6ad2e9e03f08e17e7a055e9aa61b93f98ab8ba1d5ffdd7",
+        "bytes": 16323688
+      },
+      "no_init_signed": {
+        "path": "/tmp/uos-phase6-security/uki/signed/uki-no_init-signed.efi",
+        "sha256": "6035ead1a2440dbd7fc4ccf6ca36e862de65e3284d72af6f8a138b9e07952d57",
+        "bytes": 17432168
+      },
+      "bad_init_exec_signed": {
+        "path": "/tmp/uos-phase6-security/uki/signed/uki-bad_init_exec-signed.efi",
+        "sha256": "7b0ba5385322fef93152ef60a99ea5bff0a04263610a3ce39717379c63e23548",
+        "bytes": 17432168
+      },
+      "recovery_requested_signed": {
+        "path": "/tmp/uos-phase6-security/uki/signed/uki-recovery_requested-signed.efi",
+        "sha256": "dfa72e85e5ffff955d84c07659ca1630709e5686dbcc12de183b102b5a49337b",
+        "bytes": 17432680
+      },
+      "alt_cmdline_signed": {
+        "path": "/tmp/uos-phase6-security/uki/signed/uki-alt_cmdline-signed.efi",
+        "sha256": "424c0588c82d66ec7224dd85ed64cff0fcf7da1fbce7f8dda519202687f3f5bd",
+        "bytes": 17432680
+      },
+      "corrupt_initramfs_signed": {
+        "path": "/tmp/uos-phase6-security/uki/signed/uki-corrupt_initramfs-signed.efi",
+        "sha256": "481fb3572ce830b3e834ac6c88429d5e236f06107b9ad53e59d759411d925ac0",
+        "bytes": 17432680
+      },
+      "corrupt_kernel_signed": {
+        "path": "/tmp/uos-phase6-security/uki/signed/uki-corrupt_kernel-signed.efi",
+        "sha256": "3f1fce994558f25b5dd87825d9a83206fe4dc550e0b82966c52a2ea316a6f19f",
+        "bytes": 17432680
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "name": "p6_01_tpm_valid_pcr_match",
+      "description": "signed chain with TPM 2.0: UBM extends PCR 8; guest PCR equals event ledger",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base",
+        "ubm_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+        "uki": "uki_valid",
+        "uki_sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+        "manifest_sha256": "6fddfbdf1feb57e44ca5bf8159966154c6885606e5b9dff3ec0fe56b202ffa5d",
+        "manifest_signature_sha256": "04f19ecfb068c0bb775ee1dedd7da0b7d8623ee21683091fcad4f189ee5a4a1a",
+        "esp_before_sha256": "c095cc87074eef0f3e199dff3173c941f02064d131597df9dba8c5eb66e8db2d"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "SIGNED",
+        "uki_status": "BOOTED",
+        "userspace_reached": true,
+        "ubm_error_codes": [],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "present",
+          "elapsed": 23.2,
+          "expected_pcr8": "b773d13b462cefb088ead52953f4e2687edf9451b19b6c51917c59e5736544fb",
+          "actual_pcr8": "b773d13b462cefb088ead52953f4e2687edf9451b19b6c51917c59e5736544fb",
+          "match": true,
+          "measured_events": [
+            {
+              "label": "ubm_policy",
+              "sha256": "0b269dd0be53f6dfc76da78b5566fd17e0a65a993736778368d5b6421a1feffe",
+              "result": "OK"
+            },
+            {
+              "label": "ubm_image",
+              "sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+              "result": "OK"
+            },
+            {
+              "label": "manifest",
+              "sha256": "6fddfbdf1feb57e44ca5bf8159966154c6885606e5b9dff3ec0fe56b202ffa5d",
+              "result": "OK"
+            },
+            {
+              "label": "uki",
+              "sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+              "result": "OK"
+            }
+          ],
+          "measured_count": 4,
+          "negative_tamper_detected": true
+        }
+      },
+      "output": {
+        "esp_after_sha256": "c095cc87074eef0f3e199dff3173c941f02064d131597df9dba8c5eb66e8db2d",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_01_tpm_valid_pcr_match.serial.log"
+      },
+      "note": "elapsed=23.2s"
+    },
+    {
+      "name": "p6_02_changed_uki_changes_pcr",
+      "description": "different signed UKI (alt cmdline) boots and changes the PCR 8 value",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base",
+        "ubm_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+        "uki": "uki_alt",
+        "uki_sha256": "424c0588c82d66ec7224dd85ed64cff0fcf7da1fbce7f8dda519202687f3f5bd",
+        "manifest_sha256": "51fdba1307effe46862f9790bc7b3851808e15c76e9b7d2ace145b3bd48343dc",
+        "manifest_signature_sha256": "3d158fc343421e125c8b57879d4b004c41997b05c8124316b1d157c7395ffd4e",
+        "esp_before_sha256": "87c603fe2f5421e1bc2d70b7a46917ddb6204c9288802a04e3dffc50bc0391d8"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "SIGNED",
+        "uki_status": "BOOTED",
+        "userspace_reached": true,
+        "ubm_error_codes": [],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "present",
+          "elapsed": 23.65,
+          "expected_pcr8": "eb9df15a7c8bf09958bb81d08d3122f4117ef6ce258e32b6205f7d87280e9b16",
+          "actual_pcr8": "eb9df15a7c8bf09958bb81d08d3122f4117ef6ce258e32b6205f7d87280e9b16",
+          "match": true,
+          "measured_events": [
+            {
+              "label": "ubm_policy",
+              "sha256": "0b269dd0be53f6dfc76da78b5566fd17e0a65a993736778368d5b6421a1feffe",
+              "result": "OK"
+            },
+            {
+              "label": "ubm_image",
+              "sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+              "result": "OK"
+            },
+            {
+              "label": "manifest",
+              "sha256": "51fdba1307effe46862f9790bc7b3851808e15c76e9b7d2ace145b3bd48343dc",
+              "result": "OK"
+            },
+            {
+              "label": "uki",
+              "sha256": "424c0588c82d66ec7224dd85ed64cff0fcf7da1fbce7f8dda519202687f3f5bd",
+              "result": "OK"
+            }
+          ],
+          "measured_count": 4,
+          "negative_tamper_detected": true,
+          "changed_vs_baseline": true
+        }
+      },
+      "output": {
+        "esp_after_sha256": "87c603fe2f5421e1bc2d70b7a46917ddb6204c9288802a04e3dffc50bc0391d8",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_02_changed_uki_changes_pcr.serial.log"
+      },
+      "note": "elapsed=23.65s"
+    },
+    {
+      "name": "p6_03_tpm_absent_control",
+      "description": "no TPM device: UBM logs ABSENT/SKIPPED and still boots the valid chain",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base",
+        "ubm_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+        "uki": "uki_valid",
+        "uki_sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+        "manifest_sha256": "6fddfbdf1feb57e44ca5bf8159966154c6885606e5b9dff3ec0fe56b202ffa5d",
+        "manifest_signature_sha256": "04f19ecfb068c0bb775ee1dedd7da0b7d8623ee21683091fcad4f189ee5a4a1a",
+        "esp_before_sha256": "45dac640f5d60f154aff05c80d46aa5599679d59f27c6189bb3bbb71eab05c67"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "SIGNED",
+        "uki_status": "BOOTED",
+        "userspace_reached": true,
+        "ubm_error_codes": [],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "absent",
+          "elapsed": 13.29,
+          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [],
+          "measured_count": 0
+        }
+      },
+      "output": {
+        "esp_after_sha256": "45dac640f5d60f154aff05c80d46aa5599679d59f27c6189bb3bbb71eab05c67",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_03_tpm_absent_control.serial.log"
+      },
+      "note": "elapsed=13.29s"
+    },
+    {
+      "name": "p6_04_tpm_failure_injection",
+      "description": "swtpm killed mid-boot: TPM unavailable, UBM logs it and boot still completes",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base",
+        "ubm_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+        "uki": "uki_valid",
+        "uki_sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+        "manifest_sha256": "6fddfbdf1feb57e44ca5bf8159966154c6885606e5b9dff3ec0fe56b202ffa5d",
+        "manifest_signature_sha256": "04f19ecfb068c0bb775ee1dedd7da0b7d8623ee21683091fcad4f189ee5a4a1a",
+        "esp_before_sha256": "017967995ce11e87e62f7ec4ca3add10e44b2812ac1e8516cd51427c64b380a5"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "SIGNED",
+        "uki_status": "BOOTED",
+        "userspace_reached": true,
+        "ubm_error_codes": [],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "fail",
+          "swtpm_killed": true,
+          "elapsed": 13.42,
+          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [],
+          "measured_count": 0
+        }
+      },
+      "output": {
+        "esp_after_sha256": "017967995ce11e87e62f7ec4ca3add10e44b2812ac1e8516cd51427c64b380a5",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_04_tpm_failure_injection.serial.log"
+      },
+      "note": "elapsed=13.42s qemu-system-x86_64: tpm-emulator: Could not get the TPM established flag: Input/output error\nqemu-system-x86_64: tpm-emulator: Could not get the TPM established flag: Input/output error\nqemu-system-x86_64: tpm-emulator: Could not get the TPM established flag: Input/output error\nqemu-system-x86_64: tpm-emulator: Could not get the TPM established flag: Input/output error\nqemu-system-x86_64: tpm-emulator: Could not get the TPM established flag: Input/output error\nqemu-system-x86_64: tpm-emulator: could not set locality : Input/output error\nqemu-system-x86_64: tpm-emulator: Could not get the TPM established flag: Input/output error\nqemu-system-x86_64: tpm-emulator: Could not get the TPM established flag: Input/output error\nqemu-system-x86_64: tpm-emulator: Could not get the TPM established flag: Input/output error\nqemu-system-x86_64: tpm-emulator: Could not get the TPM established flag: Input/output error\nqemu-system-x86_64: tpm-emulator: could not set locality : Input/output error\nqemu-system-x86_64: tpm-emulator: could not set locality : Input/output error\nqemu-system-x86_64: tpm-emulator: Could not get the TPM established flag: Input/output error\nqemu-system-x86_64: tpm-emulator: Could not cleanly shutdown the TPM: Input/output error"
+    },
+    {
+      "name": "p6_05_manifest_rollback_rejected",
+      "description": "validly signed manifest with serial 2 below pinned minimum 5 is rejected",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base",
+        "ubm_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+        "uki": "uki_valid",
+        "uki_sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+        "manifest_sha256": "18df8d4d6e2e8a840b6ec1789560361aef8fdb246c7d1ef8ce79ef7d8314d0d2",
+        "manifest_signature_sha256": "c62db86f46b5798ab02b3b963b5e47fc37a36900739cd7884d5e0b0445133d2f",
+        "esp_before_sha256": "9a41a3c304a5036af34220d7b9dfe89683d784c4f77cea886a59187fbcc5f474"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "REJECTED",
+        "uki_status": "REJECTED",
+        "userspace_reached": false,
+        "ubm_error_codes": [
+          "E_MANIFEST_ROLLBACK"
+        ],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "absent",
+          "elapsed": 4.67,
+          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [],
+          "measured_count": 0
+        }
+      },
+      "output": {
+        "esp_after_sha256": "9a41a3c304a5036af34220d7b9dfe89683d784c4f77cea886a59187fbcc5f474",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_05_manifest_rollback_rejected.serial.log"
+      },
+      "note": "elapsed=4.67s"
+    },
+    {
+      "name": "p6_06_revoked_key_rejected",
+      "description": "manifest signed with revoked key 'old' rejected by UBM pinned to key 'new'",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_revoked",
+        "ubm_sha256": "4a3da8cf6a9a964fbfa7df7d4498728ab594cfc47e46f0fc330ebbc0ddf770b0",
+        "uki": "uki_valid",
+        "uki_sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+        "manifest_sha256": "6fddfbdf1feb57e44ca5bf8159966154c6885606e5b9dff3ec0fe56b202ffa5d",
+        "manifest_signature_sha256": "04f19ecfb068c0bb775ee1dedd7da0b7d8623ee21683091fcad4f189ee5a4a1a",
+        "esp_before_sha256": "a56e3a36fb2acb1decd4b878dc7de366c61250b377cf5b27eb9188ee4aecd048"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "REJECTED",
+        "uki_status": "REJECTED",
+        "userspace_reached": false,
+        "ubm_error_codes": [
+          "E_MANIFEST_UNKNOWN_KEY"
+        ],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "absent",
+          "elapsed": 4.9,
+          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [],
+          "measured_count": 0
+        }
+      },
+      "output": {
+        "esp_after_sha256": "a56e3a36fb2acb1decd4b878dc7de366c61250b377cf5b27eb9188ee4aecd048",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_06_revoked_key_rejected.serial.log"
+      },
+      "note": "elapsed=4.9s"
+    },
+    {
+      "name": "p6_07_rotated_key_accepted",
+      "description": "rotated key 'new' accepted under the two-key trust list",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base",
+        "ubm_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+        "uki": "uki_valid",
+        "uki_sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+        "manifest_sha256": "03a959a6693e6f8c795b5c76eb5643158eff81f7209ef181bf698592efd8dd38",
+        "manifest_signature_sha256": "6ff41a387002997321181c39b3388d51fbdd94b4c0d987ed86af2c74240ee200",
+        "esp_before_sha256": "ef45c336410e49019ada80f39662adc11df876f4e7d5e58bf39a09672befb8e0"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "SIGNED",
+        "uki_status": "BOOTED",
+        "userspace_reached": true,
+        "ubm_error_codes": [],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "absent",
+          "elapsed": 14.47,
+          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [],
+          "measured_count": 0
+        }
+      },
+      "output": {
+        "esp_after_sha256": "ef45c336410e49019ada80f39662adc11df876f4e7d5e58bf39a09672befb8e0",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_07_rotated_key_accepted.serial.log"
+      },
+      "note": "elapsed=14.47s"
+    },
+    {
+      "name": "p6_08_path_traversal_rejected",
+      "description": "loader path with '..' rejected as E_BAD_LOADER_PATH even when signed",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base",
+        "ubm_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+        "uki": "uki_valid",
+        "uki_sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+        "manifest_sha256": "1de02e95211840775b1ddc96d9947985baf601b4ce543e599bbc8be9ee3d51b5",
+        "manifest_signature_sha256": "8eefbb53dc68b268774f6eb11fa741748e7636ea7cf3b2874f21bf77f12b0c50",
+        "esp_before_sha256": "81d8cc1591000f355292feaf416cbf5a671a9a95cdb7551267b47b2084451c7f"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "SIGNED",
+        "uki_status": "REJECTED",
+        "userspace_reached": false,
+        "ubm_error_codes": [
+          "E_BAD_LOADER_PATH"
+        ],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "absent",
+          "elapsed": 4.92,
+          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [],
+          "measured_count": 0
+        }
+      },
+      "output": {
+        "esp_after_sha256": "81d8cc1591000f355292feaf416cbf5a671a9a95cdb7551267b47b2084451c7f",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_08_path_traversal_rejected.serial.log"
+      },
+      "note": "elapsed=4.92s"
+    },
+    {
+      "name": "p6_09_priority_out_of_range",
+      "description": "entry priority 1001 rejected (E_PRIORITY_OUT_OF_RANGE), recovery",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base",
+        "ubm_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+        "uki": "uki_valid",
+        "uki_sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+        "manifest_sha256": "bb9fb995c34a3adbd549783a9898ede3653d95e2ee80710d2b3dacdcce43cb1a",
+        "manifest_signature_sha256": "f0aba182915eb42b8d25f94c7e04f12d39ed1cb5178e1edcaf8dffde121d1865",
+        "esp_before_sha256": "ed6c052baf5407690b7c9b110247e6432bbe0ad2312dfe19c4108ee1d3ae6603"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "SIGNED",
+        "uki_status": "REJECTED",
+        "userspace_reached": false,
+        "ubm_error_codes": [
+          "E_MANIFEST_CONTENT"
+        ],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "absent",
+          "elapsed": 4.65,
+          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [],
+          "measured_count": 0
+        }
+      },
+      "output": {
+        "esp_after_sha256": "ed6c052baf5407690b7c9b110247e6432bbe0ad2312dfe19c4108ee1d3ae6603",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_09_priority_out_of_range.serial.log"
+      },
+      "note": "elapsed=4.65s"
+    },
+    {
+      "name": "p6_10_replaced_boot_file_hash_mismatch",
+      "description": "ESP boot file replaced after manifest signing: hash mismatch rejected",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base",
+        "ubm_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+        "uki": "uki_alt",
+        "uki_sha256": "424c0588c82d66ec7224dd85ed64cff0fcf7da1fbce7f8dda519202687f3f5bd",
+        "manifest_sha256": "6fddfbdf1feb57e44ca5bf8159966154c6885606e5b9dff3ec0fe56b202ffa5d",
+        "manifest_signature_sha256": "04f19ecfb068c0bb775ee1dedd7da0b7d8623ee21683091fcad4f189ee5a4a1a",
+        "esp_before_sha256": "7f5af06ad07efd9b7a3192099de31382880b6481c9617a5f4816fbd080a4c21a"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "SIGNED",
+        "uki_status": "REJECTED",
+        "userspace_reached": false,
+        "ubm_error_codes": [
+          "E_HASH_MISMATCH"
+        ],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "absent",
+          "elapsed": 5.15,
+          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [],
+          "measured_count": 0
+        }
+      },
+      "output": {
+        "esp_after_sha256": "7f5af06ad07efd9b7a3192099de31382880b6481c9617a5f4816fbd080a4c21a",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_10_replaced_boot_file_hash_mismatch.serial.log"
+      },
+      "note": "elapsed=5.15s"
+    },
+    {
+      "name": "p6_11_config_missing",
+      "description": "manifest file missing: fail-closed recovery (E_CONFIG_NOT_FOUND)",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base",
+        "ubm_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+        "uki": "uki_valid",
+        "uki_sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+        "manifest_sha256": null,
+        "manifest_signature_sha256": null,
+        "esp_before_sha256": "30ecd63a1cb190ddde52eb65394bd4a164d81e06abf6d5ee65577968de9300f6"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "ABSENT",
+        "uki_status": "REJECTED",
+        "userspace_reached": false,
+        "ubm_error_codes": [
+          "E_CONFIG_NOT_FOUND"
+        ],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "absent",
+          "elapsed": 4.57,
+          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [],
+          "measured_count": 0
+        }
+      },
+      "output": {
+        "esp_after_sha256": "30ecd63a1cb190ddde52eb65394bd4a164d81e06abf6d5ee65577968de9300f6",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_11_config_missing.serial.log"
+      },
+      "note": "elapsed=4.57s"
+    },
+    {
+      "name": "p6_12_config_too_large",
+      "description": "signed manifest larger than 16 KiB rejected (E_MANIFEST_TOO_LARGE)",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base",
+        "ubm_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+        "uki": "uki_valid",
+        "uki_sha256": "4a0771867b1accf6daf536ed25356c74ddf2e73ac66a2e7059f67afd1d2fa3c7",
+        "manifest_sha256": "0dd6d137895d8259afc1e1a3e331f1b95e89483f17107e08c1b6700b908448ea",
+        "manifest_signature_sha256": "e412140ddcf1bf3770cdedda4a8d7ed1233b37f856397dc325e3284327fb8954",
+        "esp_before_sha256": "f63fe970794fbb5e7e1aceb33bddf5af60d5d7e9fe75e9602901d2378160f8cc"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "REJECTED",
+        "uki_status": "REJECTED",
+        "userspace_reached": false,
+        "ubm_error_codes": [
+          "E_MANIFEST_TOO_LARGE"
+        ],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "absent",
+          "elapsed": 5.0,
+          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [],
+          "measured_count": 0
+        }
+      },
+      "output": {
+        "esp_after_sha256": "f63fe970794fbb5e7e1aceb33bddf5af60d5d7e9fe75e9602901d2378160f8cc",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_12_config_too_large.serial.log"
+      },
+      "note": "elapsed=5.0s"
+    },
+    {
+      "name": "p6_13_recovery_request_rogue_uki",
+      "description": "uos.recovery=1 UKI signed outside db is still rejected by firmware",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base",
+        "ubm_sha256": "469b67d87cb9d4c7aaf3482ae7c7c1e4784f40ce8981473a5ffb0f9efdd4ce7b",
+        "uki": "uki_recovery_rogue",
+        "uki_sha256": "6fe334ddce188b08b9cc5ce5c0518360b20a049e1a39ab7be3fa140eefbb18de",
+        "manifest_sha256": "f6f0eb57cb9b584760d3d523e768a43bbc5492b42ada211244843e83f6bd7d7c",
+        "manifest_signature_sha256": "8d4a591df8ad0de6b173e3805170fd8ff0de534c271983466f0fe616dca46393",
+        "esp_before_sha256": "b9807ff744bdf78ab68fd90ea63f31530f781a7f857d53e47203d96f40f36ff4"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "SIGNED",
+        "uki_status": "REJECTED",
+        "userspace_reached": false,
+        "ubm_error_codes": [
+          "E_SECURE_BOOT_VERIFICATION_FAILED"
+        ],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "absent",
+          "elapsed": 6.75,
+          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [],
+          "measured_count": 0
+        }
+      },
+      "output": {
+        "esp_after_sha256": "b9807ff744bdf78ab68fd90ea63f31530f781a7f857d53e47203d96f40f36ff4",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_13_recovery_request_rogue_uki.serial.log"
+      },
+      "note": "elapsed=6.75s"
+    }
+  ],
+  "summary": {
+    "total": 13,
+    "passed": 13,
+    "failed": 0
+  },
+  "overall_passed": true
+}

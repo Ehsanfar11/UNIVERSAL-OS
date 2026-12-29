@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://universal-os.invalid/schemas/reference-hardware.schema.json",
+  "title": "Universal OS Reference Hardware",
+  "description": "Reference test device record. Known specifications are not verified hardware identifiers. Real DMI, PCI ID and USB ID values must be extracted and captured before any test. Every feature starts untested.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "device_id",
+    "name",
+    "status",
+    "verification",
+    "known_specs",
+    "features",
+    "profiles",
+    "claim_rule"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "device_id": { "$ref": "#/$defs/identifier" },
+    "name": { "$ref": "#/$defs/non_empty_string" },
+    "status": { "const": "reference_device_untested" },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "required_before_testing", "note"],
+      "properties": {
+        "state": { "const": "pending_real_extraction" },
+        "required_before_testing": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": { "enum": ["dmi", "pci_ids", "usb_ids"] }
+        },
+        "note": { "$ref": "#/$defs/non_empty_string" }
+      }
+    },
+    "known_specs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpu", "memory_gb", "gpu", "features"],
+      "properties": {
+        "cpu": { "$ref": "#/$defs/non_empty_string" },
+        "memory_gb": { "type": "integer", "minimum": 1, "maximum": 1024 },
+        "gpu": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        },
+        "features": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        }
+      }
+    },
+    "features": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/feature" }
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": { "enum": ["upstream-linux", "linux-surface"] }
+    },
+    "claim_rule": { "$ref": "#/$defs/non_empty_string" }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "\\S"
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feature_id", "label"],
+      "properties": {
+        "feature_id": {
+          "enum": [
+            "uefi_boot",
+            "nvme",
+            "intel_gpu",
+            "nvidia_gpu",
+            "wifi",
+            "bluetooth",
+            "audio",
+            "usb",
+            "touchscreen",
+            "stylus",
+            "touchpad",
+            "keyboard",
+            "battery_management",
+            "sleep_resume",
+            "display_detachment",
+            "thermal_management"
+          ]
+        },
+        "label": { "$ref": "#/$defs/non_empty_string" }
+      }
+    }
+  }
+}

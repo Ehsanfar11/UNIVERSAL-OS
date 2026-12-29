@@ -1,0 +1,97 @@
+# Phase 6 — TPM 2.0 and Measured Boot (Virtual TPM, Isolated Environment)
+
+Date: 2026-12-29. Environment: QEMU 8.2.2 + OVMF 2024.02 (TCG) + `swtpm`
+0.7.3 virtual TPM 2.0 (`swtpm` and `tpm2-tools` 5.6 from Ubuntu 24.04
+packages, extracted to `/tmp/qroot` without root). **This is a software TPM
+emulator. It is not hardware TPM validation and not remote attestation.**
+
+## 1. What is implemented
+
+UBM (`ubm/src/bin/ubm.rs`, build `ubm-p6-1`) locates
+`EFI_TCG2_PROTOCOL` with `LocateProtocol` and measures boot components with
+`HashLogExtendEvent` (hash + PCR extend + TCG2 event log):
+
+| Measurement (`label`) | Data | When |
+|---|---|---|
+| `ubm_policy` | `build=ubm-p6-1 secureboot=.. setupmode=.. trusted_keys=<n> min_serial=<n>` | start of UBM |
+| `ubm_image` | bytes of `/EFI/BOOT/BOOTX64.EFI` (the UBM file on the ESP) | start of UBM |
+| `manifest` | exact canonical manifest bytes used for the decision | after signature verification |
+| `uki` | exact verified UKI buffer passed to `LoadImage` | immediately before `LoadImage` |
+
+- PCR used: **PCR 8** (OS-defined; PCR 0–7 are used by firmware).
+- Event type: `EV_IPL` (0x0D); EFI_TCG2_EVENT packed per UEFI spec
+  (`HeaderSize=14`, `HeaderVersion=1`).
+- Each measurement prints an event log line and appends it to the hash chain:
+  `UBM: measure pcr=8 label=<l> sha256=<hex> result=OK|FAIL`
+  and `UOS_BOOT_EVENT ... event=measure pcr=8 label=<l> sha256=<hex> result=...`.
+- Expected PCR value: `PCR_i = SHA-256(PCR_{i-1} || digest_i)` starting from
+  32 zero bytes.
+- Without a TPM: `UBM: tpm status=ABSENT policy=continue_unmeasured` and
+  `measure ... result=SKIPPED reason=TPM_ABSENT`; Secure Boot and signed
+  manifest checks still apply. Measurements are recorded, **not sealed**:
+  a TPM failure logs `result=FAIL` and does not stop the boot decision.
+
+## 2. PCR read-back and event-log reconciliation
+
+The first-phase guest `/sbin/init` (busybox diagnostic userspace) and the
+Ubuntu base guest `/init` read the kernel sysfs PCR value and print it:
+
+```text
+LINUX_TPM: pcr8=<64 hex digits>
+```
+
+The harness (`scripts/phase6_integrated_security.py`) recomputes the PCR from
+the `measure ... result=OK` event ledger and compares it with the guest value.
+
+Scenario `p6_01_tpm_valid_pcr_match` (valid signed chain, TPM present):
+4 measured events (`ubm_policy`, `ubm_image`, `manifest`, `uki`), recomputed
+PCR 8 = guest PCR 8 = `b773d13b462cefb088ead52953f4e2687edf9451b19b6c51917c59e5736544fb`.
+
+Scenario `p6_02_changed_uki_changes_pcr` (different signed UKI with an extra
+command line argument): same flow, PCR 8 changes to
+`eb9df15a7c8bf09958bb81d08d3122f4117ef6ce258e32b6205f7d87280e9b16`.
+This shows that changing a boot file changes the measurement.
+
+The harness also does a negative check: changing one digest in the parsed
+event ledger makes the recomputed PCR not match the recorded PCR.
+
+## 3. Failure / absence scenarios
+
+| Scenario | Result |
+|---|---|
+| `p6_03_tpm_absent_control` — no `-tpmdev` | `UBM: tpm status=ABSENT`, all `measure ... SKIPPED`, guest prints `LINUX_TPM: pcr8=UNAVAILABLE`, valid chain still boots to userspace |
+| `p6_04_tpm_failure_injection` — swtpm killed 0.7 s after QEMU start | OVMF detects no usable TPM; UBM logs `tpm status=ABSENT` + `SKIPPED`; boot completes to userspace; no panic, no hang |
+| PCR mismatch (verifier negative test) | tampered ledger detected: recomputed PCR != recorded PCR |
+| Tap `p6_01` / `p6_02` TPM present, Secure Boot on | 4 `result=OK` measurements, PCR match |
+
+`p6_04` verified TPM unavailability handling (firmware disables TPM, boot
+continues logged). A TPM that answers `Startup` but fails a later
+`PCR_Extend` would hit the `result=FAIL` path in `measure()`; that exact
+mid-operation failure was not injected.
+
+## 4. Secure Boot vs Measured Boot vs Remote Attestation
+
+| Concept | Question answered | Mechanism here | Status |
+|---|---|---|---|
+| **Secure Boot** | "May this code run?" | Firmware verifies PE signatures of UBM and UKI against `db`; rejects unsigned/bad/untrusted images (`EFI_ACCESS_DENIED`) | passed in OVMF |
+| **Measured Boot** | "What code ran?" | UBM extends TPM 2.0 PCR 8 with the hashes of policy, UBM image, manifest and UKI; records an event ledger | passed with virtual TPM (`swtpm`) |
+| **Remote Attestation** | "Can a remote party verify what ran?" | TPM quote (PCR selection + nonce signed by AK), event log replay, verifier policy | **not implemented / untested** |
+
+Measured boot does not block boot; it records evidence. Secure Boot blocks
+untrusted code. Remote attestation is a separate protocol that needs an
+attestation key, a nonce and a verifier, and a real hardware TPM.
+
+## 5. Limits
+
+- `swtpm` is software; no hardware TPM 2.0 (Surface Book 2) was exercised.
+- PCR 8 is extended by UBM directly; firmware pre-OS measurements (PCR 0–7,
+  PCR 4 boot manager measurements) were not parsed or verified by the harness.
+- The TCG2 firmware event log is generated by OVMF, but the harness verifies
+  the UBM-ledger + guest PCR read-back, not a dump of the OVMF TCG2 log.
+- No sealing / unsealing (e.g. LUKS/TPM keys) and no TPM NV counter.
+- TCG2 event header must match the packed UEFI layout; this was verified in
+  OVMF 2024.02 only.
+- TPM failure injection was tested as "swtpm killed mid-boot" (observed:
+  firmware disabled TPM → UBM logs ABSENT); a TPM that fails only at a later
+  command was not injected.
+- Virtual TPM results must never be reported as hardware TPM validation.

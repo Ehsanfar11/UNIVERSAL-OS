@@ -1,0 +1,148 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  schema-validation:
+    name: JSON Schema validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install validator
+        run: python -m pip install "jsonschema==4.26.0"
+      - name: Validate schemas and data
+        run: python scripts/validate_schemas.py
+      - name: Secret scan (private keys, certificates, tokens)
+        run: python scripts/scan_secrets.py
+
+  rust-tests:
+    name: Rust tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run workspace tests
+        run: cargo test --workspace --locked
+
+  uefi-ubm-build:
+    name: UBM UEFI build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-uefi
+      - name: Build UBM and test payload
+        env:
+          # Test-only trust list (public key, not a secret). Version 1 key at
+          # this build is not expected to verify real manifests.
+          UBM_MANIFEST_TRUST: ""
+          UBM_MANIFEST_MIN_SERIAL: "0"
+        run: |
+          cargo build --release --target x86_64-unknown-uefi --manifest-path ubm/Cargo.toml
+          ls -l ubm/target/x86_64-unknown-uefi/release/ubm.efi \
+                ubm/target/x86_64-unknown-uefi/release/ubm-payload.efi
+      - name: Show UBM hashes
+        run: sha256sum ubm/target/x86_64-unknown-uefi/release/*.efi
+
+  linux-uki-build:
+    name: Linux userspace and UKI build + signature check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install UKI build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            sbsigntool systemd-boot-efi systemd-ukify busybox-static cpio \
+            openssl linux-image-virtual
+      - name: Build test userspace + signed UKIs
+        run: |
+          python3 scripts/linux_userspace.py --out /tmp/uos-linux-userspace --sign --manifest-key
+      - name: Verify signatures
+        run: |
+          OUT=/tmp/uos-linux-userspace/work
+          sbsign_check() {
+            sbverify --cert /tmp/uos-linux-userspace/keys-tmp/db.crt "$1"
+          }
+          sbsign_check "$OUT/signed/uki-valid-signed.efi"
+          if sbverify --cert /tmp/uos-linux-userspace/keys-tmp/db.crt "$OUT/uki-valid.efi"; then
+            echo "unsigned UKI unexpectedly verified"; exit 1
+          fi
+          echo "signed UKI verifies; unsigned UKI rejected"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-uki-build-report
+          path: /tmp/uos-linux-userspace/userspace-build-report.json
+
+  ovmf-security-tests:
+    name: OVMF security scenarios (QEMU, TCG)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-uefi
+      - name: Set up QEMU/OVMF/Secure Boot tools in /tmp (no root)
+        id: setup
+        run: |
+          if bash scripts/setup_ovmf_env.sh; then
+            if [ -x /tmp/qroot/usr/bin/qemu-system-x86_64 ] && \
+               [ -f /tmp/qroot/usr/share/OVMF/OVMF_CODE_4M.secboot.fd ]; then
+              echo "tools_ready=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "tools_ready=false" >> "$GITHUB_OUTPUT"
+          echo "::warning::QEMU/OVMF tools are not available on this runner; OVMF scenarios were not run."
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ovmf-tool-provenance
+          path: |
+            /tmp/qroot/TOOL-PROVENANCE.txt
+            /tmp/qroot/TOOL-VERSIONS.txt
+          if-no-files-found: ignore
+      - name: Run Phase 5 integrated security suite
+        if: steps.setup.outputs.tools_ready == 'true'
+        run: python3 -u scripts/phase5_integrated_security.py
+      - name: Run Phase 6 integrated security and TPM measured-boot suite
+        if: steps.setup.outputs.tools_ready == 'true'
+        run: python3 -u scripts/phase6_integrated_security.py
+      - name: Run Phase 6 Ubuntu 24.04 base guest test
+        if: steps.setup.outputs.tools_ready == 'true'
+        run: python3 -u scripts/phase6_ubuntu_guest.py
+      - name: Run Phase 4 Secure Boot + UKI regression
+        if: steps.setup.outputs.tools_ready == 'true'
+        run: python3 -u scripts/ovmf_secureboot_uki_proof.py
+      - name: Run Phase 4 UBM OVMF regression
+        if: steps.setup.outputs.tools_ready == 'true'
+        run: python3 -u scripts/ovmf_proof.py
+      - name: Report skipped OVMF tests
+        if: steps.setup.outputs.tools_ready != 'true'
+        run: |
+          echo "OVMF scenarios skipped: QEMU, OVMF or Secure Boot tools are missing on this runner." >> "$GITHUB_STEP_SUMMARY"
+          echo "Not run: phase5_integrated_security.py, phase6_integrated_security.py, phase6_ubuntu_guest.py, ovmf_secureboot_uki_proof.py, ovmf_proof.py" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ovmf-evidence
+          path: |
+            docs/phase-6/evidence/
+            docs/phase-5/evidence/
+            docs/phase-4/evidence/
+          if-no-files-found: ignore

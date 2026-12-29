@@ -1,0 +1,959 @@
+{
+  "suite": "Universal OS Phase 5 integrated security and failure tests (isolated QEMU + OVMF)",
+  "date_utc": "2026-12-29T11:33:39Z",
+  "host_os_changed": false,
+  "host_note": "QEMU runs unprivileged with -net none, no host-shared folder, a copied OVMF vars file, a copied ESP image and OVMF code as the only drives. Every ESP image SHA-256 is identical before and after its run. UBM never writes a file, disk or firmware variable. Test keys stay in /tmp and are not committed.",
+  "manifest_trust": {
+    "format": "ubm-manifest version=1 (alg=ed25519, key_id, serial, detached 64-byte signature)",
+    "pinned_keys": [
+      {
+        "key_id": "uos-test-manifest-1",
+        "pubkey_hex": "3d1bf2509364dee864f88acfbacdcad7fcc511866a9e59b47ef1cf580266f1c7",
+        "pubkey_sha256": "bffefd96b04f46de617fc86dc9c6b53df0ec9397e96486ae7c7090a4c2ce7747"
+      },
+      {
+        "key_id": "uos-test-manifest-2",
+        "pubkey_hex": "ef91a365b43941f15685265783d6914a2e521bf3140f267c9746137eb731300a",
+        "pubkey_sha256": "653c6cd6825dd6737a1715b9a85dd148aa36ad323bebf557ecd99a10bf1e47ef"
+      }
+    ],
+    "untrusted_test_key_id": "uos-test-manifest-rogue",
+    "untrusted_test_key_pubkey_sha256": "f12de8f7415b583e65b117284c9d9190818458a0c1b9cffa3796027c936d275c",
+    "private_keys_location": "ephemeral /tmp work directory only (not committed)"
+  },
+  "test_key_cert_sha256": {
+    "pk": "c6a9e598112e8110e03940c41b26ea147f82309c1656c9ee82e4da51f1f0f6af",
+    "kek": "3e3a967d5a9e275f35cd2b874d690de92467e6d34784e0debd8db83068e5e514",
+    "db": "f643141179f624a501c925bbe22ecff530655bd71020b96ea86ecb4ae8b969e8",
+    "rogue_signer_not_enrolled": "c91a48c28f2120a8338c652914781d6bef06af145a1d6fc73fff6951d364e796"
+  },
+  "artifacts": {
+    "ubm_unsigned_sha256": "760308ad829fdd6a844227996f46991cb328dbd0b3804bb331d2329a35b072d2",
+    "ubm_unsigned_bytes": 72192,
+    "ubm_signed_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+    "ubm_signed_bytes": 73832,
+    "ovmf_code_secboot_sha256": "1286f2a3217d09b374d05951355d7a561c8bacecd74845c8a1fbb71a48c0de8d",
+    "ovmf_code_plain_sha256": "ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083",
+    "vars_enrolled_sha256": "6674f69ff73e74e7a6f47df7c9a7fea1c69ce53ddd3131da3c9b2687bf6332e5",
+    "kernel": "/tmp/qroot/boot/vmlinuz-6.8.0-163-generic",
+    "kernel_version": "6.8.0-163-generic",
+    "kernel_sha256": "6e7e00364bf626ec648cf3dcf7c32c0baaad4f6602e366e740c5be8ac59e9e31",
+    "systemd_stub_sha256": "f3ff12dda94ade395e46c69b542a6e731d19e2be63995c63f8929ad17546b0d0",
+    "ukify_version": "ukify 255 (255.4-1ubuntu8.19)",
+    "sbverify_version": "sbverify 0.9.4",
+    "initramfs": {
+      "normal": {
+        "path": "/tmp/uos-phase5-security/uki/initrd-normal.cpio.gz",
+        "sha256": "edda3695181eb686ed280cb1c3b3285f38aac2cbd0f05a82db94a79da5944271",
+        "bytes": 2217402
+      },
+      "no_rootfs": {
+        "path": "/tmp/uos-phase5-security/uki/initrd-noroot.cpio.gz",
+        "sha256": "355cb0f73eb64b882174b131360d79b7452d064e3459676de10f0c20131593a3"
+      },
+      "no_init": {
+        "path": "/tmp/uos-phase5-security/uki/initrd-noinit.cpio.gz",
+        "sha256": "8adace6d26fc5c6481841b4c321ae1cce4d02b36aa181ca682d76913b3cacf21"
+      },
+      "bad_init_exec": {
+        "path": "/tmp/uos-phase5-security/uki/initrd-badinit.cpio.gz",
+        "sha256": "c5d63a758a3e2e18faf0318fe18323cf3ae1746d011b56a5a69d267876b9729d"
+      },
+      "corrupt": {
+        "path": "/tmp/uos-phase5-security/uki/initrd-corrupt.cpio.gz",
+        "sha256": "42d8bcd93b10a4d35d25b2703c75c249929204b51f6a75ec4d870e231cf87aef"
+      }
+    },
+    "ukis": {
+      "valid": {
+        "path": "/tmp/uos-phase5-security/uki/uki-valid.efi",
+        "sha256": "d2c27de2885dd99b4803a96d18afe2708b1f36d510f50882370b1818e8b4f919",
+        "bytes": 17431040
+      },
+      "no_rootfs": {
+        "path": "/tmp/uos-phase5-security/uki/uki-no-rootfs.efi",
+        "sha256": "edec34b4399f02064ca73fa01c83d77c2ce5fad117521aaab2964389b70f7792",
+        "bytes": 16322048
+      },
+      "no_init": {
+        "path": "/tmp/uos-phase5-security/uki/uki-no-init.efi",
+        "sha256": "631b8762763fb7a00051bd3370dbde7ea3f2a54ce570bdfd04545af3fe5a66f0",
+        "bytes": 17430528
+      },
+      "bad_init_exec": {
+        "path": "/tmp/uos-phase5-security/uki/uki-bad-init.efi",
+        "sha256": "82855c2122b86f001806ac5c22a4e867cae040767e6e7d5701d93907422ce8d7",
+        "bytes": 17430528
+      },
+      "recovery_requested": {
+        "path": "/tmp/uos-phase5-security/uki/uki-recovery-requested.efi",
+        "sha256": "ac8925c5d86b248d7c962186fed2b0a193d4732177ecbfe5fa1fbe0f328b035a",
+        "bytes": 17431040
+      },
+      "alt_cmdline": {
+        "path": "/tmp/uos-phase5-security/uki/uki-alt-cmdline.efi",
+        "sha256": "9c1a9d43117eec1f1b166200361b2ea2ab2c8d4bcbfcdedeb156a489fd98419e",
+        "bytes": 17431040
+      },
+      "corrupt_initramfs": {
+        "path": "/tmp/uos-phase5-security/uki/uki-corrupt-initramfs.efi",
+        "sha256": "10a062bc413920da27a1d4a8ce81a7f7dcb7cf3dcb6bf5f6864703d59d6b33eb",
+        "bytes": 17431040
+      },
+      "corrupt_kernel": {
+        "path": "/tmp/uos-phase5-security/uki/uki-corrupt-kernel.efi",
+        "sha256": "52385fc52fa1afcca9c21a4d6befda380e2be9ff5a11794818b25c28bf4e0374",
+        "bytes": 17431040
+      },
+      "valid_signed": {
+        "path": "/tmp/uos-phase5-security/uki/signed/uki-valid-signed.efi",
+        "sha256": "04cd7a2c10ea16c5cd718a19e9d97b07f3570e5244f7ab362331aa2e508915ee",
+        "bytes": 17432680
+      },
+      "no_rootfs_signed": {
+        "path": "/tmp/uos-phase5-security/uki/signed/uki-no_rootfs-signed.efi",
+        "sha256": "8682c16577c0e53b327e50b4fc4d6d9b5c64b1afea629f2cdd13856931222d32",
+        "bytes": 16323688
+      },
+      "no_init_signed": {
+        "path": "/tmp/uos-phase5-security/uki/signed/uki-no_init-signed.efi",
+        "sha256": "17c484fe1adab45d370c08a4910782d9f9e976f6f1b1fb2a24cff270423328ef",
+        "bytes": 17432168
+      },
+      "bad_init_exec_signed": {
+        "path": "/tmp/uos-phase5-security/uki/signed/uki-bad_init_exec-signed.efi",
+        "sha256": "5d050c1344b06639f397c0950b7d8f5924bfc883d3b3fab640a3a0a765b3aead",
+        "bytes": 17432168
+      },
+      "recovery_requested_signed": {
+        "path": "/tmp/uos-phase5-security/uki/signed/uki-recovery_requested-signed.efi",
+        "sha256": "07479fe04d2dbcb37bd98ae20cda43c99b326548881fbaece18e135442339d80",
+        "bytes": 17432680
+      },
+      "alt_cmdline_signed": {
+        "path": "/tmp/uos-phase5-security/uki/signed/uki-alt_cmdline-signed.efi",
+        "sha256": "fb397eaf1d62a8e1d93174fa4c81aaf4bfa782fc5de4e9a3dce8539dcc1b11ea",
+        "bytes": 17432680
+      },
+      "corrupt_initramfs_signed": {
+        "path": "/tmp/uos-phase5-security/uki/signed/uki-corrupt_initramfs-signed.efi",
+        "sha256": "014ae629c0d13a93eadf0a4030fc9ce327317937e2690a1ec21d38fe8fa48268",
+        "bytes": 17432680
+      },
+      "corrupt_kernel_signed": {
+        "path": "/tmp/uos-phase5-security/uki/signed/uki-corrupt_kernel-signed.efi",
+        "sha256": "165d6f3127e7b4a88ee94b06cd1ce9f38213a80f2590c78537e9ab62eebdb833",
+        "bytes": 17432680
+      }
+    },
+    "qemu_version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+    "sbsign_version": "sbsign 0.9.4"
+  },
+  "event_chain_note": "Each UOS_BOOT_EVENT segment is hash-chained: digest_i = SHA256(hex_digest_i-1 || text_i) with digest_0 = 64 zeros. UBM, the initramfs and /sbin/init start their own segment; cross-segment binding needs measured boot (TPM) and is not tested.",
+  "scenarios": [
+    {
+      "name": "01_valid_signed_chain",
+      "description": "signed UBM + signed manifest + signed UKI reaches userspace",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": true,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [],
+        "userspace_reached": true,
+        "event_chain_valid": true,
+        "event_count": 21
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "a855f6e4d6a60d5313fb5a641e98858bb036a0bcab4ef99a76c456ca57c06f3a",
+        "manifest_signature_sha256": "5ed3f4e4f4664df7bb667743f692cb1a1c82b002414cc6cfe93ec179c9a3fcc1",
+        "esp_before_sha256": "fd2fd61747436e288b39cc3cd471912e3220894b63e0432096cc018f504cadb4"
+      },
+      "output": {
+        "esp_after_sha256": "fd2fd61747436e288b39cc3cd471912e3220894b63e0432096cc018f504cadb4",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/01_valid_signed_chain.serial.log"
+      },
+      "note": "elapsed=12.28s"
+    },
+    {
+      "name": "02_unsigned_ubm",
+      "description": "unsigned UBM rejected by OVMF under Secure Boot",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": "firmware_reject",
+        "expect_event_chain": false
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": -999,
+        "qemu_timed_out": true,
+        "firmware_status": "secureboot=ENABLED (firmware rejected before UBM)",
+        "ubm_error_codes": [
+          "EFI_ACCESS_DENIED (firmware load of UBM)"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": null,
+        "event_count": 0
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_unsigned",
+        "ubm_sha256": "760308ad829fdd6a844227996f46991cb328dbd0b3804bb331d2329a35b072d2",
+        "manifest_sha256": "a855f6e4d6a60d5313fb5a641e98858bb036a0bcab4ef99a76c456ca57c06f3a",
+        "manifest_signature_sha256": "5ed3f4e4f4664df7bb667743f692cb1a1c82b002414cc6cfe93ec179c9a3fcc1",
+        "esp_before_sha256": "d94d22d497e65ca456e5c50a84dc82276a39b2d8d57db4e3c363fe92cca3e5ce"
+      },
+      "output": {
+        "esp_after_sha256": "d94d22d497e65ca456e5c50a84dc82276a39b2d8d57db4e3c363fe92cca3e5ce",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/02_unsigned_ubm.serial.log"
+      },
+      "note": "elapsed=180.02s TIMEOUT after 180s (process killed)"
+    },
+    {
+      "name": "03_manifest_unsigned",
+      "description": "manifest without signature rejected when Secure Boot is on (no unsigned fallback)",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": false
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [
+          "E_MANIFEST_UNSIGNED"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": null,
+        "event_count": 9
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "a855f6e4d6a60d5313fb5a641e98858bb036a0bcab4ef99a76c456ca57c06f3a",
+        "manifest_signature_sha256": null,
+        "esp_before_sha256": "dd3abab14cb883f9037202141242d4cafa2e1837b2d65cb75dac005c4c89acf4"
+      },
+      "output": {
+        "esp_after_sha256": "dd3abab14cb883f9037202141242d4cafa2e1837b2d65cb75dac005c4c89acf4",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/03_manifest_unsigned.serial.log"
+      },
+      "note": "elapsed=4.16s"
+    },
+    {
+      "name": "04_manifest_bad_signature",
+      "description": "manifest with a tampered signature rejected",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": false
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [
+          "E_MANIFEST_BAD_SIGNATURE"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": null,
+        "event_count": 9
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "a855f6e4d6a60d5313fb5a641e98858bb036a0bcab4ef99a76c456ca57c06f3a",
+        "manifest_signature_sha256": "4923e90a23d206f7c0e6e05326e36ba10cc8522f9298fe92df5fd69685971522",
+        "esp_before_sha256": "56d0d3a094ccb72a34d906dcb760f87eca0548e85f7a75717814631cda352978"
+      },
+      "output": {
+        "esp_after_sha256": "56d0d3a094ccb72a34d906dcb760f87eca0548e85f7a75717814631cda352978",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/04_manifest_bad_signature.serial.log"
+      },
+      "note": "elapsed=4.15s"
+    },
+    {
+      "name": "05_manifest_unknown_key",
+      "description": "manifest signed by an unknown key id rejected",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": false
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [
+          "E_MANIFEST_UNKNOWN_KEY"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": null,
+        "event_count": 9
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "fdf4802702a29f037a8e940d9297ef6165e2a4e6eae82ba1ba84c03a39f43638",
+        "manifest_signature_sha256": "fd38d7ac002be38081ba4d1b7c7142caf59b5b6ef29563d9422ccf2d1716f614",
+        "esp_before_sha256": "9557ef934ea84825266d63da396247ff99c1aba5813998363a8fe5dbd8b9d339"
+      },
+      "output": {
+        "esp_after_sha256": "9557ef934ea84825266d63da396247ff99c1aba5813998363a8fe5dbd8b9d339",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/05_manifest_unknown_key.serial.log"
+      },
+      "note": "elapsed=4.32s"
+    },
+    {
+      "name": "06_uki_unsigned",
+      "description": "unsigned UKI rejected by firmware signature check",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [
+          "E_SECURE_BOOT_VERIFICATION_FAILED"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": true,
+        "event_count": 15
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "58005783241d8418c3839182bfde7da3b2ff9358281ebd5e23bab51affd5757a",
+        "manifest_signature_sha256": "c4e7041e63e87f4b4466763f774fdcee675548c0cbe31db3827cc4964941e481",
+        "esp_before_sha256": "dd7795de6e129f6c4f7bd6b06ea1211d7fae2a2e0de6b7af7651ba7140efc873"
+      },
+      "output": {
+        "esp_after_sha256": "dd7795de6e129f6c4f7bd6b06ea1211d7fae2a2e0de6b7af7651ba7140efc873",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/06_uki_unsigned.serial.log"
+      },
+      "note": "elapsed=6.87s"
+    },
+    {
+      "name": "07_uki_bad_signature",
+      "description": "signed UKI with corrupted signature table rejected by firmware",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [
+          "E_SECURE_BOOT_VERIFICATION_FAILED"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": true,
+        "event_count": 15
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "35b1e4af17a510d8313314dd9abec7838b6fcbb0609c94c606991d3481e2706e",
+        "manifest_signature_sha256": "77b226f6ef4bca04493c945b521f4ad37a75f9d213e872eb03f79a292b284b34",
+        "esp_before_sha256": "ce88f9f4a27a7ae5ff92396619187b9816be238c675695f0d2bfefbec74c0cdb"
+      },
+      "output": {
+        "esp_after_sha256": "ce88f9f4a27a7ae5ff92396619187b9816be238c675695f0d2bfefbec74c0cdb",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/07_uki_bad_signature.serial.log"
+      },
+      "note": "elapsed=5.78s"
+    },
+    {
+      "name": "08_uki_untrusted_signer",
+      "description": "UKI signed by a key that is not in db rejected by firmware",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [
+          "E_SECURE_BOOT_VERIFICATION_FAILED"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": true,
+        "event_count": 15
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "0c45492b685b414e51f53864268fc033d43936e515a1885a143000402e4343db",
+        "manifest_signature_sha256": "846bf2269d39545d13e0cfc50546683400828f088b072fbe6bca0106e0bc4591",
+        "esp_before_sha256": "8f33df77e12ee056588c4fb1bc5f017ae266779556a7405544f01dc22ba6ccc1"
+      },
+      "output": {
+        "esp_after_sha256": "8f33df77e12ee056588c4fb1bc5f017ae266779556a7405544f01dc22ba6ccc1",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/08_uki_untrusted_signer.serial.log"
+      },
+      "note": "elapsed=5.61s"
+    },
+    {
+      "name": "09_uki_tampered_after_signing",
+      "description": "signed UKI changed after signing (manifest hash matches tampered file) rejected by firmware",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [
+          "E_SECURE_BOOT_VERIFICATION_FAILED"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": true,
+        "event_count": 15
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "f7d9441ebcab91200c6fb182e2a0212160f7756b09628c35060ebec57c6be450",
+        "manifest_signature_sha256": "01bf2e7051c1f40b9d509ec5fd0a5103e7353357090d50c295cf2c466789a553",
+        "esp_before_sha256": "12e9b0746a5c60c9cd8d1c7043dced2fad4f015366bf342c0e98a53919d4f1e9"
+      },
+      "output": {
+        "esp_after_sha256": "12e9b0746a5c60c9cd8d1c7043dced2fad4f015366bf342c0e98a53919d4f1e9",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/09_uki_tampered_after_signing.serial.log"
+      },
+      "note": "elapsed=6.58s"
+    },
+    {
+      "name": "10_invalid_efi_file",
+      "description": "manifest entry points to a non-PE file: rejected by UBM, recovery",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [
+          "E_NOT_PE"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": true,
+        "event_count": 12
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "83bdba5c147a20a3b7dc54baa0590411cb4437daab771e5a56afb30968c355fc",
+        "manifest_signature_sha256": "33ad104bdfcb2615f2c624575e70a173dfeb885f9e9a54021c7c722edf475910",
+        "esp_before_sha256": "64edb770e4b785ba8505e573c48162b09b85d7015fb2148de68ce0c22d918c12"
+      },
+      "output": {
+        "esp_after_sha256": "64edb770e4b785ba8505e573c48162b09b85d7015fb2148de68ce0c22d918c12",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/10_invalid_efi_file.serial.log"
+      },
+      "note": "elapsed=4.24s"
+    },
+    {
+      "name": "11_boot_file_missing",
+      "description": "manifest entry points to a missing loader file: rejected, recovery",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [
+          "E_FILE_NOT_FOUND"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": true,
+        "event_count": 12
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "54a3a26d648380a32eb8cc6642f12075c966554a8cec4c4b330518c1ea343e2b",
+        "manifest_signature_sha256": "1c9cc4207f69fd47794e55e44b02bf5f40323dea925b8da4b677b7ca843fd972",
+        "esp_before_sha256": "e8f9b4d021ca726419f4a688c3103023da69395767704711a3fd84c4c903790c"
+      },
+      "output": {
+        "esp_after_sha256": "e8f9b4d021ca726419f4a688c3103023da69395767704711a3fd84c4c903790c",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/11_boot_file_missing.serial.log"
+      },
+      "note": "elapsed=4.09s"
+    },
+    {
+      "name": "12_manifest_duplicate_entry",
+      "description": "signed manifest with a duplicate entry id rejected",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [
+          "E_MANIFEST_CONTENT"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": true,
+        "event_count": 12
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "849d19472866d3c513ef99582dfce654d46cee155f2b461d471bdf830710c243",
+        "manifest_signature_sha256": "e12204b490fcf97a7189842cc4526e6249200428ed66687fc951e1cf05f18e29",
+        "esp_before_sha256": "1853111fb5a205df0e812360c15008772fc9b955676a95bc0b4b74d12feab0ab"
+      },
+      "output": {
+        "esp_after_sha256": "1853111fb5a205df0e812360c15008772fc9b955676a95bc0b4b74d12feab0ab",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/12_manifest_duplicate_entry.serial.log"
+      },
+      "note": "elapsed=4.75s"
+    },
+    {
+      "name": "13_config_corrupt",
+      "description": "signed manifest with an unknown field rejected (fail-closed)",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [
+          "E_MANIFEST_UNKNOWN_FIELD"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": true,
+        "event_count": 9
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "57ddd68df0d8fa62e748a3fbb216f72b0d079c155fbe07d35c05d935bfd8fb11",
+        "manifest_signature_sha256": "1de553600f52da1247b69369f6fb313ba04eb1dea6d94fcc89404ef53dda1534",
+        "esp_before_sha256": "8987a34aaf19bad19804bb1efa37c629ab701188f52ca5c527411ed197206982"
+      },
+      "output": {
+        "esp_after_sha256": "8987a34aaf19bad19804bb1efa37c629ab701188f52ca5c527411ed197206982",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/13_config_corrupt.serial.log"
+      },
+      "note": "elapsed=4.04s"
+    },
+    {
+      "name": "14_corrupt_initramfs",
+      "description": "signed UKI with a corrupted initramfs: kernel fails before userspace",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": false
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [],
+        "userspace_reached": false,
+        "event_chain_valid": null,
+        "event_count": 14
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "80ce98869bd1a7fbe8be595592cac14538f0d55a6d957463ae8d63a550daa345",
+        "manifest_signature_sha256": "2fd2198e1c43192621a806096ad9d1b3af3fca89f67326518bed84c49388822a",
+        "esp_before_sha256": "ea953e822c38eb9652df93717f5866212fe080850b3c5f126a72a5484ced29c8"
+      },
+      "output": {
+        "esp_after_sha256": "ea953e822c38eb9652df93717f5866212fe080850b3c5f126a72a5484ced29c8",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/14_corrupt_initramfs.serial.log"
+      },
+      "note": "elapsed=11.2s"
+    },
+    {
+      "name": "15_kernel_execution_failure",
+      "description": "signed UKI with a corrupted kernel: firmware/stub fails before userspace",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": false
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [],
+        "userspace_reached": false,
+        "event_chain_valid": null,
+        "event_count": 16
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "e3add4c75d33ffb5ec35bb45211395eb16252191b8a7136bbf276cabc67448a2",
+        "manifest_signature_sha256": "ce09734dd083c144be52b47b628e10b1d913a67110e977a65e3304cbb6b1cb5a",
+        "esp_before_sha256": "5493c7506c326983c23fb51b5a5159e84e3b6fa06c733b6b077b27831bd83cb9"
+      },
+      "output": {
+        "esp_after_sha256": "5493c7506c326983c23fb51b5a5159e84e3b6fa06c733b6b077b27831bd83cb9",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/15_kernel_execution_failure.serial.log"
+      },
+      "note": "elapsed=9.04s"
+    },
+    {
+      "name": "16_userspace_entry_failure",
+      "description": "rootfs /sbin/init cannot execute: kernel panic, no userspace",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": false
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [],
+        "userspace_reached": false,
+        "event_chain_valid": null,
+        "event_count": 17
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "b086e9215f22a7fd477861a81d2f1a0c67ab2935113c0be727dca7d3d801ca72",
+        "manifest_signature_sha256": "066db465aa20ab23f67ad81fad0d6171b1626992ec2dc4b3ac9ade2be84339c9",
+        "esp_before_sha256": "fe2b3def47984980b8f4745c18ec7c2cb2c432d608e36f59549fbfa76aa8d509"
+      },
+      "output": {
+        "esp_after_sha256": "fe2b3def47984980b8f4745c18ec7c2cb2c432d608e36f59549fbfa76aa8d509",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/16_userspace_entry_failure.serial.log"
+      },
+      "note": "elapsed=12.14s"
+    },
+    {
+      "name": "17_secure_boot_off_control",
+      "description": "control: Secure Boot off, unsigned UBM + unsigned legacy manifest + unsigned UKI boot",
+      "expected": {
+        "secure_boot": false,
+        "expected_userspace": true,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=UNKNOWN setupmode=UNKNOWN",
+        "ubm_error_codes": [],
+        "userspace_reached": true,
+        "event_chain_valid": true,
+        "event_count": 21
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_unsigned",
+        "ubm_sha256": "760308ad829fdd6a844227996f46991cb328dbd0b3804bb331d2329a35b072d2",
+        "manifest_sha256": "71349e17e3e5962c3866349006019acfbf9937a93136178135f283097747bae2",
+        "manifest_signature_sha256": null,
+        "esp_before_sha256": "a114ae249cc61a7ca08c7366193cf04054cfafcff23f1a1d19bdceabb882cfe2"
+      },
+      "output": {
+        "esp_after_sha256": "a114ae249cc61a7ca08c7366193cf04054cfafcff23f1a1d19bdceabb882cfe2",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/17_secure_boot_off_control.serial.log"
+      },
+      "note": "elapsed=10.64s"
+    },
+    {
+      "name": "18_recovery_all_options_failed",
+      "description": "signed manifest where every entry fails: recovery resets to firmware",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [
+          "E_FILE_NOT_FOUND",
+          "E_HASH_MISMATCH",
+          "E_UNKNOWN_OS"
+        ],
+        "userspace_reached": false,
+        "event_chain_valid": true,
+        "event_count": 14
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "361669e0ddb658c86515469992413cfeee65a242de18247724bac83d5cb0a5f4",
+        "manifest_signature_sha256": "01c19140cb46fd41db6d317e7895e7631a5eba2c5f6337d053c920099b01ba9b",
+        "esp_before_sha256": "4781f5c36cfa878da584d4cf9842b8d2e5ab66ae3557e1fe175b16d486eb798e"
+      },
+      "output": {
+        "esp_after_sha256": "4781f5c36cfa878da584d4cf9842b8d2e5ab66ae3557e1fe175b16d486eb798e",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/18_recovery_all_options_failed.serial.log"
+      },
+      "note": "elapsed=4.72s"
+    },
+    {
+      "name": "19_userspace_no_rootfs",
+      "description": "signed UKI without a root filesystem: initramfs enters recovery",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [],
+        "userspace_reached": false,
+        "event_chain_valid": true,
+        "event_count": 17
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "c760e7a0b66ca5f1622af3b101835e885af68cf93f6a1fb6dd57bd522660e8dc",
+        "manifest_signature_sha256": "8075d05f89deb52bf92d6e0f8d008bff87417c8af7ea284f55b2789fe161a56a",
+        "esp_before_sha256": "30acae03ca6bea2be4302baf58648a5622d54888cec627b8d7d8983a8374cce4"
+      },
+      "output": {
+        "esp_after_sha256": "30acae03ca6bea2be4302baf58648a5622d54888cec627b8d7d8983a8374cce4",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/19_userspace_no_rootfs.serial.log"
+      },
+      "note": "elapsed=11.69s"
+    },
+    {
+      "name": "20_userspace_no_init",
+      "description": "rootfs present but /sbin/init missing: recovery",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [],
+        "userspace_reached": false,
+        "event_chain_valid": true,
+        "event_count": 17
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "7eb097d665a425698b7d56bcc872a473fa203a9ac74be30857f051ec3408f186",
+        "manifest_signature_sha256": "d1cd115b45ac0511511e5c4b88c88c4cf646b759f46233ae1685aa6cb2616095",
+        "esp_before_sha256": "b5f58eda18f7c735b1fd22a091ea4a5655ba5956e928bbc1853223ae2354629c"
+      },
+      "output": {
+        "esp_after_sha256": "b5f58eda18f7c735b1fd22a091ea4a5655ba5956e928bbc1853223ae2354629c",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/20_userspace_no_init.serial.log"
+      },
+      "note": "elapsed=12.08s"
+    },
+    {
+      "name": "21_userspace_recovery_requested",
+      "description": "recovery requested by kernel command line (uos.recovery=1)",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": false,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [],
+        "userspace_reached": false,
+        "event_chain_valid": true,
+        "event_count": 16
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "73aabb4477191ea402acc9fd8e109437327a33b9ce6372ffb38fb806a485f200",
+        "manifest_signature_sha256": "57bb96ee655c5dd6051c7972e318e7b13b2123b4bcb20853bdf58953989fed17",
+        "esp_before_sha256": "1476c702493cf78e645303c0394f37b140659fc6856a8615d940940565a18176"
+      },
+      "output": {
+        "esp_after_sha256": "1476c702493cf78e645303c0394f37b140659fc6856a8615d940940565a18176",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/21_userspace_recovery_requested.serial.log"
+      },
+      "note": "elapsed=12.29s"
+    },
+    {
+      "name": "22_valid_rotated_manifest_key",
+      "description": "second pinned manifest key (rotation) verifies a valid manifest",
+      "expected": {
+        "secure_boot": true,
+        "expected_userspace": true,
+        "expected_exit": 0,
+        "expect_event_chain": true
+      },
+      "actual": {
+        "passed": true,
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "ubm_error_codes": [],
+        "userspace_reached": true,
+        "event_chain_valid": true,
+        "event_count": 21
+      },
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_signed",
+        "ubm_sha256": "89b7ff401726e1be15a22e8b34961057808f33dc9da282eb6a073a2ed58e96d9",
+        "manifest_sha256": "b3d4895494969de677df95b5f31a8729433406b6da9c7b111b8649ab0d6ff764",
+        "manifest_signature_sha256": "3d700375ae3fb7fe95a6cfdd90ed348fd324578e8ceaa31467d8fcbb972e215a",
+        "esp_before_sha256": "9813ce495cfc3a7d81a038635c191d67bca73de163f09f6e87e32eefcb45768f"
+      },
+      "output": {
+        "esp_after_sha256": "9813ce495cfc3a7d81a038635c191d67bca73de163f09f6e87e32eefcb45768f",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-5/evidence/22_valid_rotated_manifest_key.serial.log"
+      },
+      "note": "elapsed=12.41s"
+    }
+  ],
+  "summary": {
+    "total": 22,
+    "passed": 22,
+    "failed": 0
+  },
+  "overall_passed": true
+}

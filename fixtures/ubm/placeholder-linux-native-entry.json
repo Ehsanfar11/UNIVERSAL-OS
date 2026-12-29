@@ -1,0 +1,9 @@
+{
+  "id": "placeholder-linux-native",
+  "os_id": "linux",
+  "mode": "native",
+  "boot_strategy": "chainload_signed",
+  "loader_path": "EFI/UniversalOS/placeholder-linux.efi",
+  "priority": 10,
+  "enabled": true
+}

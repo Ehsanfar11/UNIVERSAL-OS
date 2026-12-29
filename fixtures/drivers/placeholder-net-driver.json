@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "driver_id": "placeholder-net-driver",
+  "version": "1.0.0",
+  "target": {
+    "os_id": "placeholder-os",
+    "kernel_family": "placeholder-kernel",
+    "abi": "placeholder-abi",
+    "architectures": ["x86_64"],
+    "kernel_versions": [">= 6.0.0, < 7.0.0"]
+  },
+  "hardware_ids": [
+    { "bus": "pci", "vendor": "1af4", "device": "1041" }
+  ],
+  "dependencies": [
+    { "driver_id": "placeholder-core", "version": ">= 1.0.0" }
+  ],
+  "firmware": [
+    {
+      "name": "placeholder-net-firmware.bin",
+      "required": true,
+      "bundled": true,
+      "version_min": "1.0.0",
+      "license": "MIT"
+    }
+  ],
+  "license": {
+    "spdx": "MIT",
+    "provenance": { "type": "upstream", "source": "fixture://placeholder-net-driver" },
+    "redistributable": true
+  },
+  "signature": {
+    "scheme": "ed25519",
+    "key_id": "example-key-1",
+    "value": "fixture-signature-not-a-real-signature"
+  },
+  "limitations": [
+    {
+      "code": "no_wake_on_lan",
+      "description": "Fixture limitation: Wake on LAN is not supported.",
+      "applies_to": { "bus": "pci", "vendor": "1af4", "device": "1041" }
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "placeholder-net/placeholder-net.ko",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    }
+  ]
+}

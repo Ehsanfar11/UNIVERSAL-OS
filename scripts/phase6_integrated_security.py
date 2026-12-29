@@ -1,0 +1,604 @@
+#!/usr/bin/env python3
+"""Phase 6 integrated security suite for Universal OS (isolated QEMU + OVMF).
+
+Builds on the Phase 5 harness helpers and adds the Phase 6 checks:
+
+  - Ed25519 verification through ed25519-dalek (host tests in crates/ubm-manifest)
+  - manifest anti-rollback: validly signed manifest with serial below the
+    pinned minimum (`UBM_MANIFEST_MIN_SERIAL`) is rejected
+  - key rotation (two pinned keys) and revocation (key removed from trust list)
+  - UBM hardening: path traversal, invalid priority, replaced boot file
+    (hash mismatch), missing / oversized config
+  - recovery request cannot bypass the UKI signature check
+  - TPM 2.0 measured boot through EFI_TCG2_PROTOCOL HashLogExtendEvent into
+    PCR 8 (virtual swtpm), PCR read back from the guest kernel sysfs and
+    compared with the event ledger recorded on the serial line
+  - no-TPM control (boot continues unmeasured, logged)
+  - changed boot file changes the PCR measurement
+  - TPM failure injection (swtpm killed mid-boot; boot must not hang/crash)
+  - negative check: a tampered event ledger must not match the PCR
+
+No real hardware is touched. Test keys and TPM state stay in /tmp.
+Exit code 0 only when every scenario passes.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "scripts"))
+
+import linux_userspace as lu  # noqa: E402
+import ovmf_secureboot_uki_proof as sbp  # noqa: E402
+import phase5_integrated_security as p5  # noqa: E402
+
+WORK = Path(os.environ.get("PHASE6_WORK", "/tmp/uos-phase6-security"))
+EVIDENCE = REPO / "docs" / "phase-6" / "evidence"
+EVIDENCE.mkdir(parents=True, exist_ok=True)
+
+UBM_ELF = REPO / "ubm" / "target" / "x86_64-unknown-uefi" / "release" / "ubm.efi"
+CARGO = os.environ.get("CARGO", str(Path.home() / ".cargo" / "bin" / "cargo"))
+QROOT = Path(os.environ.get("QROOT", "/tmp/qroot"))
+
+KEY_OLD = "uos-test-manifest-old"
+KEY_NEW = "uos-test-manifest-new"
+KEY_ROGUE = "uos-test-manifest-rogue"
+MIN_SERIAL = 5
+UBM_PATH = "::/EFI/BOOT/BOOTX64.EFI"
+UKI_ESP_PATH = "/EFI/UniversalOS/loaders/linux-uki.efi"
+CFG_PATH = "::/EFI/UniversalOS/ubm.cfg"
+SIG_PATH = "::/EFI/UniversalOS/ubm.cfg.sig"
+
+ANSI_RE = sbp.ANSI_RE
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def manifest_text(key_id: str, entries: list[str], serial: int, extra: list[str] | None = None) -> str:
+    lines = ["ubm-manifest version=1", "alg=ed25519", f"key_id={key_id}", f"serial={serial}"]
+    if extra:
+        lines.extend(extra)
+    lines.extend(entries)
+    return "\n".join(lines) + "\n"
+
+
+def entry_line(**kw) -> str:
+    parts = ["entry"]
+    for k in ("id", "os", "mode", "strategy", "loader", "sha256", "profile", "priority", "enabled"):
+        if k in kw and kw[k] is not None:
+            parts.append(f"{k}={kw[k]}")
+    return " ".join(parts)
+
+
+def build_ubm(trust: str, min_serial: int) -> bytes:
+    build_env = os.environ.copy()
+    build_env["PATH"] = os.pathsep.join([str(Path.home() / ".cargo" / "bin"), build_env.get("PATH", "")])
+    build_env["UBM_MANIFEST_TRUST"] = trust
+    build_env["UBM_MANIFEST_MIN_SERIAL"] = str(min_serial)
+    b = subprocess.run(
+        [CARGO, "build", "--release", "--target", "x86_64-unknown-uefi",
+         "--manifest-path", str(REPO / "ubm" / "Cargo.toml")],
+        env=build_env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )
+    if b.returncode != 0 or not UBM_ELF.exists():
+        raise RuntimeError(f"UBM build failed:\n{b.stdout}")
+    return UBM_ELF.read_bytes()
+
+
+def verify_event_chain(log: str) -> tuple[bool, list[str]]:
+    ok, _, problems = p5.verify_event_chain(log)
+    return ok, problems
+
+
+def verify_pcr8(log: str, tamper_label: str | None = None) -> dict:
+    """Recompute PCR 8 from `UBM: measure ... result=OK` lines and compare
+    with `LINUX_TPM: pcr8=` read by the guest kernel from sysfs."""
+    pcr = bytes(32)
+    measured: list[dict] = []
+    for label, digest, result in re.findall(
+        r"UBM: measure pcr=8 label=(\S+) sha256=([0-9a-f]{64}) result=(\w+)", log
+    ):
+        if result != "OK":
+            continue
+        d = bytes.fromhex(digest)
+        if tamper_label is not None and label == tamper_label:
+            d = bytes([d[0] ^ 0xFF]) + d[1:]
+        pcr = hashlib.sha256(pcr + d).digest()
+        measured.append({"label": label, "sha256": digest, "result": result})
+    m = re.search(r"LINUX_TPM: pcr8=([0-9A-Fa-f]{64})", log)
+    actual = m.group(1).lower() if m else None
+    expected = pcr.hex()
+    return {
+        "expected_pcr8": expected,
+        "actual_pcr8": actual,
+        "match": actual is not None and actual == expected,
+        "measured_events": measured,
+        "measured_count": len(measured),
+    }
+
+
+def start_swtpm(tools: sbp.Tools, statedir: Path, sock: Path, log: Path) -> subprocess.Popen:
+    statedir.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.Popen(
+        [str(QROOT / "usr" / "bin" / "swtpm"), "socket", "--tpm2",
+         "--tpmstate", f"dir={statedir}", "--ctrl", f"type=unixio,path={sock}",
+         "--flags", "not-need-init", "--log", f"file={log}"],
+        env=tools.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    )
+    for _ in range(80):
+        if sock.exists():
+            break
+        if proc.poll() is not None:
+            out = proc.stdout.read().decode(errors="replace") if proc.stdout else ""
+            raise RuntimeError(f"swtpm exited early: {out}")
+        time.sleep(0.1)
+    if not sock.exists():
+        proc.kill()
+        raise RuntimeError("swtpm socket did not appear")
+    return proc
+
+
+def run_qemu(
+    tools: sbp.Tools,
+    case_dir: Path,
+    img: Path,
+    secure_boot: bool,
+    vars_enrolled: Path,
+    timeout: int,
+    tpm_mode: str = "absent",
+    mem_mb: int = 512,
+) -> tuple[int, str, str, dict]:
+    """Run one QEMU case. tpm_mode: absent | present | fail."""
+    vars_file = case_dir / "vars.fd"
+    code = tools.ovmf_code_secboot if secure_boot else tools.ovmf_code_plain
+    vars_src = vars_enrolled if secure_boot else Path(tools.ovmf_vars_plain)
+    shutil.copyfile(vars_src, vars_file)
+    serial = case_dir / "serial.log"
+    cmd = [
+        tools.qemu, "-machine", "q35", "-m", str(mem_mb), "-smp", "1",
+        "-vga", "none", "-display", "none", "-monitor", "none", "-net", "none",
+        "-no-reboot", "-L", tools.qemu_data_dir,
+        "-drive", f"if=pflash,format=raw,readonly=on,file={code}",
+        "-drive", f"if=pflash,format=raw,file={vars_file}",
+        "-drive", f"if=none,id=esp,format=raw,file={img}",
+        "-device", "virtio-blk-pci,drive=esp",
+        "-serial", f"file:{serial}",
+    ]
+    tpm_info: dict = {"mode": tpm_mode}
+    sw = None
+    sock = None
+    if tpm_mode in ("present", "fail"):
+        sock = case_dir / "swtpm.sock"
+        sw = start_swtpm(tools, case_dir / "tpmstate", sock, case_dir / "swtpm.log")
+        cmd += [
+            "-chardev", f"socket,id=chrtpm,path={sock}",
+            "-tpmdev", "emulator,id=tpm0,chardev=chrtpm",
+            "-device", "tpm-crb,tpmdev=tpm0",
+        ]
+    start = time.monotonic()
+    err = ""
+    rc = 0
+    try:
+        if tpm_mode == "fail":
+            proc = subprocess.Popen(cmd, env=tools.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            time.sleep(0.7)
+            if sw is not None and sw.poll() is None:
+                sw.kill()
+                tpm_info["swtpm_killed"] = True
+            try:
+                _, stderr = proc.communicate(timeout=timeout)
+                rc = proc.returncode
+                err = stderr.decode(errors="replace")
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                rc = -999
+                err = f"TIMEOUT after {timeout}s (process killed)"
+        else:
+            proc = tools.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+            rc, err = proc.returncode, proc.stderr
+    except subprocess.TimeoutExpired as exc:
+        rc = -999
+        err = f"TIMEOUT after {timeout}s (process killed)"
+        if exc.stderr:
+            err += " " + (exc.stderr.decode(errors="replace") if isinstance(exc.stderr, bytes) else exc.stderr)
+    finally:
+        if sw is not None and sw.poll() is None:
+            sw.terminate()
+            try:
+                sw.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                sw.kill()
+    elapsed = round(time.monotonic() - start, 2)
+    raw = serial.read_text(encoding="utf-8", errors="replace") if serial.exists() else ""
+    clean = ANSI_RE.sub("", raw).replace("\r", "")
+    clean = "\n".join(line for line in clean.split("\n") if line.strip())
+    (case_dir / "serial.clean.log").write_text(clean + "\n", encoding="utf-8")
+    tpm_info["elapsed"] = elapsed
+    return rc, clean, f"elapsed={elapsed}s {err.strip()}".strip(), tpm_info
+
+
+def main() -> int:
+    tools = sbp.Tools()
+    env = lu.Env()
+    missing = tools.missing() + env.missing()
+    swtpm_bin = QROOT / "usr" / "bin" / "swtpm"
+    if not swtpm_bin.exists():
+        missing.append("swtpm")
+    if missing:
+        print("MISSING TOOLS: " + ", ".join(sorted(set(missing))))
+        print("Run scripts/setup_ovmf_env.sh first.")
+        return 2
+
+    if WORK.exists():
+        shutil.rmtree(WORK)
+    WORK.mkdir(parents=True)
+
+    print("== generate test keys (in /tmp only; not committed) ==")
+    keydir = WORK / "keys"
+    keys = sbp.make_keys(tools, keydir, ("pk", "kek", "db", "rogue"))
+    mkeys: dict[str, dict[str, str]] = {}
+    for name, kid in (("old", KEY_OLD), ("new", KEY_NEW), ("rogue", KEY_ROGUE)):
+        kd = keydir / f"k-{name}"
+        mk = lu.generate_manifest_key(env, kd)
+        mkeys[name] = {"key_id": kid, "key": mk["key"], "pub_hex": mk["pub_hex"]}
+
+    trust_base = f"{KEY_OLD}:{mkeys['old']['pub_hex']},{KEY_NEW}:{mkeys['new']['pub_hex']}"
+    trust_revoked = f"{KEY_NEW}:{mkeys['new']['pub_hex']}"
+    print("== build UBM (trust old+new, min serial 5) ==")
+    ubm_base = build_ubm(trust_base, MIN_SERIAL)
+    print("== build UBM (key 'old' revoked: trust new only, min serial 5) ==")
+    ubm_revoked = build_ubm(trust_revoked, MIN_SERIAL)
+
+    vars_enrolled = WORK / "vars-enrolled.fd"
+    sbp.make_enrolled_vars(tools, keys, vars_enrolled)
+    ubm_base_signed = WORK / "ubm-base-signed.efi"
+    (WORK / "ubm-base.efi").write_bytes(ubm_base)
+    sbp.sbsign(tools, keydir, "db", WORK / "ubm-base.efi", ubm_base_signed)
+    ubm_revoked_signed = WORK / "ubm-revoked-signed.efi"
+    (WORK / "ubm-revoked.efi").write_bytes(ubm_revoked)
+    sbp.sbsign(tools, keydir, "db", WORK / "ubm-revoked.efi", ubm_revoked_signed)
+
+    print("== build test userspace and UKI variants ==")
+    ukis = lu.build_uki_set(env, WORK / "uki", keydir)
+
+    def uki_path(name: str, signed: bool = True) -> Path:
+        k = f"{name}_signed" if signed else name
+        return Path(ukis["ukis"][k]["path"])
+
+    uki_valid = uki_path("valid").read_bytes()
+    uki_alt = uki_path("alt_cmdline").read_bytes()
+    uki_recovery_rogue = WORK / "uki-recovery-rogue.efi"
+    sbp.sbsign(tools, keydir, "rogue", uki_path("recovery_requested", signed=False), uki_recovery_rogue)
+    uki_recovery_rogue_bytes = uki_recovery_rogue.read_bytes()
+
+    def valid_entry(uki_bytes: bytes, **over) -> str:
+        kw = dict(id="linux-uki", os="linux", mode="native", strategy="chainload_signed",
+                  loader=UKI_ESP_PATH, sha256=sha256_bytes(uki_bytes), priority=10, enabled="true")
+        kw.update(over)
+        return entry_line(**kw)
+
+    files = {
+        "ubm_base": ubm_base_signed.read_bytes(),
+        "ubm_revoked": ubm_revoked_signed.read_bytes(),
+        "uki_valid": uki_valid,
+        "uki_alt": uki_alt,
+        "uki_recovery_rogue": uki_recovery_rogue_bytes,
+    }
+
+    huge_entries = [entry_line(id=f"e{i}", os="linux", mode="instant", strategy="none",
+                               profile="p1", priority=i, enabled="false") for i in range(320)]
+    huge_manifest = manifest_text(KEY_OLD, huge_entries, MIN_SERIAL)
+    assert len(huge_manifest.encode()) > 16 * 1024
+
+    scenarios: dict[str, dict] = {
+        "p6_01_tpm_valid_pcr_match": {
+            "description": "signed chain with TPM 2.0: UBM extends PCR 8; guest PCR equals event ledger",
+            "tpm": "present", "ubm": "ubm_base", "uki": "uki_valid",
+            "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], MIN_SERIAL),
+            "sign_key": "old", "expect_pcr": True, "expect_userspace": True,
+            "expect_present": ["UBM: tpm status=PRESENT pcr=8 policy=measure_and_log",
+                               "LINUX_TPM: pcr8=", "LINUX_USERS: REACHED"],
+            "expect_absent": ["UBM: recovery status=", "UOS_RECOVERY:"],
+        },
+        "p6_02_changed_uki_changes_pcr": {
+            "description": "different signed UKI (alt cmdline) boots and changes the PCR 8 value",
+            "tpm": "present", "ubm": "ubm_base", "uki": "uki_alt",
+            "cfg": manifest_text(KEY_OLD, [valid_entry(uki_alt)], MIN_SERIAL),
+            "sign_key": "old", "expect_pcr": True, "expect_userspace": True,
+            "expect_present": ["UBM: tpm status=PRESENT pcr=8 policy=measure_and_log",
+                               "LINUX_TPM: pcr8=", "LINUX_USERS: REACHED"],
+            "expect_absent": ["UBM: recovery status="],
+        },
+        "p6_03_tpm_absent_control": {
+            "description": "no TPM device: UBM logs ABSENT/SKIPPED and still boots the valid chain",
+            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], MIN_SERIAL),
+            "sign_key": "old", "expect_userspace": True,
+            "expect_present": ["UBM: tpm status=ABSENT policy=continue_unmeasured",
+                               "result=SKIPPED reason=TPM_ABSENT",
+                               "LINUX_TPM: pcr8=UNAVAILABLE", "LINUX_USERS: REACHED"],
+            "expect_absent": ["UBM: measure pcr=8 label=ubm_policy sha256=", "UBM: recovery status="],
+        },
+        "p6_04_tpm_failure_injection": {
+            "description": "swtpm killed mid-boot: TPM unavailable, UBM logs it and boot still completes",
+            "tpm": "fail", "ubm": "ubm_base", "uki": "uki_valid",
+            "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], MIN_SERIAL),
+            "sign_key": "old", "expect_userspace": True, "tpm_failure": True,
+            "expect_present": ["UBM: start build=ubm-p6-1"],
+            "expect_absent": ["UBM_PANIC", "UBM: recovery status="],
+        },
+        "p6_05_manifest_rollback_rejected": {
+            "description": "validly signed manifest with serial 2 below pinned minimum 5 is rejected",
+            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], 2),
+            "sign_key": "old", "expect_userspace": False,
+            "expect_present": ["UBM: manifest status=REJECTED reason=E_MANIFEST_ROLLBACK",
+                               "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_MANIFEST_ROLLBACK",
+                               "UBM: exit action=reset_cold mode=recovery"],
+            "expect_absent": ["UBM: entry id=", "LINUX_USERS:", "Run /init as init process"],
+        },
+        "p6_06_revoked_key_rejected": {
+            "description": "manifest signed with revoked key 'old' rejected by UBM pinned to key 'new'",
+            "tpm": "absent", "ubm": "ubm_revoked", "uki": "uki_valid",
+            "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], MIN_SERIAL),
+            "sign_key": "old", "expect_userspace": False,
+            "expect_present": ["UBM: manifest status=REJECTED reason=E_MANIFEST_UNKNOWN_KEY",
+                               "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_MANIFEST_UNKNOWN_KEY"],
+            "expect_absent": ["UBM: entry id=", "LINUX_USERS:", "Run /init as init process"],
+        },
+        "p6_07_rotated_key_accepted": {
+            "description": "rotated key 'new' accepted under the two-key trust list",
+            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "cfg": manifest_text(KEY_NEW, [valid_entry(uki_valid)], MIN_SERIAL),
+            "sign_key": "new", "expect_userspace": True,
+            "expect_present": [f"key_id={KEY_NEW} serial={MIN_SERIAL} entries=1 sig=VALID",
+                               "LINUX_USERS: REACHED", "reboot: Power down"],
+            "expect_absent": ["UBM: recovery status="],
+        },
+        "p6_08_path_traversal_rejected": {
+            "description": "loader path with '..' rejected as E_BAD_LOADER_PATH even when signed",
+            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid, loader="/EFI/UniversalOS/../BOOT/BOOTX64.EFI")], MIN_SERIAL),
+            "sign_key": "old", "expect_userspace": False,
+            "expect_present": ["result=INVALID reason=E_BAD_LOADER_PATH",
+                               "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=ALL_ENTRIES_REJECTED_OR_DISABLED"],
+            "expect_absent": ["UBM: entry id=linux-uki os=linux mode=native strategy=chainload_signed loader=/EFI/UniversalOS/../BOOT/BOOTX64.EFI result=VALID",
+                              "LINUX_USERS:"],
+        },
+        "p6_09_priority_out_of_range": {
+            "description": "entry priority 1001 rejected (E_PRIORITY_OUT_OF_RANGE), recovery",
+            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid, priority=1001)], MIN_SERIAL),
+            "sign_key": "old", "expect_userspace": False,
+            "expect_present": ["UBM: manifest status=REJECTED reason=E_MANIFEST_CONTENT code=E_PRIORITY_OUT_OF_RANGE",
+                               "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_MANIFEST_CONTENT"],
+            "expect_absent": ["UBM: decision", "LINUX_USERS:"],
+        },
+        "p6_10_replaced_boot_file_hash_mismatch": {
+            "description": "ESP boot file replaced after manifest signing: hash mismatch rejected",
+            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_alt",
+            "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], MIN_SERIAL),
+            "sign_key": "old", "expect_userspace": False,
+            "expect_present": ["result=INVALID reason=E_HASH_MISMATCH",
+                               "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=ALL_ENTRIES_REJECTED_OR_DISABLED"],
+            "expect_absent": ["UBM: decision", "LINUX_USERS:"],
+        },
+        "p6_11_config_missing": {
+            "description": "manifest file missing: fail-closed recovery (E_CONFIG_NOT_FOUND)",
+            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "cfg": None, "sign_key": None, "expect_userspace": False,
+            "expect_present": ["UBM: config status=MISSING path=/EFI/UniversalOS/ubm.cfg reason=E_CONFIG_NOT_FOUND",
+                               "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=CONFIG_MISSING",
+                               "UBM: exit action=reset_cold mode=recovery"],
+            "expect_absent": ["UBM: entry id=", "LINUX_USERS:", "Run /init as init process"],
+        },
+        "p6_12_config_too_large": {
+            "description": "signed manifest larger than 16 KiB rejected (E_MANIFEST_TOO_LARGE)",
+            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "cfg": huge_manifest, "sign_key": "old", "expect_userspace": False,
+            "expect_present": ["UBM: manifest status=REJECTED reason=E_MANIFEST_TOO_LARGE",
+                               "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_MANIFEST_TOO_LARGE"],
+            "expect_absent": ["UBM: entry id=", "LINUX_USERS:"],
+        },
+        "p6_13_recovery_request_rogue_uki": {
+            "description": "uos.recovery=1 UKI signed outside db is still rejected by firmware",
+            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_recovery_rogue",
+            "cfg": manifest_text(KEY_OLD, [valid_entry(uki_recovery_rogue_bytes)], MIN_SERIAL),
+            "sign_key": "old", "expect_userspace": False,
+            "expect_present": ["UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_SECURE_BOOT_VERIFICATION_FAILED stage=load_image",
+                               "UBM: exit action=reset_cold mode=recovery"],
+            "expect_absent": ["UOS_RECOVERY:", "LINUX_USERS:", "UOS_INIT: early initramfs pid=1"],
+        },
+    }
+
+    results = []
+    overall = True
+    pcr_by_scenario: dict[str, str] = {}
+
+    for name, spec in scenarios.items():
+        print(f"\n== scenario: {name} ==")
+        case_dir = WORK / name
+        esp_files: dict[str, bytes] = {UBM_PATH: files[spec["ubm"]]}
+        if spec["cfg"] is not None:
+            esp_files[UKI_ESP_PATH] = files[spec["uki"]]
+        sig = None
+        if spec["cfg"] is not None and spec["sign_key"] is not None:
+            mk = mkeys[spec["sign_key"]]
+            sig_path = WORK / f"{name}.manifest.sig"
+            sig = p5.sign_manifest_text(env, mk["key"], spec["cfg"], sig_path)
+        img = p5.make_esp(tools, case_dir, esp_files, spec["cfg"], sig)
+        before = sha256_file(img)
+        rc, log, note, tpm_info = run_qemu(
+            tools, case_dir, img, True, vars_enrolled, 180, tpm_mode=spec["tpm"]
+        )
+        after = sha256_file(img)
+        log_path = EVIDENCE / f"{name}.serial.log"
+        log_path.write_text(log + "\n", encoding="utf-8")
+
+        problems: list[str] = []
+        if rc != 0:
+            problems.append(f"qemu exit code {rc} ({note})")
+        if before != after:
+            problems.append(f"ESP image changed: {before} -> {after}")
+        if "OVMF" not in log and "BdsDxe" not in log:
+            problems.append("no OVMF output in serial log")
+        for marker in spec.get("expect_present", []):
+            if marker not in log:
+                problems.append(f"missing log marker: {marker}")
+        for marker in spec.get("expect_absent", []):
+            if marker in log:
+                problems.append(f"unexpected log marker: {marker}")
+        userspace = ("LINUX_USERS: REACHED" in log) and ("reboot: Power down" in log)
+        if userspace != spec["expect_userspace"]:
+            problems.append(f"userspace reached={userspace}, expected {spec['expect_userspace']}")
+
+        chain_ok, chain_problems = verify_event_chain(log)
+        if not chain_ok:
+            problems.extend("event chain: " + p for p in chain_problems)
+
+        pcr = verify_pcr8(log)
+        if spec.get("expect_pcr"):
+            if not pcr["match"]:
+                problems.append(
+                    f"PCR 8 mismatch: expected {pcr['expected_pcr8']} actual {pcr['actual_pcr8']}"
+                )
+            if pcr["measured_count"] != 4:
+                problems.append(f"expected 4 measured events, got {pcr['measured_count']}")
+        if name == "p6_01_tpm_valid_pcr_match" and pcr["actual_pcr8"]:
+            pcr_by_scenario["baseline"] = pcr["actual_pcr8"]
+        if spec.get("tpm_failure"):
+            # Accept either ABSENT (TPM disabled by firmware) or measure FAIL
+            # (TPM present but command failed); the boot must still complete.
+            failure_seen = ("UBM: tpm status=ABSENT" in log) or ("result=FAIL tcg2_status=" in log) \
+                or ("result=FAIL tpm_status=" in log)
+            if not failure_seen:
+                problems.append("no TPM failure/absence evidence in serial log")
+
+        # Negative check: tampered ledger must NOT match the recorded PCR.
+        if spec.get("expect_pcr") and pcr["actual_pcr8"]:
+            tampered = verify_pcr8(log, tamper_label="uki")
+            if tampered["match"]:
+                problems.append("tampered measurement ledger unexpectedly matched PCR")
+            pcr["negative_tamper_detected"] = not tampered["match"]
+
+        if name == "p6_02_changed_uki_changes_pcr":
+            base = pcr_by_scenario.get("baseline")
+            if not base or not pcr["actual_pcr8"] or base == pcr["actual_pcr8"]:
+                problems.append("changed UKI did not change PCR 8 value")
+            else:
+                pcr["changed_vs_baseline"] = True
+
+        m = re.search(r"UBM: secureboot status=(\w+) setupmode=(\w+)", log)
+        firmware_status = (f"secureboot={m.group(1)} setupmode={m.group(2)}" if m else "unknown")
+        manifest_status = "ABSENT" if spec["cfg"] is None else (
+            "SIGNED" if "sig=VALID" in log else ("REJECTED" if "manifest status=REJECTED" in log else
+                                                  ("UNSIGNED" if "UNSIGNED" in log else "UNKNOWN")))
+        uki_status = ("BOOTED" if userspace else
+                      ("REJECTED" if "recovery status=" in log else "NOT_STARTED"))
+        error_codes = sorted(set(re.findall(r"reason=(E_[A-Z0-9_]+)", log)))
+        ok = not problems
+        overall = overall and ok
+        print(f"  qemu_rc={rc} esp_unchanged={before == after} userspace={userspace} "
+              f"pcr_match={pcr['match'] if spec.get('expect_pcr') else 'n/a'} "
+              f"event_chain={chain_ok} result={'PASS' if ok else 'FAIL'}")
+        for p in problems:
+            print("  PROBLEM: " + p)
+        results.append({
+            "name": name,
+            "description": spec["description"],
+            "passed": ok,
+            "problems": problems,
+            "inputs": {
+                "ubm": spec["ubm"],
+                "ubm_sha256": sha256_bytes(files[spec["ubm"]]),
+                "uki": spec["uki"],
+                "uki_sha256": sha256_bytes(files[spec["uki"]]),
+                "manifest_sha256": sha256_bytes(spec["cfg"].encode("ascii")) if spec["cfg"] else None,
+                "manifest_signature_sha256": sha256_bytes(sig) if sig else None,
+                "esp_before_sha256": before,
+            },
+            "actual": {
+                "qemu_exit_code": rc,
+                "qemu_timed_out": rc == -999,
+                "firmware_status": firmware_status,
+                "manifest_status": manifest_status,
+                "uki_status": uki_status,
+                "userspace_reached": userspace,
+                "ubm_error_codes": error_codes,
+                "event_chain_valid": chain_ok,
+                "tpm": {**tpm_info, **pcr},
+            },
+            "output": {
+                "esp_after_sha256": after,
+                "esp_unchanged": before == after,
+                "serial_log": str(log_path.relative_to(REPO)),
+            },
+            "note": note,
+        })
+
+    report = {
+        "suite": "Universal OS Phase 6 integrated security, TPM measured boot and anti-rollback suite",
+        "date_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "environment": "QEMU 8.2.2 + OVMF 2024.02 (TCG) + swtpm (virtual TPM 2.0); no real hardware",
+        "min_manifest_serial_pinned": MIN_SERIAL,
+        "manifest_trust_base": trust_base,
+        "manifest_trust_revoked": trust_revoked,
+        "tpm_note": (
+            "swtpm is a software TPM 2.0 emulator. PCR 8 measurement proves the UBM flow "
+            "only in this isolated environment; it is not hardware TPM validation and "
+            "not remote attestation."
+        ),
+        "artifacts": {
+            "ubm_base_unsigned_sha256": sha256_bytes(ubm_base),
+            "ubm_base_signed_sha256": sha256_bytes(files["ubm_base"]),
+            "ubm_revoked_signed_sha256": sha256_bytes(files["ubm_revoked"]),
+            "uki_valid_sha256": sha256_bytes(uki_valid),
+            "uki_alt_sha256": sha256_bytes(uki_alt),
+            "kernel_sha256": sha256_file(Path(env.kernel)),
+            "stub_sha256": ukis["stub_sha256"],
+            "swtpm_version": tools.run([str(QROOT / "usr" / "bin" / "swtpm"), "--version"],
+                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.strip(),
+            "tpm2_rc": tools.run([str(QROOT / "usr" / "bin" / "tpm2_pcrread"), "--version"],
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT).stdout.strip(),
+            "ukis": ukis["ukis"],
+        },
+        "scenarios": results,
+        "summary": {
+            "total": len(results),
+            "passed": sum(1 for r in results if r["passed"]),
+            "failed": sum(1 for r in results if not r["passed"]),
+        },
+        "overall_passed": overall,
+    }
+    report_path = EVIDENCE / "phase6-security-report.json"
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print("\n== summary ==")
+    for r in results:
+        print(f"{r['name']}: {'PASS' if r['passed'] else 'FAIL'}")
+    print(f"report: {report_path}")
+    print("OVERALL: " + ("PASS" if overall else "FAIL"))
+    return 0 if overall else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

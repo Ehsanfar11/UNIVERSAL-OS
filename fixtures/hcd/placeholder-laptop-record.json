@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "record_id": "placeholder-record-1",
+  "tested_at": "2026-12-28T10:00:00Z",
+  "tester": { "name": "fixture", "signer_id": "fixture-signer" },
+  "platform": {
+    "manufacturer": "placeholder-maker",
+    "model": "placeholder-model",
+    "cpu": "placeholder-cpu",
+    "chipset": "placeholder-chipset",
+    "bios_version": "0.0.0",
+    "gpu": ["placeholder-gpu"],
+    "storage": ["placeholder-storage"],
+    "network": ["placeholder-net-device"],
+    "audio": ["placeholder-audio"],
+    "touchscreen": [],
+    "touchpad": ["placeholder-touchpad"],
+    "stylus": [],
+    "firmware": []
+  },
+  "os": {
+    "os_id": "placeholder-os",
+    "kernel_family": "placeholder-kernel",
+    "kernel_version": "6.5.0"
+  },
+  "tests": [
+    {
+      "driver_id": "placeholder-net-driver",
+      "driver_version": "1.0.0",
+      "hardware_id": { "bus": "pci", "vendor": "1af4", "device": "1041" },
+      "result": "passed",
+      "notes": "Fixture test data only. Not a hardware compatibility claim.",
+      "limitations_observed": ["no_wake_on_lan"]
+    }
+  ]
+}

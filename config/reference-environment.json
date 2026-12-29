@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "environment_id": "ubuntu-26.04.1-lts-x86_64",
+  "role": "development_environment_only",
+  "core_dependency": false,
+  "distribution": {
+    "name": "Ubuntu",
+    "version": "26.04.1 LTS",
+    "architecture": "x86_64",
+    "architecture_alias": "amd64",
+    "official_repository": "https://git.launchpad.net/ubuntu",
+    "official_website": "https://ubuntu.com/"
+  },
+  "kernel_source": {
+    "os_id": "linux",
+    "kernel_family": "linux",
+    "source_url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git",
+    "note": "Use the official Linux kernel source and the kernel version fixed in the project compatibility documents. Ubuntu is not the source of the shared kernel and must not become an architecture dependency."
+  },
+  "profiles": [
+    {
+      "profile_id": "upstream-linux",
+      "name": "Upstream Linux Profile",
+      "distribution": "Ubuntu 26.04.1 LTS",
+      "architecture": "x86_64",
+      "kernel": "Official Linux kernel without Surface-specific patches",
+      "purpose": "Hardware and standard driver tests with the distribution kernel and upstream Linux components.",
+      "surface_patches_allowed": false,
+      "focus": [
+        "uefi_boot",
+        "nvme",
+        "intel_gpu",
+        "nvidia_gpu",
+        "wifi",
+        "bluetooth",
+        "audio",
+        "usb",
+        "touchscreen",
+        "stylus",
+        "touchpad",
+        "keyboard",
+        "battery_management",
+        "sleep_resume",
+        "display_detachment",
+        "thermal_management"
+      ]
+    },
+    {
+      "profile_id": "linux-surface",
+      "name": "Linux Surface Profile",
+      "distribution": "Ubuntu 26.04.1 LTS",
+      "architecture": "x86_64",
+      "kernel": "Linux kernel with reviewed linux-surface patches",
+      "purpose": "Evaluate linux-surface kernel patches and tools for Surface-specific test areas.",
+      "surface_patches_allowed": true,
+      "project_url": "https://github.com/linux-surface/linux-surface",
+      "focus": [
+        "touchscreen",
+        "stylus",
+        "display_detachment",
+        "battery_management"
+      ]
+    }
+  ],
+  "rules": [
+    "Ubuntu 26.04.1 LTS x86_64 is the reference development, build, integration and initial test environment only.",
+    "The Universal OS shared architecture must stay independent of Ubuntu and of every Linux distribution.",
+    "Do not develop a separate Universal OS kernel now. Use the official Linux kernel source and the version fixed in the compatibility documents.",
+    "Do not copy Linux drivers to Android or any other OS.",
+    "Every OS keeps its own Driver Adapter and hardware contract.",
+    "Unconfirmed capabilities stay untested.",
+    "Results from the upstream-linux profile and the linux-surface profile must not be mixed."
+  ]
+}

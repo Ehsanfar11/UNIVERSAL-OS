@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://universal-os.invalid/schemas/reference-environment.schema.json",
+  "title": "Universal OS Reference Development Environment",
+  "description": "Reference development distribution and the two independent Linux test profiles. This is project configuration, not a shared core contract: Ubuntu is a development environment only and never an architecture dependency.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "environment_id",
+    "role",
+    "core_dependency",
+    "distribution",
+    "kernel_source",
+    "profiles",
+    "rules"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "environment_id": { "$ref": "#/$defs/identifier" },
+    "role": { "const": "development_environment_only" },
+    "core_dependency": { "const": false },
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "architecture",
+        "architecture_alias",
+        "official_repository",
+        "official_website"
+      ],
+      "properties": {
+        "name": { "$ref": "#/$defs/non_empty_string" },
+        "version": { "$ref": "#/$defs/non_empty_string" },
+        "architecture": { "enum": ["x86_64", "aarch64", "arm", "i686", "riscv64"] },
+        "architecture_alias": { "$ref": "#/$defs/non_empty_string" },
+        "official_repository": { "$ref": "#/$defs/https_url" },
+        "official_website": { "$ref": "#/$defs/https_url" }
+      }
+    },
+    "kernel_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os_id", "kernel_family", "source_url", "note"],
+      "properties": {
+        "os_id": { "const": "linux" },
+        "kernel_family": { "const": "linux" },
+        "source_url": { "$ref": "#/$defs/https_url" },
+        "note": { "$ref": "#/$defs/non_empty_string" }
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "$ref": "#/$defs/profile" },
+      "allOf": [
+        {
+          "contains": {
+            "properties": { "profile_id": { "const": "upstream-linux" }, "surface_patches_allowed": { "const": false } },
+            "required": ["profile_id", "surface_patches_allowed"]
+          }
+        },
+        {
+          "contains": {
+            "properties": { "profile_id": { "const": "linux-surface" }, "surface_patches_allowed": { "const": true } },
+            "required": ["profile_id", "surface_patches_allowed"]
+          }
+        }
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/non_empty_string" }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "\\S"
+    },
+    "https_url": {
+      "type": "string",
+      "maxLength": 512,
+      "pattern": "^https://[^\\s]+$"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "name",
+        "distribution",
+        "architecture",
+        "kernel",
+        "purpose",
+        "surface_patches_allowed",
+        "focus"
+      ],
+      "properties": {
+        "profile_id": { "enum": ["upstream-linux", "linux-surface"] },
+        "name": { "$ref": "#/$defs/non_empty_string" },
+        "distribution": { "$ref": "#/$defs/non_empty_string" },
+        "architecture": { "enum": ["x86_64", "aarch64", "arm", "i686", "riscv64"] },
+        "kernel": { "$ref": "#/$defs/non_empty_string" },
+        "purpose": { "$ref": "#/$defs/non_empty_string" },
+        "surface_patches_allowed": { "type": "boolean" },
+        "project_url": { "$ref": "#/$defs/https_url" },
+        "focus": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/identifier" }
+        }
+      },
+      "if": {
+        "properties": { "surface_patches_allowed": { "const": true } },
+        "required": ["surface_patches_allowed"]
+      },
+      "then": { "required": ["project_url"] }
+    }
+  }
+}
