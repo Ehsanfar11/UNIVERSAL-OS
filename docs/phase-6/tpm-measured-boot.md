@@ -60,18 +60,27 @@ event ledger makes the recomputed PCR not match the recorded PCR.
 | Scenario | Result |
 |---|---|
 | `p6_03_tpm_absent_control` — no `-tpmdev` | `UBM: tpm status=ABSENT`, all `measure ... SKIPPED`, guest prints `LINUX_TPM: pcr8=UNAVAILABLE`, valid chain still boots to userspace |
-| `p6_04_tpm_failure_injection` — swtpm killed after `UBM: start` appears on serial | TPM was `PRESENT`; first two measurements are `result=OK`; then `PCR_Extend` fails (`result=FAIL tcg2_status=0x8000000000000003`) and UBM fails closed into recovery (`reset_cold mode=recovery`); UKI is not started; no panic, no hang |
+| `p6_04_tpm_failure_injection` — swtpm killed after `UBM: start` appears on serial | TPM was `PRESENT`; first two measurements are `result=OK`; then `PCR_Extend` fails (`result=FAIL tcg2_status=0x8000000000000003`). UBM logs the failure and continues to entry validation/decision. Recovery happens one step later: `LoadImage` returns the same error status (`reason=LOAD_IMAGE_FAILED`) and UBM resets into recovery; UKI is not started; no panic, no hang. This is firmware `LoadImage` failure, not a UBM TPM policy (see Phase 6.1 audit F-01) |
 | PCR mismatch (verifier negative test) | tampered ledger detected: recomputed PCR != recorded PCR |
 | Tap `p6_01` / `p6_02` TPM present, Secure Boot on | 4 `result=OK` measurements, PCR match |
 
-Past TPM handling differs by condition: a TPM that is **absent** at
-firmware level lets UBM continue unmeasured (logged `ABSENT`/`SKIPPED`,
-`p6_03`); a TPM that is **present but fails a command** makes UBM fail
-closed into recovery (`p6_04`). Earlier Phase 6 runs killed swtpm 0.7 s after
+TPM handling differs by condition: a TPM that is **absent** at firmware
+level lets UBM continue unmeasured (logged `ABSENT`/`SKIPPED`, `p6_03`). A
+TPM that is **present but fails a command** makes `measure()` log
+`result=FAIL` and does **not** stop UBM; in `p6_04`, UBM continued until
+`LoadImage` failed with the same status (`reason=LOAD_IMAGE_FAILED`),
+then reset into recovery. Earlier Phase 6 runs killed swtpm 0.7 s after
 QEMU start, so OVMF saw no TPM at all and boot continued; the harness now
 kills swtpm after the UBM banner, which injects a real mid-operation
 `PCR_Extend` failure. Killing swtpm before OVMF initialises the TPM could
 hang OVMF on slow CI runners, so the timing is tied to the serial banner.
+
+**Phase 6.1 audit correction (2026-12-30):** UBM has no explicit
+required/optional TPM policy and does not itself fail closed on TPM absence
+or on a failed measurement. The virtual-TPM results above stand, but the
+previous "UBM fails closed" wording was inaccurate. Required-TPM policy and
+fail-closed handling are blocker **F-01** in
+[`pre-usb-security-and-release-audit.md`](pre-usb-security-and-release-audit.md).
 
 ## 4. Secure Boot vs Measured Boot vs Remote Attestation
 

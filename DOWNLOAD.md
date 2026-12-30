@@ -30,15 +30,33 @@ The CI workflow uploads these artifacts for every run:
 - `ovmf-evidence` — serial logs and JSON reports for Phase 4, 5 and 6;
 - `linux-uki-build-report` — UKI/initramfs build report with hashes.
 
-To cut a GitHub Release with downloadable assets (owner action): tag the
-commit (`v0.6.0-phase6`), create a Release on GitHub and attach the artifacts
-downloaded from the latest green Actions run. The release page URL above is
-the single download page for those assets.
+Release status (2026-12-30): **no GitHub Release and no tag exist yet**, and
+the Phase 6.1 pre-USB audit is **NO-GO** for USB hardware testing until
+blockers F-01/F-02/F-03 are fixed and re-tested. See
+[`docs/phase-6/pre-usb-security-and-release-audit.md`](docs/phase-6/pre-usb-security-and-release-audit.md)
+and [`docs/phase-6/usb-boot-checklist.md`](docs/phase-6/usb-boot-checklist.md).
 
-برای ساخت Release با فایل‌های قابل دانلود (توسط مالک پروژه): کامیت را با تگ
-`v0.6.0-phase6` علامت بزنید، در صفحه Releases یک Release بسازید و خروجی‌های
-Artifact آخرین اجرای موفق CI را به آن پیوست کنید. لینک صفحه Releases در بالا
-تنها صفحه دانلود این فایل‌هاست.
+To cut a GitHub Release with downloadable assets (owner action, after the
+audit blockers are closed and CI is green): tag the commit
+(`v0.6.0-phase6`), create a Release marked as an experimental
+virtual-environment snapshot, attach `SHA256SUMS` plus the artifacts from
+the latest green Actions run, and verify every attached file is text/JSON/log
+or provenance only. Never attach private keys, certificates, test keys or
+pre-signed EFI images. The release page URL above is the single download
+page for those assets.
+
+وضعیت انتشار (۲۰۲۶-۱۲-۳۰): هنوز هیچ Release یا تگی ساخته نشده و ممیزی
+فاز ۶.۱ برای تست USB وضعیت **NO-GO** دارد تا یافته‌های F-01/F-02/F-03 رفع و
+دوباره تست شوند. راهنما:
+[`docs/phase-6/pre-usb-security-and-release-audit.md`](docs/phase-6/pre-usb-security-and-release-audit.md)
+و [`docs/phase-6/usb-boot-checklist.md`](docs/phase-6/usb-boot-checklist.md).
+
+برای ساخت Release با فایل‌های قابل دانلود (توسط مالک پروژه، پس از رفع یافته‌ها
+و سبز بودن CI): کامیت را با تگ `v0.6.0-phase6` علامت بزنید، Release را با
+برچسب «نسخه آزمایشی محیط مجازی» بسازید، فایل `SHA256SUMS` و خروجی‌های Artifact
+آخرین اجرای موفق CI را پیوست کنید و مطمئن شوید همه فایل‌ها فقط متن/JSON/لاگ یا
+Provenance هستند. هرگز کلید خصوصی، گواهی، کلید تست یا تصویر EFI امضاشده را
+پیوست نکنید. لینک صفحه Releases در بالا تنها صفحه دانلود این فایل‌هاست.
 
 ## 2. Build from source / ساخت از سورس
 

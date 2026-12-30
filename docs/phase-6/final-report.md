@@ -90,7 +90,7 @@ matches its 20 s timeout rule from Phase 4/5).
 | p6_01_tpm_valid_pcr_match | 0 | SIGNED | BOOTED | present, 4 events, PCR 8 match `cd095309...4b88` | PASS |
 | p6_02_changed_uki_changes_pcr | 0 | SIGNED | BOOTED | present, PCR 8 `dbe8ade1...08e1` ≠ baseline | PASS |
 | p6_03_tpm_absent_control | 0 | SIGNED | BOOTED | ABSENT/SKIPPED, guest `pcr8=UNAVAILABLE` | PASS |
-| p6_04_tpm_failure_injection | 0 | SIGNED | not started (recovery) | TPM PRESENT, swtpm killed after UBM start → 2×OK then `result=FAIL tcg2_status=0x8000000000000003` → fail-closed recovery | PASS |
+| p6_04_tpm_failure_injection | 0 | SIGNED | not started (recovery) | TPM PRESENT, swtpm killed after UBM start → 2×OK then `result=FAIL tcg2_status=0x8000000000000003`; UBM continues, then `LoadImage` fails with the same status → recovery (see Phase 6.1 F-01) | PASS |
 | p6_05_manifest_rollback_rejected | 0 | REJECTED `E_MANIFEST_ROLLBACK` | not started | n/a | PASS |
 | p6_06_revoked_key_rejected | 0 | REJECTED `E_MANIFEST_UNKNOWN_KEY` | not started | n/a | PASS |
 | p6_07_rotated_key_accepted | 0 | SIGNED (key `new`) | BOOTED | n/a | PASS |
@@ -142,7 +142,7 @@ Vocabulary: `implemented`, `tested`, `passed`, `failed`, `blocked`, `untested`.
 | PCR read-back from guest and reconciliation with event ledger | passed |
 | Changed boot file changes PCR measurement | passed |
 | TPM absent control (boot continues, logged) | passed |
-| TPM failure injection (swtpm killed after UBM start; present TPM fails → fail closed into recovery) | passed |
+| TPM failure injection (swtpm killed after UBM start; measure FAIL logged, then OVMF `LoadImage` fails and UBM resets to recovery; no explicit UBM TPM policy → Phase 6.1 F-01) | passed (observation) |
 | TPM present-but-command-fails mid-operation injection | untested |
 | Hardware TPM 2.0 / firmware PCRs 0–7 / remote attestation | untested / blocked |
 | UBM fail-closed paths, path traversal, priority, oversized/missing config, replaced file | passed |
@@ -197,8 +197,16 @@ TPM PCR 8 → signed Linux UKI (firmware Secure Boot verified) → diagnostic
 userspace or Ubuntu 24.04 base guest → hash-chained boot events → clean
 poweroff / recovery.** Every tested rejection path fails closed.
 
-**Readiness for a controlled USB test on the Surface Book 2: YES, for the
-boot-chain experiment only, and only with explicit owner approval.**
+**Phase 6.1 Pre-USB Security and Release Audit update (2026-12-30): the
+Phase 6 "YES" readiness statement below is superseded. Current status is
+NO-GO for a Surface Book 2 USB boot test until blockers F-01 (TPM required
+policy), F-02 (UBM self-image measurement) and F-03 (unsigned legacy
+manifest fallback / `SecureBoot=UNKNOWN`) are fixed and re-tested. See
+[`pre-usb-security-and-release-audit.md`](pre-usb-security-and-release-audit.md)
+and [`usb-boot-checklist.md`](usb-boot-checklist.md).**
+
+The Phase 6 readiness statement was: YES for the boot-chain experiment only,
+and only with explicit owner approval.
 
 Conditions before any attempt (none done in Phase 6):
 

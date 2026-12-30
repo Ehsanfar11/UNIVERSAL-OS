@@ -25,8 +25,9 @@ only): hand-written Ed25519/SHA-512 replaced by maintained `ed25519-dalek`
 strict verification and `sha2` (no_std), manifest `serial` anti-rollback,
 key rotation/revocation tests, TPM 2.0 measured boot into PCR 8 with virtual
 `swtpm` (UBM image, policy, manifest and UKI measured; guest reads PCR 8 and
-matches the event ledger; absent TPM continues unmeasured, present-TPM
-command failure fails closed into recovery), UBM hardening scenarios (path
+matches the event ledger; absent TPM continues unmeasured; present-TPM
+command failure is logged and recovery was observed via firmware
+`LoadImage` failure — see Phase 6.1 audit F-01), UBM hardening scenarios (path
 traversal, priority, replaced file, missing/oversized config, recovery cannot
 bypass signature),
 and a real Ubuntu 24.04.5 base guest booted behind the signed UBM + signed
@@ -37,8 +38,10 @@ virtual TPM only (not hardware TPM validation), no remote attestation, no
 production keys, BootNext write API is design only, unsigned legacy manifest
 path remains only for Secure Boot-off control, Ubuntu guest is base rootfs
 with bash PID 1 (not systemd). All 16 Surface Book 2 features stay `untested`.
-No real hardware was touched. Real Surface Book 2 boot needs separate owner
-approval.
+No real hardware was touched. The Phase 6.1 pre-USB audit (2026-12-30) is
+**NO-GO** for a Surface Book 2 USB boot until blockers F-01/F-02/F-03 are
+fixed and re-tested; the USB checklist applies only after that and with
+separate owner approval.
 
 The four operating systems are now formally identified: **Android (AOSP)**,
 **Windows**, **Linux** and **macOS** (see `config/os-catalog.json`).
@@ -89,6 +92,8 @@ Phase 6 (isolated follow-up, proof only):
 - [UBM security hardening](docs/phase-6/ubm-security-hardening.md)
 - [Linux userspace validation (busybox + Ubuntu base guest)](docs/phase-6/linux-userspace-validation.md)
 - [CI validation](docs/phase-6/ci-validation.md)
+- [Phase 6.1 pre-USB security and release audit](docs/phase-6/pre-usb-security-and-release-audit.md)
+- [USB boot checklist (no internal-disk changes)](docs/phase-6/usb-boot-checklist.md)
 - [Phase 6 evidence reports (JSON)](docs/phase-6/evidence/)
 
 Phase 5 (isolated follow-up, proof only):
