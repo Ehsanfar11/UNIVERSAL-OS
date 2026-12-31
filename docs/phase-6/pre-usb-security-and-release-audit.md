@@ -324,9 +324,10 @@ remains valid for what it actually tested, but it does not establish a
 required-TPM policy or a production trust chain.
 
 **Remediation status (build `ubm-p6-2`): the GO gate stays LOCKED.** F-01,
-F-02, F-03, F-05, F-06 and F-07 are fixed in code and covered by tests, but
-a USB boot still needs a green CI run on the exact remediation commit and
-the owner's separate explicit written approval for the named device
+F-02, F-03, F-05, F-06 and F-07 are fixed in code, covered by tests, and the
+remediation commit `50db71b` has a green GitHub Actions run
+(`52873073873`). A USB boot still needs the owner's separate explicit
+written approval for the named device and the manual hardware checks
 (see [`usb-boot-checklist.md`](usb-boot-checklist.md)). No real hardware,
 firmware variable, ESP or internal disk was touched.
 
@@ -441,10 +442,16 @@ Regenerated evidence is in `docs/phase-6/evidence/`,
 removed and replaced by `p6_03_tpm_absent_required` and
 `p6_03b_optional_tpm_absent_control`.
 
-CI verification: **recorded after the remediation commit is pushed** —
-see the GitHub Actions run for the remediation commit. The GO gate remains
-LOCKED until that run is green and the owner gives separate explicit
-written approval for the named Surface Book 2 and date.
+CI verification: GitHub Actions run
+[`52873073873`](https://github.com/Ehsanfar11/UNIVERSAL-OS/actions/runs/52873073873)
+completed **success** for remediation commit
+`50db71b9454f5f056cbfc32f4d7b1c3cff126cb5` (all six jobs:
+schema-validation, rust-tests + clippy, cargo-audit, uefi-ubm-build,
+linux-uki-build, ovmf-security-tests; none skipped). The GO gate remains
+**LOCKED**: all automated tests and CI checks above are green, but a real
+USB boot still needs the owner's separate explicit written approval for the
+named Surface Book 2 and date, plus the manual hardware verification items
+below.
 
 Remaining manual hardware verification (cannot be done locally and was not
 done):

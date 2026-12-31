@@ -1,11 +1,12 @@
 # Surface Book 2 USB Boot Checklist (no internal-disk changes)
 
 Status: **NOT ACTIVE — the GO gate is LOCKED.** Phase 6.1 blockers F-01,
-F-02 and F-03 are fixed in code (UBM build `ubm-p6-2`), but this checklist
-stays inactive until the remediation commit has green unit tests, Python
-integration suites, `cargo clippy`, `cargo audit`, a green GitHub Actions
-run, and the owner gives a separate explicit written approval for the named
-device and date. This checklist is the procedure for that later,
+F-02 and F-03 are fixed in code (UBM build `ubm-p6-2`); unit tests, Python
+integration suites, `cargo clippy`, `cargo audit` and GitHub Actions run
+`52873073873` on remediation commit `50db71b` are green. The checklist
+stays inactive until the owner gives a separate explicit written approval
+for the named device and date and all manual hardware checks below are
+recorded. This checklist is the procedure for that later,
 removable-media-only boot experiment. It is written in English so it can be
 reviewed line by line before execution.
 
