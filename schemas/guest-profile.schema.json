@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://universal-os.invalid/schemas/guest-profile.schema.json",
+  "title": "HVL Guest Profile",
+  "description": "OS-neutral guest profile for the Universal OS Hypervisor (HVL). Mirrors crates/uhdm-model/src/guest_profile.rs. Fields are keyed by os_id; no OS is a default.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "os_id",
+    "architecture",
+    "backend",
+    "vcpus",
+    "memory_mb",
+    "firmware",
+    "secure_boot",
+    "vtpm",
+    "disks",
+    "network",
+    "display",
+    "input"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "profile_id": { "$ref": "#/$defs/identifier" },
+    "os_id": { "enum": ["android", "windows", "linux", "macos"] },
+    "architecture": { "enum": ["x86_64", "aarch64", "arm", "i686", "riscv64"] },
+    "backend": { "enum": ["hvl-native", "hvl-hosted"] },
+    "vcpus": { "type": "integer", "minimum": 1, "maximum": 64 },
+    "memory_mb": { "type": "integer", "minimum": 256, "maximum": 1048576 },
+    "firmware": { "enum": ["uefi", "apple_virtualization"] },
+    "secure_boot": { "type": "boolean" },
+    "vtpm": { "type": "boolean" },
+    "disks": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/disk" }
+    },
+    "network": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/network" }
+    },
+    "display": { "enum": ["virtio_gpu", "framebuffer"] },
+    "input": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["virtio_keyboard", "virtio_tablet"] }
+    },
+    "passthrough": {
+      "description": "Empty by default. A device id needs an active IOMMU and an exact HCD test record.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/identifier" }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "os_id": { "const": "windows" } },
+        "required": ["os_id"]
+      },
+      "then": {
+        "properties": {
+          "firmware": { "const": "uefi" },
+          "secure_boot": { "const": true },
+          "vtpm": { "const": true }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "os_id": { "const": "macos" } },
+        "required": ["os_id"]
+      },
+      "then": {
+        "properties": {
+          "backend": { "const": "hvl-hosted" },
+          "firmware": { "const": "apple_virtualization" }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "disk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image_ref", "bus", "size_gb"],
+      "properties": {
+        "image_ref": { "$ref": "#/$defs/identifier" },
+        "bus": { "enum": ["virtio_blk", "nvme"] },
+        "size_gb": { "type": "integer", "minimum": 1, "maximum": 65536 }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model"],
+      "properties": {
+        "model": { "enum": ["virtio_net"] }
+      }
+    }
+  }
+}

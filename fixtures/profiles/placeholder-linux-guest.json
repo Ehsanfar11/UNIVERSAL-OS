@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "profile_id": "placeholder-linux-guest",
+  "os_id": "linux",
+  "architecture": "x86_64",
+  "backend": "hvl-native",
+  "vcpus": 2,
+  "memory_mb": 2048,
+  "firmware": "uefi",
+  "secure_boot": false,
+  "vtpm": false,
+  "disks": [
+    {
+      "image_ref": "placeholder-linux-image",
+      "bus": "virtio_blk",
+      "size_gb": 16
+    }
+  ],
+  "network": [
+    { "model": "virtio_net" }
+  ],
+  "display": "virtio_gpu",
+  "input": ["virtio_keyboard", "virtio_tablet"],
+  "passthrough": []
+}

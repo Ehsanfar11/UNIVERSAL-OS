@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "development_order": ["linux", "windows", "android", "macos"],
+  "os": [
+    {
+      "os_id": "android",
+      "name": "Android (AOSP)",
+      "vendor": "Google (Android Open Source Project)",
+      "kernel_family": "android-common",
+      "kernel_name": "Android Common Kernel (Linux-based)",
+      "kernel_version_note": "Linux major.minor.patch version of the Android Common Kernel (ACK). Versions 5.10 and newer are Generic Kernel Image (GKI) kernels.",
+      "kernel_version_example": "6.1.0",
+      "abi": "bionic",
+      "architectures": ["aarch64", "x86_64", "arm", "riscv64"],
+      "source": {
+        "availability": "open_source",
+        "url": "https://android.googlesource.com/",
+        "kernel_url": "https://android.googlesource.com/kernel/common",
+        "licenses": ["Apache-2.0", "GPL-2.0-only WITH Linux-syscall-note"]
+      },
+      "modes": {
+        "native": {
+          "feasibility": "requires_port",
+          "summary": "AOSP has no generic laptop image. Native Mode needs a device port (kernel, HAL/BSP, boot chain) for each laptop model.",
+          "conditions": [
+            "New x86_64 laptop port with UEFI boot; no upstream laptop target exists",
+            "ARM laptop needs a vendor BSP, device tree and a compatible boot chain",
+            "Drivers come from the Android adapter and must pass HCD tests"
+          ],
+          "blocked_on": []
+        },
+        "instant": {
+          "feasibility": "conditional",
+          "summary": "Run an x86_64 Android (AOSP) guest image on the Universal OS hypervisor with virtual devices.",
+          "conditions": [
+            "Host CPU supports Intel VT-x or AMD-V with SLAT",
+            "Universal OS hypervisor backend is available on the host",
+            "Signed AOSP guest image and a tested virtual device set exist"
+          ],
+          "blocked_on": []
+        }
+      }
+    },
+    {
+      "os_id": "windows",
+      "name": "Windows",
+      "vendor": "Microsoft",
+      "kernel_family": "windows-nt",
+      "kernel_name": "Windows NT Kernel",
+      "kernel_version_note": "Windows NT kernel version 10.0.<build>. The marketing release (for example Windows 11) is not the kernel version.",
+      "kernel_version_example": "10.0.26100",
+      "abi": "win32",
+      "architectures": ["x86_64", "aarch64"],
+      "source": {
+        "availability": "closed_source",
+        "url": "https://learn.microsoft.com/en-us/windows/",
+        "licenses": ["Proprietary"]
+      },
+      "modes": {
+        "native": {
+          "feasibility": "conditional",
+          "summary": "Boot an installed, licensed Windows with its own signed Windows Boot Manager. UBM only selects the entry.",
+          "conditions": [
+            "Valid Windows license for the device",
+            "UEFI firmware that is Secure Boot capable, and TPM 2.0",
+            "CPU on the Microsoft supported processor list",
+            "Boot chain stays with the signed Windows Boot Manager"
+          ],
+          "blocked_on": ["non-uefi-firmware", "missing-tpm-2.0"]
+        },
+        "instant": {
+          "feasibility": "conditional",
+          "summary": "Run a licensed Windows guest with UEFI, virtual Secure Boot and virtual TPM 2.0.",
+          "conditions": [
+            "Valid Windows license for the virtual instance",
+            "Hypervisor provides virtual TPM 2.0 and virtual Secure Boot",
+            "Guest CPU architecture equals host CPU architecture",
+            "Storage and network use virtual devices with Windows drivers"
+          ],
+          "blocked_on": ["no-vtpm-2.0-support"]
+        }
+      }
+    },
+    {
+      "os_id": "linux",
+      "name": "Linux",
+      "vendor": "Linux kernel community",
+      "kernel_family": "linux",
+      "kernel_name": "Linux Kernel",
+      "kernel_version_note": "Linux major.minor.patch version.",
+      "kernel_version_example": "6.12.0",
+      "abi": "linux",
+      "architectures": ["x86_64", "aarch64", "arm", "i686", "riscv64"],
+      "source": {
+        "availability": "open_source",
+        "url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git",
+        "kernel_url": "https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git",
+        "licenses": ["GPL-2.0-only WITH Linux-syscall-note"]
+      },
+      "modes": {
+        "native": {
+          "feasibility": "design_ready",
+          "summary": "Boot a Linux kernel through a signed UEFI loader (UKI or shim and bootloader).",
+          "conditions": [],
+          "blocked_on": []
+        },
+        "instant": {
+          "feasibility": "design_ready",
+          "summary": "Run a Linux guest with virtio devices on the Universal OS hypervisor.",
+          "conditions": [],
+          "blocked_on": []
+        }
+      }
+    },
+    {
+      "os_id": "macos",
+      "name": "macOS",
+      "vendor": "Apple",
+      "kernel_family": "xnu",
+      "kernel_name": "XNU Kernel",
+      "kernel_version_note": "XNU/Darwin major.minor.patch version. It does not equal the macOS marketing version.",
+      "kernel_version_example": "24.0.0",
+      "abi": "darwin",
+      "architectures": ["aarch64", "x86_64"],
+      "source": {
+        "availability": "partial_source",
+        "url": "https://github.com/apple-oss-distributions/xnu",
+        "kernel_url": "https://github.com/apple-oss-distributions/xnu",
+        "licenses": ["APSL-2.0"]
+      },
+      "modes": {
+        "native": {
+          "feasibility": "conditional",
+          "summary": "Boot macOS on Apple-branded hardware only. Apple firmware controls the boot chain.",
+          "conditions": [
+            "Apple-branded hardware only (macOS Software License Agreement)",
+            "Boot chain stays with Apple firmware; UBM does not replace it"
+          ],
+          "blocked_on": ["non-apple-hardware"]
+        },
+        "instant": {
+          "feasibility": "conditional",
+          "summary": "Run a macOS guest only on Apple silicon Macs with Apple Virtualization framework. Not available on non-Apple hardware.",
+          "conditions": [
+            "Apple silicon Mac host already running macOS",
+            "Apple Virtualization framework backend",
+            "No more than two additional macOS VM instances on the Mac",
+            "Only for software development, testing during development, macOS Server or personal non-commercial use"
+          ],
+          "blocked_on": ["non-apple-hardware", "intel-mac-host"]
+        }
+      }
+    }
+  ]
+}

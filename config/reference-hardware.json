@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "device_id": "surface-book-2",
+  "name": "Microsoft Surface Book 2",
+  "status": "reference_device_untested",
+  "verification": {
+    "state": "pending_real_extraction",
+    "required_before_testing": ["dmi", "pci_ids", "usb_ids"],
+    "note": "Before any test, extract the real device values with DMI, PCI ID and USB ID tools and record them in a hardware capture file under fixtures/discovery/. The known specifications below are not verified hardware identifiers."
+  },
+  "known_specs": {
+    "cpu": "Intel Core i7",
+    "memory_gb": 16,
+    "gpu": ["NVIDIA GeForce GTX 1050", "Intel Integrated Graphics"],
+    "features": [
+      "Detachable Display",
+      "Touchscreen",
+      "Touchpad",
+      "Keyboard",
+      "Stylus Support"
+    ]
+  },
+  "features": [
+    { "feature_id": "uefi_boot", "label": "UEFI Boot" },
+    { "feature_id": "nvme", "label": "NVMe" },
+    { "feature_id": "intel_gpu", "label": "Intel GPU" },
+    { "feature_id": "nvidia_gpu", "label": "NVIDIA GPU" },
+    { "feature_id": "wifi", "label": "Wi-Fi" },
+    { "feature_id": "bluetooth", "label": "Bluetooth" },
+    { "feature_id": "audio", "label": "Audio" },
+    { "feature_id": "usb", "label": "USB" },
+    { "feature_id": "touchscreen", "label": "Touchscreen" },
+    { "feature_id": "stylus", "label": "Stylus" },
+    { "feature_id": "touchpad", "label": "Touchpad" },
+    { "feature_id": "keyboard", "label": "Keyboard" },
+    { "feature_id": "battery_management", "label": "Battery Management" },
+    { "feature_id": "sleep_resume", "label": "Sleep / Resume" },
+    { "feature_id": "display_detachment", "label": "Display Detachment" },
+    { "feature_id": "thermal_management", "label": "Thermal Management" }
+  ],
+  "profiles": ["upstream-linux", "linux-surface"],
+  "claim_rule": "No feature is supported until a signed HCD record exists for the exact hardware, OS, kernel and driver. Every feature starts untested."
+}

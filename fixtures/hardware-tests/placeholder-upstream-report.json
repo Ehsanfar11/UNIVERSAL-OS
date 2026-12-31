@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "report_id": "placeholder-upstream-report",
+  "tested_at": "2026-12-28T10:00:00Z",
+  "tester": { "name": "fixture", "signer_id": "fixture-signer" },
+  "hardware_ref": "placeholder-laptop",
+  "profile": "upstream-linux",
+  "environment_ref": "ubuntu-26.04.1-lts-x86_64",
+  "os_id": "linux",
+  "kernel_family": "linux",
+  "kernel_version": "6.12.0",
+  "results": [
+    { "feature": "uefi_boot", "result": "untested" },
+    { "feature": "nvme", "result": "untested" },
+    { "feature": "intel_gpu", "result": "untested" },
+    { "feature": "nvidia_gpu", "result": "untested" },
+    { "feature": "wifi", "result": "untested" },
+    { "feature": "bluetooth", "result": "untested" },
+    { "feature": "audio", "result": "untested" },
+    { "feature": "usb", "result": "untested" },
+    { "feature": "touchscreen", "result": "untested" },
+    { "feature": "stylus", "result": "untested" },
+    { "feature": "touchpad", "result": "untested" },
+    { "feature": "keyboard", "result": "untested" },
+    { "feature": "battery_management", "result": "untested" },
+    { "feature": "sleep_resume", "result": "untested" },
+    { "feature": "display_detachment", "result": "untested" },
+    { "feature": "thermal_management", "result": "untested" }
+  ]
+}

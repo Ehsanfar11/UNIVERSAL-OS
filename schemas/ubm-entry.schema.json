@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://universal-os.invalid/schemas/ubm-entry.schema.json",
+  "title": "Universal Boot Manager Entry",
+  "description": "One UBM boot entry contract. Entries are keyed by os_id and validated against the OS catalog. Mirrors crates/uhdm-model/src/ubm.rs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "os_id", "mode", "boot_strategy", "priority", "enabled"],
+  "properties": {
+    "id": { "$ref": "#/$defs/identifier" },
+    "os_id": { "enum": ["android", "windows", "linux", "macos"] },
+    "mode": { "enum": ["native", "instant"] },
+    "boot_strategy": { "enum": ["chainload_signed", "set_boot_next", "none"] },
+    "loader_path": { "$ref": "#/$defs/esp_relative_path" },
+    "profile_ref": { "$ref": "#/$defs/identifier" },
+    "priority": { "type": "integer", "minimum": 0, "maximum": 1000 },
+    "enabled": { "type": "boolean" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "mode": { "const": "native" }, "boot_strategy": { "const": "chainload_signed" } },
+        "required": ["mode", "boot_strategy"]
+      },
+      "then": { "required": ["loader_path"] }
+    },
+    {
+      "if": {
+        "properties": { "mode": { "const": "native" }, "boot_strategy": { "enum": ["set_boot_next", "none"] } },
+        "required": ["mode", "boot_strategy"]
+      },
+      "then": { "not": { "required": ["loader_path"] } }
+    },
+    {
+      "if": {
+        "properties": { "mode": { "const": "instant" } },
+        "required": ["mode"]
+      },
+      "then": {
+        "properties": { "boot_strategy": { "const": "none" } },
+        "required": ["profile_ref"],
+        "not": { "required": ["loader_path"] }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "esp_relative_path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9._+-]+(/[A-Za-z0-9._+-]+)*$",
+      "not": { "pattern": "(^|/)\\.\\.(/|$)" }
+    }
+  }
+}

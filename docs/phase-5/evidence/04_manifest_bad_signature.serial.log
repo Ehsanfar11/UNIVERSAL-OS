@@ -1,0 +1,22 @@
+BdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+UBM: start build=ubm-p6-2 mode=read-only catalog=[linux] implemented=[linux/native/chainload_signed]
+UBM: secureboot status=ENABLED setupmode=USER
+UOS_BOOT_EVENT seq=1 prev=0000000000000000 event=firmware secureboot=ENABLED setupmode=USER
+UOS_BOOT_EVENT seq=2 prev=83bf8d594133b420 event=ubm_start build=ubm-p6-2 mode=read-only
+UBM: tpm status=ABSENT policy=continue_unmeasured tpm_policy=optional
+UOS_BOOT_EVENT seq=3 prev=bae610ff61894267 event=tpm status=ABSENT pcr=8 policy=continue_unmeasured tpm_policy=optional
+UBM: measure pcr=8 label=ubm_policy result=SKIPPED reason=TPM_ABSENT
+UOS_BOOT_EVENT seq=4 prev=b425f16f5e6d4687 event=measure pcr=8 label=ubm_policy result=SKIPPED reason=TPM_ABSENT
+UBM: self_image path=/EFI/BOOT/BOOTX64.EFI
+UBM: measure pcr=8 label=ubm_image result=SKIPPED reason=TPM_ABSENT
+UOS_BOOT_EVENT seq=5 prev=88b3d8b32c7d42e5 event=measure pcr=8 label=ubm_image result=SKIPPED reason=TPM_ABSENT
+UBM: bootorder status=PRESENT entries=2 duplicate=false odd_length=false first_duplicate=0 truncated=false
+UOS_BOOT_EVENT seq=6 prev=326aa5faa3bc8aac event=bootorder entries=2 duplicate=false odd_length=false
+UBM: bootnext status=ABSENT
+UOS_BOOT_EVENT seq=7 prev=4cff8dd34069dab2 event=bootnext status=ABSENT
+UBM: manifest status=REJECTED reason=E_MANIFEST_BAD_SIGNATURE
+UOS_BOOT_EVENT seq=8 prev=5dfcc56360a14758 event=manifest result=REJECTED code=E_MANIFEST_BAD_SIGNATURE
+UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_MANIFEST_BAD_SIGNATURE
+UOS_BOOT_EVENT seq=9 prev=9675d0b3c76f85df event=recovery reason=E_MANIFEST_BAD_SIGNATURE stage=manifest
+UBM: exit action=reset_cold mode=recovery

@@ -1,0 +1,224 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Pin the Rust toolchain for all project jobs (local validation used 1.75.0).
+  RUST_TOOLCHAIN: "1.75.0"
+
+jobs:
+  schema-validation:
+    name: JSON Schema validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.12"
+      - name: Install validator (pinned)
+        run: python -m pip install "jsonschema==4.26.0"
+      - name: Validate schemas and data
+        run: python scripts/validate_schemas.py
+      - name: Secret scan (private keys, certificates, tokens)
+        run: python scripts/scan_secrets.py
+
+  rust-tests:
+    name: Rust tests and clippy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # pinned commit
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: x86_64-unknown-uefi
+          components: clippy
+      - name: Run workspace tests
+        run: cargo test --workspace --locked
+      - name: Clippy workspace (no warnings)
+        run: cargo clippy --workspace --locked --all-targets -- -D warnings
+      - name: Clippy and test UEFI helper crate
+        env:
+          # Compile-only test configuration for the UBM helper tests.
+          UBM_BUILD_TEST_MODE: "1"
+          UBM_MANIFEST_TRUST: ""
+          UBM_MANIFEST_MIN_SERIAL: "0"
+        run: |
+          cargo clippy --manifest-path ubm/Cargo.toml --target x86_64-unknown-uefi \
+            --features dev-legacy-serial,dev-optional-tpm -- -D warnings
+          cargo test --manifest-path ubm/Cargo.toml --lib
+
+  cargo-audit:
+    name: Rust dependency audit (cargo-audit 0.23.0)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Download pinned cargo-audit binary and verify SHA-256
+        run: |
+          curl -fsSL -o /tmp/cargo-audit.tgz \
+            https://github.com/rustsec/rustsec/releases/download/cargo-audit/v0.23.0/cargo-audit-x86_64-unknown-linux-gnu-v0.23.0.tgz
+          echo "b77993532b253fcbf550996d7716465ec3d734d4e74e7f87bfb65a19add0fb59  /tmp/cargo-audit.tgz" \
+            | sha256sum -c -
+          tar -xzf /tmp/cargo-audit.tgz -C /tmp
+          AUDIT=/tmp/cargo-audit-x86_64-unknown-linux-gnu-v0.23.0/cargo-audit
+          "$AUDIT" --version
+          "$AUDIT" audit --file Cargo.lock
+          "$AUDIT" audit --file ubm/Cargo.lock
+
+  uefi-ubm-build:
+    name: UBM UEFI build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # pinned commit
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: x86_64-unknown-uefi
+      - name: Build UBM (production default features) and test payload
+        env:
+          # Compile-only CI configuration: explicit test mode allows an empty
+          # trust list and MIN_SERIAL=0. Production/release builds reject both
+          # unless UBM_BUILD_TEST_MODE=1 is set.
+          UBM_BUILD_TEST_MODE: "1"
+          UBM_MANIFEST_TRUST: ""
+          UBM_MANIFEST_MIN_SERIAL: "0"
+        run: |
+          cargo build --release --target x86_64-unknown-uefi --manifest-path ubm/Cargo.toml
+          ls -l ubm/target/x86_64-unknown-uefi/release/ubm.efi \
+                ubm/target/x86_64-unknown-uefi/release/ubm-payload.efi
+      - name: Verify production build policy rejects empty trust list
+        run: |
+          if UBM_MANIFEST_TRUST="" UBM_MANIFEST_MIN_SERIAL=0 \
+            cargo build --release --target x86_64-unknown-uefi --manifest-path ubm/Cargo.toml; then
+            echo "release build unexpectedly accepted empty trust / min serial 0"
+            exit 1
+          fi
+          echo "release build correctly rejected empty trust / min serial 0"
+      - name: Show UBM hashes
+        run: sha256sum ubm/target/x86_64-unknown-uefi/release/*.efi
+
+  linux-uki-build:
+    name: Linux userspace and UKI build + signature check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.12"
+      - name: Install UKI build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            sbsigntool systemd-boot-efi systemd-ukify busybox-static cpio \
+            openssl linux-image-virtual
+      - name: Build test userspace + signed UKIs
+        run: |
+          set -o pipefail
+          {
+            python -m pip install "pefile==2024.8.26"
+            # Prefer the Ubuntu generic test kernel (avoid runner Azure kernels).
+            KERNEL="$(ls -1 /boot/vmlinuz-*-generic 2>/dev/null | sort -V | tail -1)"
+            if [ -z "$KERNEL" ]; then KERNEL="$(ls -1 /boot/vmlinuz-* 2>/dev/null | sort -V | tail -1)"; fi
+            if [ -z "$KERNEL" ] || [ ! -f "$KERNEL" ]; then
+              echo "no kernel in /boot"; ls -l /boot; exit 1
+            fi
+            echo "using kernel: $KERNEL"
+            # /boot is root-only on the runner; copy the kernel to a readable path.
+            mkdir -p /tmp/kernel-test
+            sudo cp "$KERNEL" "/tmp/kernel-test/$(basename "$KERNEL")"
+            sudo chmod 644 "/tmp/kernel-test/$(basename "$KERNEL")"
+            KERNEL="/tmp/kernel-test/$(basename "$KERNEL")"
+            UKI_KERNEL="$KERNEL" python3 scripts/linux_userspace.py --out /tmp/uos-linux-userspace --sign --manifest-key
+          } 2>&1 | tee /tmp/linux-uki-build.log
+      - name: Upload UKI build log
+        if: always()
+        uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
+        with:
+          name: linux-uki-build-log
+          path: /tmp/linux-uki-build.log
+          if-no-files-found: ignore
+      - name: Verify signatures
+        run: |
+          OUT=/tmp/uos-linux-userspace/work
+          sbsign_check() {
+            sbverify --cert /tmp/uos-linux-userspace/keys-tmp/db.crt "$1"
+          }
+          sbsign_check "$OUT/signed/uki-valid-signed.efi"
+          if sbverify --cert /tmp/uos-linux-userspace/keys-tmp/db.crt "$OUT/uki-valid.efi"; then
+            echo "unsigned UKI unexpectedly verified"; exit 1
+          fi
+          echo "signed UKI verifies; unsigned UKI rejected"
+      - uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
+        with:
+          name: linux-uki-build-report
+          path: /tmp/uos-linux-userspace/userspace-build-report.json
+
+  ovmf-security-tests:
+    name: OVMF security scenarios (QEMU, TCG)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # pinned commit
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: x86_64-unknown-uefi
+      - name: Set up QEMU/OVMF/Secure Boot tools in /tmp (no root)
+        id: setup
+        run: |
+          bash scripts/setup_ovmf_env.sh 2>&1 | tee /tmp/ovmf-setup.log
+          test -x /tmp/qroot/usr/bin/qemu-system-x86_64
+          test -f /tmp/qroot/usr/share/OVMF/OVMF_CODE_4M.secboot.fd
+          test -x /tmp/qroot/usr/bin/swtpm
+          test -x /tmp/qroot/usr/bin/tpm2_pcrread
+          cat /tmp/qroot/TOOL-VERSIONS.txt
+          echo "tools_ready=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
+        with:
+          name: ovmf-tool-provenance
+          path: |
+            /tmp/qroot/TOOL-PROVENANCE.txt
+            /tmp/qroot/TOOL-VERSIONS.txt
+          if-no-files-found: ignore
+      - name: Run Phase 5 integrated security suite
+        if: steps.setup.outputs.tools_ready == 'true'
+        run: python3 -u scripts/phase5_integrated_security.py
+      - name: Run Phase 6 integrated security and TPM measured-boot suite
+        if: steps.setup.outputs.tools_ready == 'true'
+        run: python3 -u scripts/phase6_integrated_security.py
+      - name: Run Phase 6 Ubuntu 24.04 base guest test
+        if: steps.setup.outputs.tools_ready == 'true'
+        run: python3 -u scripts/phase6_ubuntu_guest.py
+      - name: Run Phase 4 Secure Boot + UKI regression
+        if: steps.setup.outputs.tools_ready == 'true'
+        run: python3 -u scripts/ovmf_secureboot_uki_proof.py
+      - name: Run Phase 4 UBM OVMF regression
+        if: steps.setup.outputs.tools_ready == 'true'
+        run: python3 -u scripts/ovmf_proof.py
+      - name: Report skipped OVMF tests
+        if: failure() && steps.setup.outcome == 'failure'
+        run: |
+          echo "OVMF scenarios skipped: QEMU, OVMF or Secure Boot tools are missing on this runner." >> "$GITHUB_STEP_SUMMARY"
+          echo "Not run: phase5_integrated_security.py, phase6_integrated_security.py, phase6_ubuntu_guest.py, ovmf_secureboot_uki_proof.py, ovmf_proof.py" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3
+        if: always()
+        with:
+          name: ovmf-evidence
+          path: |
+            docs/phase-6/evidence/
+            docs/phase-5/evidence/
+            docs/phase-4/evidence/
+          if-no-files-found: ignore

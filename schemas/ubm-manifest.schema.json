@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://universal-os.invalid/schemas/ubm-manifest.schema.json",
+  "title": "Universal Boot Manager Signed Manifest (descriptor)",
+  "description": "Machine-readable description of a signed UBM manifest (ubm-manifest version=1). The manifest on the ESP is a canonical ASCII text file whose detached 64-byte Ed25519 signature lives in ubm.cfg.sig; the header also carries a monotonic serial checked against the pin UBM_MANIFEST_MIN_SERIAL (anti-rollback). This schema describes the same structure as JSON for validation and fixtures. Mirrors crates/ubm-manifest/src/manifest.rs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_version",
+    "alg",
+    "key_id",
+    "serial",
+    "entries"
+  ],
+  "properties": {
+    "manifest_version": {
+      "const": 1
+    },
+    "alg": {
+      "enum": [
+        "ed25519"
+      ]
+    },
+    "key_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 47,
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "serial": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Monotonic manifest serial; rejected with E_MANIFEST_ROLLBACK when below the pinned UBM_MANIFEST_MIN_SERIAL."
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "algorithm",
+        "covers"
+      ],
+      "properties": {
+        "file": {
+          "const": "/EFI/UniversalOS/ubm.cfg.sig"
+        },
+        "algorithm": {
+          "const": "ed25519"
+        },
+        "covers": {
+          "const": "canonical_manifest_bytes"
+        },
+        "length_bytes": {
+          "const": 64
+        }
+      }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "os_id",
+        "mode",
+        "boot_strategy",
+        "priority",
+        "enabled"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/entry/$defs/identifier"
+        },
+        "os_id": {
+          "enum": [
+            "android",
+            "windows",
+            "linux",
+            "macos"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "native",
+            "instant"
+          ]
+        },
+        "boot_strategy": {
+          "enum": [
+            "chainload_signed",
+            "set_boot_next",
+            "none"
+          ]
+        },
+        "loader_path": {
+          "$ref": "#/$defs/entry/$defs/esp_relative_path"
+        },
+        "profile_ref": {
+          "$ref": "#/$defs/entry/$defs/identifier"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "native"
+              },
+              "boot_strategy": {
+                "const": "chainload_signed"
+              }
+            },
+            "required": [
+              "mode",
+              "boot_strategy"
+            ]
+          },
+          "then": {
+            "required": [
+              "loader_path"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "native"
+              },
+              "boot_strategy": {
+                "enum": [
+                  "set_boot_next",
+                  "none"
+                ]
+              }
+            },
+            "required": [
+              "mode",
+              "boot_strategy"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "loader_path"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "instant"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "boot_strategy": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "profile_ref"
+            ],
+            "not": {
+              "required": [
+                "loader_path"
+              ]
+            }
+          }
+        }
+      ],
+      "$defs": {
+        "identifier": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+        },
+        "esp_relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[A-Za-z0-9._+-]+(/[A-Za-z0-9._+-]+)*$",
+          "not": {
+            "pattern": "(^|/)\\.\\.(/|$)"
+          }
+        }
+      }
+    }
+  }
+}

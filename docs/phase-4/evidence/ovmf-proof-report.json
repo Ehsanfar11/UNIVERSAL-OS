@@ -1,0 +1,76 @@
+{
+  "proof": "UBM OVMF proof (P4 acceptance criterion)",
+  "date_utc": "2026-12-31T00:25:27Z",
+  "host_os_changed": false,
+  "host_note": "QEMU runs unprivileged with -net none, no host-shared folder and only the copied ESP image and OVMF vars copy as drives. The ESP image hash is identical before and after each run. UBM source has no file write, disk write or SetVariable call.",
+  "ubm_sha256": "f3013bdd64c8905a5c71c9f249af73cb640c791323e07a1e0fdba1f48e44b835",
+  "ubm_bytes": 40960,
+  "test_boot_file_sha256": "500c61e009e4bc8e2a8eb86b7bfd06b3b56757970b06b6b63ef469cd8d4331f2",
+  "test_boot_file_bytes": 3584,
+  "test_boot_file_note": "PE32+ x86_64 EFI test payload; not Linux and not a kernel. It prints a marker when started by UBM.",
+  "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
+  "ovmf_code": "/tmp/qroot/usr/share/OVMF/OVMF_CODE_4M.fd",
+  "scenarios": [
+    {
+      "name": "valid_and_rejects",
+      "passed": true,
+      "qemu_exit_code": 0,
+      "esp_sha256_before": "ba3f55151ef5234729cc884bfb364908c662c7d2b523e562712bfa5bf6a9660e",
+      "esp_sha256_after": "ba3f55151ef5234729cc884bfb364908c662c7d2b523e562712bfa5bf6a9660e",
+      "esp_unchanged": true,
+      "payload_executed": true,
+      "log": "docs/phase-4/evidence/valid_and_rejects.serial.log",
+      "problems": [],
+      "note": " elapsed=3.97s"
+    },
+    {
+      "name": "all_invalid_recovery",
+      "passed": true,
+      "qemu_exit_code": 0,
+      "esp_sha256_before": "25ef180d517950eef83e9e981d2d7ab8d28bc148712ca1e7362ccc3556998741",
+      "esp_sha256_after": "25ef180d517950eef83e9e981d2d7ab8d28bc148712ca1e7362ccc3556998741",
+      "esp_unchanged": true,
+      "payload_executed": false,
+      "log": "docs/phase-4/evidence/all_invalid_recovery.serial.log",
+      "problems": [],
+      "note": " elapsed=4.27s"
+    },
+    {
+      "name": "missing_config",
+      "passed": true,
+      "qemu_exit_code": 0,
+      "esp_sha256_before": "a3f297b001f2414d616307a1e07379db6223612172a81957b56875e14fd356f7",
+      "esp_sha256_after": "a3f297b001f2414d616307a1e07379db6223612172a81957b56875e14fd356f7",
+      "esp_unchanged": true,
+      "payload_executed": false,
+      "log": "docs/phase-4/evidence/missing_config.serial.log",
+      "problems": [],
+      "note": " elapsed=3.95s"
+    },
+    {
+      "name": "tampered_boot_file",
+      "passed": true,
+      "qemu_exit_code": 0,
+      "esp_sha256_before": "a7426416d022f78a94ec822f968fbbddd974c14e22ce1a884fb276257e8f6cf3",
+      "esp_sha256_after": "a7426416d022f78a94ec822f968fbbddd974c14e22ce1a884fb276257e8f6cf3",
+      "esp_unchanged": true,
+      "payload_executed": false,
+      "log": "docs/phase-4/evidence/tampered_boot_file.serial.log",
+      "problems": [],
+      "note": " elapsed=4.04s"
+    },
+    {
+      "name": "duplicate_priority",
+      "passed": true,
+      "qemu_exit_code": 0,
+      "esp_sha256_before": "3a25dbc7814f9c79f8d7eb10eff5c24999d9ba0edbae9cd6e5582eebf1744379",
+      "esp_sha256_after": "3a25dbc7814f9c79f8d7eb10eff5c24999d9ba0edbae9cd6e5582eebf1744379",
+      "esp_unchanged": true,
+      "payload_executed": true,
+      "log": "docs/phase-4/evidence/duplicate_priority.serial.log",
+      "problems": [],
+      "note": " elapsed=4.03s"
+    }
+  ],
+  "overall_passed": true
+}

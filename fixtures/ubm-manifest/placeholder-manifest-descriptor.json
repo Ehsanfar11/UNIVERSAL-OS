@@ -1,0 +1,23 @@
+{
+  "manifest_version": 1,
+  "alg": "ed25519",
+  "key_id": "uos-test-manifest-1",
+  "entries": [
+    {
+      "id": "placeholder-linux-uki",
+      "os_id": "linux",
+      "mode": "native",
+      "boot_strategy": "chainload_signed",
+      "loader_path": "EFI/UniversalOS/loaders/linux-uki.efi",
+      "priority": 10,
+      "enabled": true
+    }
+  ],
+  "signature": {
+    "file": "/EFI/UniversalOS/ubm.cfg.sig",
+    "algorithm": "ed25519",
+    "covers": "canonical_manifest_bytes",
+    "length_bytes": 64
+  },
+  "serial": 1
+}

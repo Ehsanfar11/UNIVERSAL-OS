@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://universal-os.invalid/schemas/os-catalog.schema.json",
+  "title": "Universal OS OS Catalog",
+  "description": "Official identity and mode feasibility of the four Universal OS operating systems. Mirrors crates/uhdm-model/src/os.rs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "development_order", "os"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "development_order": {
+      "description": "Order in which the four OSes get their first working implementation. The first entry is the reference OS for the shared platform. This is a scheduling decision only and does not change OS independence or licenses.",
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": { "enum": ["android", "windows", "linux", "macos"] }
+    },
+    "os": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/os_entry" }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "spdx": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9.+() -]+$"
+    },
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "\\S"
+    },
+    "https_url": {
+      "type": "string",
+      "maxLength": 512,
+      "pattern": "^https://[^\\s]+$"
+    },
+    "architecture": {
+      "enum": ["x86_64", "aarch64", "arm", "i686", "riscv64"]
+    },
+    "mode_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["feasibility", "summary", "conditions", "blocked_on"],
+      "properties": {
+        "feasibility": {
+          "enum": ["design_ready", "conditional", "requires_port", "blocked"]
+        },
+        "summary": { "$ref": "#/$defs/non_empty_string" },
+        "conditions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/non_empty_string" }
+        },
+        "blocked_on": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "feasibility": { "enum": ["conditional", "requires_port"] } },
+            "required": ["feasibility"]
+          },
+          "then": {
+            "properties": { "conditions": { "minItems": 1 } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "feasibility": { "const": "blocked" } },
+            "required": ["feasibility"]
+          },
+          "then": {
+            "properties": { "blocked_on": { "minItems": 1 } }
+          }
+        }
+      ]
+    },
+    "os_modes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["native", "instant"],
+      "properties": {
+        "native": { "$ref": "#/$defs/mode_assessment" },
+        "instant": { "$ref": "#/$defs/mode_assessment" }
+      }
+    },
+    "os_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["availability", "url", "licenses"],
+      "properties": {
+        "availability": {
+          "enum": ["open_source", "partial_source", "closed_source"]
+        },
+        "url": { "$ref": "#/$defs/https_url" },
+        "kernel_url": { "$ref": "#/$defs/https_url" },
+        "licenses": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/spdx" }
+        }
+      }
+    },
+    "os_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os_id",
+        "name",
+        "vendor",
+        "kernel_family",
+        "kernel_name",
+        "kernel_version_note",
+        "kernel_version_example",
+        "abi",
+        "architectures",
+        "source",
+        "modes"
+      ],
+      "properties": {
+        "os_id": { "$ref": "#/$defs/identifier" },
+        "name": { "$ref": "#/$defs/non_empty_string" },
+        "vendor": { "$ref": "#/$defs/non_empty_string" },
+        "kernel_family": { "$ref": "#/$defs/identifier" },
+        "kernel_name": { "$ref": "#/$defs/non_empty_string" },
+        "kernel_version_note": { "$ref": "#/$defs/non_empty_string" },
+        "kernel_version_example": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "abi": { "$ref": "#/$defs/identifier" },
+        "architectures": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/architecture" }
+        },
+        "source": { "$ref": "#/$defs/os_source" },
+        "modes": { "$ref": "#/$defs/os_modes" }
+      }
+    }
+  }
+}

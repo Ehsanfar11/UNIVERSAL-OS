@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "capture_id": "placeholder-mock-capture",
+  "captured_at": "2026-12-28T10:00:00Z",
+  "capture_kind": "mock",
+  "origin": "placeholder mock discovery dump; not real hardware",
+  "platform": {
+    "manufacturer": "placeholder-maker",
+    "model": "placeholder-model",
+    "bios_version": "0.0.0",
+    "bios_vendor": "placeholder-vendor",
+    "cpu": "placeholder-cpu",
+    "memory_mb": 1024
+  },
+  "devices": [
+    {
+      "device_id": "placeholder-storage",
+      "device_class": "storage",
+      "hardware_ids": [
+        { "bus": "pci", "vendor": "1af4", "device": "1042" }
+      ],
+      "description": "placeholder storage device"
+    },
+    {
+      "device_id": "placeholder-touchscreen",
+      "device_class": "touchscreen",
+      "hardware_ids": [
+        { "bus": "i2c_hid", "hid": "TEST0001" }
+      ],
+      "description": "placeholder touchscreen device"
+    }
+  ]
+}
