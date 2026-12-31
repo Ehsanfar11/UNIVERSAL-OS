@@ -30,36 +30,38 @@ The CI workflow uploads these artifacts for every run:
 - `ovmf-evidence` — serial logs and JSON reports for Phase 4, 5 and 6;
 - `linux-uki-build-report` — UKI/initramfs build report with hashes.
 
-Release status (2026-12-30): **no GitHub Release and no tag exist yet.**
-Phase 6.1 blockers F-01/F-02/F-03 are fixed in code in the Phase 6.2
-remediation (UBM build `ubm-p6-2`), but the USB GO gate stays **LOCKED**
-until the remediation commit has a green GitHub Actions run and the owner
-gives separate explicit approval. See
+Release status (2026-12-31): the first tagged source snapshot is
+[`v0.6.0-phase6`](https://github.com/Ehsanfar11/UNIVERSAL-OS/releases/tag/v0.6.0-phase6),
+published as **"v0.6.0-phase6 — Experimental Virtual-Environment Snapshot
+(NOT for real USB / Surface Book 2 hardware yet)"**. The release attaches the
+generated source archives and a `SHA256SUMS` file only; it contains no
+compiled/signed `.efi` binaries, disk images, certificates or private keys.
+Phase 6.1 blockers F-01/F-02/F-03 are fixed in the Phase 6.2 remediation
+(UBM build `ubm-p6-2`), and CI run `52874395152` on commit `4a51c6b` passed
+6/6 jobs including `cargo-audit` 0.23.0 with 0 vulnerabilities. **The
+Surface Book 2 USB GO gate stays LOCKED**: F-04 (reset-loop recovery
+limitation) and the five manual Surface Book 2 hardware checks remain open.
+See
 [`docs/phase-6/pre-usb-security-and-release-audit.md`](docs/phase-6/pre-usb-security-and-release-audit.md)
 and [`docs/phase-6/usb-boot-checklist.md`](docs/phase-6/usb-boot-checklist.md).
 
-To cut a GitHub Release with downloadable assets (owner action, after the
-audit blockers are closed and CI is green): tag the commit
-(`v0.6.0-phase6`), create a Release marked as an experimental
-virtual-environment snapshot, attach `SHA256SUMS` plus the artifacts from
-the latest green Actions run, and verify every attached file is text/JSON/log
-or provenance only. Never attach private keys, certificates, test keys or
-pre-signed EFI images. The release page URL above is the single download
-page for those assets.
+Release assets must stay source/text/JSON/log or provenance only. Never
+attach private keys, certificates, test keys or pre-signed EFI images. The
+release page URL above is the single download page for those assets.
 
-وضعیت انتشار (۲۰۲۶-۱۲-۳۰): هنوز هیچ Release یا تگی ساخته نشده است. یافته‌های
-F-01/F-02/F-03 در بازسازی فاز ۶.۲ (UBM build `ubm-p6-2`) در کد رفع شده‌اند،
-اما دروازه GO تا سبز شدن GitHub Actions روی همان کامیت و تأیید جداگانه مالک
-بسته می‌ماند. راهنما:
+وضعیت انتشار (۲۰۲۶-۱۲-۳۱): اولین نسخه مبدأ با تگ
+[`v0.6.0-phase6`](https://github.com/Ehsanfar11/UNIVERSAL-OS/releases/tag/v0.6.0-phase6)
+با عنوان «نسخه آزمایشی محیط مجازی (هنوز برای USB واقعی یا Surface Book 2
+مناسب نیست)» منتشر شد. این Release فقط آرشیوهای مبدأ و فایل `SHA256SUMS` را
+پیوست می‌کند و هیچ باینری EFI امضاشده، تصویر دیسک، گواهی یا کلید خصوصی ندارد.
+یافته‌های F-01/F-02/F-03 در بازسازی فاز ۶.۲ (UBM build `ubm-p6-2`) رفع شده‌اند و
+اجرای CI با شناسه `52874395152` روی کامیت `4a51c6b` هر ۶ کار را با موفقیت گذراند
+(شامل `cargo-audit` 0.23.0 با ۰ آسیب‌پذیری). **دروازه GO برای Surface Book 2
+همچنان بسته است**: F-04 (محدودیت Recovery با ریست سرد) و پنج بررسی دستی سخت‌افزار
+Surface Book 2 باز هستند. راهنما:
 [`docs/phase-6/pre-usb-security-and-release-audit.md`](docs/phase-6/pre-usb-security-and-release-audit.md)
 و [`docs/phase-6/usb-boot-checklist.md`](docs/phase-6/usb-boot-checklist.md).
-
-برای ساخت Release با فایل‌های قابل دانلود (توسط مالک پروژه، پس از رفع یافته‌ها
-و سبز بودن CI): کامیت را با تگ `v0.6.0-phase6` علامت بزنید، Release را با
-برچسب «نسخه آزمایشی محیط مجازی» بسازید، فایل `SHA256SUMS` و خروجی‌های Artifact
-آخرین اجرای موفق CI را پیوست کنید و مطمئن شوید همه فایل‌ها فقط متن/JSON/لاگ یا
-Provenance هستند. هرگز کلید خصوصی، گواهی، کلید تست یا تصویر EFI امضاشده را
-پیوست نکنید. لینک صفحه Releases در بالا تنها صفحه دانلود این فایل‌هاست.
+هرگز کلید خصوصی، گواهی، کلید تست یا تصویر EFI امضاشده را پیوست نکنید.
 
 ## 2. Build from source / ساخت از سورس
 
@@ -73,11 +75,13 @@ python -m pip install "jsonschema==4.26.0"
 python scripts/validate_schemas.py
 python scripts/scan_secrets.py
 
-# UEFI UBM (test trust list; production trust list comes from owner keys)
+# UEFI UBM compile-only test build (explicit test mode)
 rustup target add x86_64-unknown-uefi
-UBM_MANIFEST_TRUST="" UBM_MANIFEST_MIN_SERIAL=0 \
+UBM_BUILD_TEST_MODE=1 UBM_MANIFEST_TRUST="" UBM_MANIFEST_MIN_SERIAL=0 \
   cargo build --release --target x86_64-unknown-uefi --manifest-path ubm/Cargo.toml
 # -> ubm/target/x86_64-unknown-uefi/release/ubm.efi
+# Production builds omit UBM_BUILD_TEST_MODE and require a non-empty owner
+# trust list and UBM_MANIFEST_MIN_SERIAL >= 1.
 
 # isolated QEMU + OVMF + swtpm tests (downloads tools to /tmp/qroot, no root)
 bash scripts/setup_ovmf_env.sh

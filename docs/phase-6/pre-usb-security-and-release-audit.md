@@ -280,10 +280,12 @@ Findings:
 - **F-06 (Medium):** floating Action tags and `stable` Rust in CI (see
   section 2).
 - **F-07 (Medium):** no `cargo-audit` CI gate (see section 2).
-- **F-08 (Low/process):** no release, tag or `SHA256SUMS` exists; evidence
-  artifacts expire in 90 days. Cut `v0.6.0-phase6` only after blockers are
-  fixed and CI is green, attach `SHA256SUMS`, and label the release clearly
-  as isolated-virtual-environment evidence (not hardware validation).
+- **F-08 (Low/process) — resolved 2026-12-31:** no release, tag or
+  `SHA256SUMS` existed at audit time. The first tagged source snapshot
+  `v0.6.0-phase6` is now published as an experimental virtual-environment
+  snapshot with attached `SHA256SUMS` for the generated source archives,
+  and is labelled as not hardware validation. Evidence artifacts still
+  expire in 90 days, so rebuild from the tagged source for permanent proof.
 - `.gitignore` did not ignore key/certificate extensions; this audit adds
   ignore patterns for them. This is not a security boundary; the content
   scan remains the gate.
@@ -299,7 +301,7 @@ Findings:
 | F-05 | Medium | Anti-rollback / build | Empty trust list, `MIN_SERIAL=0` and duplicate key IDs accepted silently at build time | **Fixed** — build fails closed unless `UBM_BUILD_TEST_MODE=1` |
 | F-06 | Medium | Supply chain | CI Actions use floating tags; `stable` Rust in CI | **Fixed** — Actions pinned to full commit SHAs; Rust pinned to 1.75.0; pip pinned |
 | F-07 | Medium | Dependencies | `cargo-audit` not in CI; scan is one-off | **Fixed** — `cargo-audit` 0.23.0 CI job with SHA-256-verified binary |
-| F-08 | Low | Release | No release/tag/`SHA256SUMS`; CI artifacts expire | Open (process; no release/tag created) |
+| F-08 | Low | Release | No release/tag/`SHA256SUMS`; CI artifacts expire | **Closed** — tag/release `v0.6.0-phase6` (experimental snapshot) with `SHA256SUMS`; not hardware validation |
 
 Verified controls (no blocker):
 
@@ -326,8 +328,11 @@ required-TPM policy or a production trust chain.
 **Remediation status (build `ubm-p6-2`): the GO gate stays LOCKED.** F-01,
 F-02, F-03, F-05, F-06 and F-07 are fixed in code, covered by tests, and the
 remediation commit `50db71b` has a green GitHub Actions run
-(`52873073873`). A USB boot still needs the owner's separate explicit
-written approval for the named device and the manual hardware checks
+(`52873073873`); the final docs commit `4a51c6b` also passed 6/6 jobs in run
+`52874395152`. F-04 (cold-reset recovery/reset-loop note) remains open, and
+all five manual Surface Book 2 hardware checks below remain open. A USB boot
+still needs the owner's separate explicit written approval for the named
+device and the manual hardware checks
 (see [`usb-boot-checklist.md`](usb-boot-checklist.md)). No real hardware,
 firmware variable, ESP or internal disk was touched.
 
@@ -376,10 +381,12 @@ and a green GitHub Actions run on the remediation commit. The detailed
 results and commit are in section 10.
 
 **Release decision:** do not label `v0.6.0-phase6` as production-ready or
-hardware-validated. A source-and-evidence release may be cut as an
-experimental virtual-environment snapshot after the fixes above, with
-`SHA256SUMS` attached and no keys or EFI binaries. No release or tag was
-created by this remediation (F-08 remains a process item).
+hardware-validated. The tag/release `v0.6.0-phase6` is published as
+**"v0.6.0-phase6 — Experimental Virtual-Environment Snapshot (NOT for real
+USB / Surface Book 2 hardware yet)"** with attached `SHA256SUMS` for the
+source archives and no keys, EFI binaries or disk images. F-08 is closed by
+this source-only release; F-04 and the five manual hardware checks remain
+open, and the hardware GO gate stays LOCKED.
 
 ## 9. Documentation corrections made by this audit
 
@@ -469,4 +476,8 @@ done):
    checklist and a separate explicit owner approval.
 
 No binary, private key, certificate, EFI image or secret was added to the
-repository. No release or tag was created (F-08 remains open).
+repository. The first tagged source snapshot `v0.6.0-phase6` was published
+on 2026-12-31 as an experimental virtual-environment snapshot with attached
+`SHA256SUMS`; F-08 is closed, while F-04 (recovery/reset-loop design) and
+the five manual Surface Book 2 hardware checks remain open and the hardware
+GO gate stays **LOCKED**.

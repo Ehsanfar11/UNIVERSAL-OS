@@ -212,9 +212,12 @@ and [`usb-boot-checklist.md`](usb-boot-checklist.md).**
 **Phase 6.2 remediation update (build `ubm-p6-2`):** F-01, F-02, F-03, F-05,
 F-06 and F-07 are fixed in code and covered by the tests above. The USB GO
 gate remains **LOCKED** until a green GitHub Actions run on the remediation
-commit and the owner's separate explicit approval; F-04 (cold-reset recovery
-design) and F-08 (no release/tag/`SHA256SUMS`) remain open process/design
-items. No real hardware was touched.
+commit and the owner's separate explicit approval. CI runs `52873073873`
+(`50db71b`) and `52874395152` (`4a51c6b`, 6/6 jobs) are green. F-08 is
+closed by the first tagged source release `v0.6.0-phase6` (experimental
+virtual-environment snapshot with `SHA256SUMS`, not hardware validation);
+F-04 (cold-reset recovery design/reset-loop note) and the five manual
+Surface Book 2 hardware checks remain open. No real hardware was touched.
 
 The Phase 6 readiness statement was: YES for the boot-chain experiment only,
 and only with explicit owner approval.
