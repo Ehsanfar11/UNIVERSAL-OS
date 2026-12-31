@@ -557,7 +557,8 @@ def build_scenarios(files: dict[str, bytes], meta: dict) -> dict[str, dict]:
         "expect_exit": 0,
         "expect_present": [
             "UBM: secureboot status=UNKNOWN setupmode=UNKNOWN",
-            "UBM: manifest status=UNSIGNED policy=legacy_allowed_secureboot_off",
+            "UBM: WARNING dev_unsigned_manifest feature active",
+            "UBM: manifest status=UNSIGNED policy=legacy_allowed_secureboot_off warning=DEV_BUILD",
             f"result=VALID sha256={uki_unsigned_sha}",
             "Command line: console=ttyS0 rdinit=/init panic=-1",
             "LINUX_USERS: REACHED",
@@ -728,9 +729,14 @@ def main() -> int:
     )
     build_env["UBM_MANIFEST_TRUST"] = trust
     build_env["UBM_MANIFEST_MIN_SERIAL"] = "0"
+    # Explicit QEMU/test build: this suite has no TPM device and includes the
+    # Secure-Boot-off unsigned legacy control. Production defaults stay strict.
+    build_env["UBM_BUILD_TEST_MODE"] = "1"
+    build_env.pop("UBM_TPM_POLICY", None)
     b = subprocess.run(
         [CARGO, "build", "--release", "--target", "x86_64-unknown-uefi",
-         "--manifest-path", str(REPO / "ubm" / "Cargo.toml")],
+         "--manifest-path", str(REPO / "ubm" / "Cargo.toml"),
+         "--features", "dev-legacy-serial,dev-optional-tpm,dev-unsigned-manifest"],
         env=build_env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     )
     print(b.stdout.strip().splitlines()[-1] if b.stdout.strip() else "(no output)")

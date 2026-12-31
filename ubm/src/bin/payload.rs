@@ -24,12 +24,11 @@ fn panic(_info: &PanicInfo) -> ! {
 }
 
 #[no_mangle]
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
 pub extern "efiapi" fn efi_main(_image: Handle, st: *mut SystemTable) -> Status {
-    unsafe {
-        log!(
-            st,
-            "UBM_PAYLOAD: EXECUTED test_boot_file=true kernel_started=false"
-        );
-    }
+    log!(
+        st,
+        "UBM_PAYLOAD: EXECUTED test_boot_file=true kernel_started=false"
+    );
     EFI_SUCCESS
 }

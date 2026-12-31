@@ -22,6 +22,25 @@ path = "src/bin/payload.rs"
 [dependencies]
 ubm-manifest = { path = "../crates/ubm-manifest" }
 
+[build-dependencies]
+ubm-manifest = { path = "../crates/ubm-manifest" }
+
+# Production/release builds use the default (empty) feature set:
+#   - TPM is required, PCR measurement failures fail closed.
+#   - Secure Boot must be ENABLED and every manifest must be signed.
+#   - Raw COM1 port writes are disabled.
+# The dev-* features are for explicit test/QEMU builds only.
+[features]
+default = []
+# QEMU/test logging: allow direct COM1 (0x3F8) writes. Off in production.
+dev-legacy-serial = []
+# Allow TPM absent / measurement failure to continue (test control only).
+dev-optional-tpm = []
+# Allow an unsigned legacy manifest when Secure Boot is off/unknown.
+dev-unsigned-manifest = []
+# Fault injection: pretend the UBM self-image path cannot be resolved/read.
+dev-self-image-fail = []
+
 [profile.release]
 panic = "abort"
 opt-level = "s"

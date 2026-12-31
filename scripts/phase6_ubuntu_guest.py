@@ -211,7 +211,7 @@ def main() -> int:
     if before != after:
         problems.append("ESP image changed")
     markers = [
-        "UBM: start build=ubm-p6-1",
+        "UBM: start build=ubm-p6-2",
         "UBM: secureboot status=ENABLED setupmode=USER",
         f"UBM: manifest status=SIGNED alg=ed25519 version=1 key_id={KEY_ID} serial={MIN_SERIAL} entries=1 sig=VALID",
         "UBM: tpm status=PRESENT pcr=8 policy=measure_and_log",
@@ -283,7 +283,7 @@ def main() -> int:
         bad_cfg, bad_sig,
     )
     rc2, log2, note2, _ = p6.run_qemu(
-        tools, bad_case, bad_esp, True, vars_enrolled, 180, tpm_mode="absent", mem_mb=1024
+        tools, bad_case, bad_esp, True, vars_enrolled, 180, tpm_mode="present", mem_mb=1024
     )
     log2_path = EVIDENCE / "p6_15_ubuntu_corrupt_rootfs.serial.log"
     log2_path.write_text(log2 + "\n", encoding="utf-8")

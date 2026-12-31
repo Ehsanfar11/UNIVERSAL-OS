@@ -1,22 +1,22 @@
 {
   "proof": "OVMF Secure Boot trust chain + Linux UKI execution (isolated Phase 4 step)",
-  "date_utc": "2026-12-29T11:34:49Z",
+  "date_utc": "2026-12-31T00:25:03Z",
   "host_os_changed": false,
   "host_note": "QEMU runs unprivileged with -net none, no host-shared folder and only a copied ESP image, a copied OVMF vars file and OVMF code as drives. The ESP image SHA-256 is identical before and after every run. UBM has no file write, disk write or SetVariable call; it only reads firmware variables SecureBoot and SetupMode. Test keys are generated in /tmp and are not stored in the repository or on the host trust store.",
   "keys_note": "Custom test keys only. Not Microsoft keys, not production keys, not in any host firmware trust store. Only certificate SHA-256 fingerprints are reported; private keys stay in the ephemeral /tmp work directory.",
   "manifest_signature": {
     "format": "ubm-manifest version=1, alg=ed25519, key_id, serial, detached 64-byte signature (ubm.cfg.sig)",
     "key_id": "uos-test-manifest-1",
-    "pubkey_hex": "f391b5fc06ea8678d06e94dd1baa796c625fbd81086d224936b381e0e64fd1e9",
-    "pubkey_sha256": "fc428ef5065c564a0d062d4a38de8dc8c86645bbbd0a7e81fd1d1272ca8cbad9",
+    "pubkey_hex": "8572bd618ba02750ef9d0f6696e0e63c03921340b194e90dd695936009ffecab",
+    "pubkey_sha256": "f0d13d62464c3ecb2f5ea29555c299caceb3dd8630d8a47679b7dd7188224911",
     "private_key_location": "ephemeral /tmp work directory only (not committed)",
     "pinned_in_ubm_build": true
   },
   "test_key_cert_sha256": {
-    "pk": "c3baf37addaecf8ec1f91ebc5082a9897db852347598539c2669d24238e8d97c",
-    "kek": "ef28599c59b8fb8bc60617f2fe262cf75e10f0491ddc5e649d50397bac3f5e7d",
-    "db": "c666a0fdf7501a8095baa02f4eff542073457e5ad9dc59b40513e7a602e155f9",
-    "rogue_signer_not_enrolled": "2cf3ab5bb75c24955b076d618bc07d8cee19c0b10d770845c59043c87006be3c"
+    "pk": "7ee0d9fedf3926e67a79d179a292fd683d2a92685c6e63add7a2e05ae0f37b18",
+    "kek": "770c091198f741df54986e8fb1d1a78a8561bf4542416c0d6cd99362223008dd",
+    "db": "d6ed7ad54abce0db8faf7987770c3eb9593dccefb69cf0a726e959f2b22d5248",
+    "rogue_signer_not_enrolled": "d50ac19b855824b6916e5075f0312a5f36dececdc78bfe4d9f086881cb51c2a4"
   },
   "enrollment": {
     "tool": "virt-fw-vars (virt-firmware, no root)",
@@ -25,7 +25,7 @@
     "db_owner_guid": "33333333-4444-5555-6666-777777777777",
     "sets_secure_boot_enable": true,
     "output": "INFO: reading raw edk2 varstore from /tmp/qroot/usr/share/OVMF/OVMF_VARS_4M.fd\nINFO: var store range: 0x64 -> 0x40000\nINFO: create variable PK\nINFO: clear PK sigdb\nINFO: add PK cert file /tmp/ovmf-secureboot-uki-proof/keys/pk.crt\nINFO: create variable KEK\nINFO: add KEK cert file /tmp/ovmf-secureboot-uki-proof/keys/kek.crt\nINFO: create variable db\nINFO: add db cert file /tmp/ovmf-secureboot-uki-proof/keys/db.crt\nINFO: add dummy dbx entry\nINFO: create variable dbx\nINFO: create variable SecureBootEnable\nINFO: set variable SecureBootEnable: True\nINFO: create variable CustomMode\nINFO: set variable CustomMode: False\nINFO: writing raw edk2 varstore to /tmp/ovmf-secureboot-uki-proof/vars-enrolled.fd",
-    "vars_sha256_after_enroll": "aaf640e05ee44cb5e2ca279aadf4d067784b223a92f74411b3dd859e299cdb07"
+    "vars_sha256_after_enroll": "0888f72c92c5416ccdc6eb7aa20933723b6e97c5a37af69c925314530403fe09"
   },
   "ukify": {
     "version": "ukify 255 (255.4-1ubuntu8.19)",
@@ -35,13 +35,13 @@
     "kernel_version": "6.8.0-163-generic",
     "kernel_sha256": "6e7e00364bf626ec648cf3dcf7c32c0baaad4f6602e366e740c5be8ac59e9e31",
     "cmdline": "console=ttyS0 rdinit=/init panic=-1",
-    "initrd_sha256": "cbd75cf7c55d9da8fd1dd44805d466341c45b49730f2f69fdace024c6deafce0",
-    "uki_unsigned_sha256": "09f1b73798f0c18f64bb57c3e2d681646ff2bf78e569d594b2c212c0e739952f",
+    "initrd_sha256": "0cea1a8db44b14187424486363092e93b5b666dc5937bdab00750eed8dad047a",
+    "uki_unsigned_sha256": "f4cb6bbc6850bdd7a6296130e385d626674f91ab0ef2cb569d7a693a96bf9a1b",
     "uki_unsigned_bytes": 16321024,
-    "uki_signed_sha256": "179ef64c99cb5addbeb837a589c95511d2d56c08554b923b7a5d491476c72eb4",
+    "uki_signed_sha256": "bca6f3740187c720176df3fe5f194f32319329c7b8e0e73bdc3f8134695bdc96",
     "uki_signed_bytes": 16322664,
-    "uki_rogue_signed_sha256": "d030c968411b172420364e4ac3b3183d90e89a73a298ff4add1d52881a6e91bf",
-    "uki_tampered_sha256": "417d20debd31ae014dd0b225d37fa80827a57bef62ccd300afb211f724111f97",
+    "uki_rogue_signed_sha256": "b200dbe03b6f2d27a0f947fe669ebc6f44249b8ac7a4bd3fb5b2bbdfaff1d822",
+    "uki_tampered_sha256": "006eadd994efdbd0af318ff49857aacd2f111304abd77e6c0bee802ba58764b3",
     "signature_precheck": {
       "signed_verified_by_db": true,
       "unsigned_rejected_by_sbverify": true,
@@ -49,10 +49,10 @@
       "tampered_rejected_by_sbverify": true
     }
   },
-  "ubm_unsigned_sha256": "6faec6e2191aafa1eb0e02910788d7a2f1ad4bed8acf741747de1313f702ff4a",
-  "ubm_unsigned_bytes": 71168,
-  "ubm_signed_sha256": "12a837f28eb988a38aa6c90045bde02cb77e89ada827584bdb79394bc1c7384a",
-  "ubm_signed_bytes": 72808,
+  "ubm_unsigned_sha256": "68348c4ec9fd4d1731de772ded21cf624322c6f5ded44c80c678e95cda912735",
+  "ubm_unsigned_bytes": 72704,
+  "ubm_signed_sha256": "03b4181b24319694075b752e23edc5e16b8c26edd8d9f14d6474e3c722c0efd7",
+  "ubm_signed_bytes": 74344,
   "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)",
   "ovmf_code_secboot": "/tmp/qroot/usr/share/OVMF/OVMF_CODE_4M.secboot.fd",
   "ovmf_code_secboot_sha256": "1286f2a3217d09b374d05951355d7a561c8bacecd74845c8a1fbb71a48c0de8d",
@@ -67,13 +67,13 @@
       "uki_image": "uki-signed.efi",
       "qemu_exit_code": 0,
       "qemu_timed_out": false,
-      "esp_sha256_before": "5f40beae80ea72713f24a1003a3199c7a369f2df49966a5bda5a19149037afc2",
-      "esp_sha256_after": "5f40beae80ea72713f24a1003a3199c7a369f2df49966a5bda5a19149037afc2",
+      "esp_sha256_before": "25c3e13ca3cbc57e8eec1291ab95c73f633e9edb6f184593c8b65d523156c6bc",
+      "esp_sha256_after": "25c3e13ca3cbc57e8eec1291ab95c73f633e9edb6f184593c8b65d523156c6bc",
       "esp_unchanged": true,
       "kernel_userspace_reached": true,
       "log": "docs/phase-4/evidence/sb_valid_signed_uki.serial.log",
       "problems": [],
-      "note": "elapsed=12.04s"
+      "note": "elapsed=12.51s"
     },
     {
       "name": "sb_rejects_unsigned_uki",
@@ -83,13 +83,13 @@
       "uki_image": "uki-unsigned.efi",
       "qemu_exit_code": 0,
       "qemu_timed_out": false,
-      "esp_sha256_before": "a6c459b79624ba25c2056e0dc976901e4cbef2b72e5a4ac9b6846e6ec30b13c6",
-      "esp_sha256_after": "a6c459b79624ba25c2056e0dc976901e4cbef2b72e5a4ac9b6846e6ec30b13c6",
+      "esp_sha256_before": "cee1a23b3eeab66bddf91e5beaae9ea2d360c94d140516b6417113d9d4975b5c",
+      "esp_sha256_after": "cee1a23b3eeab66bddf91e5beaae9ea2d360c94d140516b6417113d9d4975b5c",
       "esp_unchanged": true,
       "kernel_userspace_reached": false,
       "log": "docs/phase-4/evidence/sb_rejects_unsigned_uki.serial.log",
       "problems": [],
-      "note": "elapsed=7.44s"
+      "note": "elapsed=7.68s"
     },
     {
       "name": "sb_rejects_tampered_uki",
@@ -99,13 +99,13 @@
       "uki_image": "uki-tampered.efi",
       "qemu_exit_code": 0,
       "qemu_timed_out": false,
-      "esp_sha256_before": "9a3453fcc8fba8433e6a97937d11133caa826c81caf875e64401188ccef8e45f",
-      "esp_sha256_after": "9a3453fcc8fba8433e6a97937d11133caa826c81caf875e64401188ccef8e45f",
+      "esp_sha256_before": "6008a5ff3bcc3bcd8d07ed1887d10bd51a0656e86a84ffa4ae769043962243aa",
+      "esp_sha256_after": "6008a5ff3bcc3bcd8d07ed1887d10bd51a0656e86a84ffa4ae769043962243aa",
       "esp_unchanged": true,
       "kernel_userspace_reached": false,
       "log": "docs/phase-4/evidence/sb_rejects_tampered_uki.serial.log",
       "problems": [],
-      "note": "elapsed=5.8s"
+      "note": "elapsed=7.35s"
     },
     {
       "name": "sb_rejects_untrusted_signer",
@@ -115,13 +115,13 @@
       "uki_image": "uki-rogue-signed.efi",
       "qemu_exit_code": 0,
       "qemu_timed_out": false,
-      "esp_sha256_before": "14f7882332d4a0b67aa28d74ed1b48454d29185948efd8e5b330c653dbccd0b5",
-      "esp_sha256_after": "14f7882332d4a0b67aa28d74ed1b48454d29185948efd8e5b330c653dbccd0b5",
+      "esp_sha256_before": "a5b9f65d4da9dd8f136c9d02094d030bf4cba9fce086666ec5d035f3344a4c69",
+      "esp_sha256_after": "a5b9f65d4da9dd8f136c9d02094d030bf4cba9fce086666ec5d035f3344a4c69",
       "esp_unchanged": true,
       "kernel_userspace_reached": false,
       "log": "docs/phase-4/evidence/sb_rejects_untrusted_signer.serial.log",
       "problems": [],
-      "note": "elapsed=5.64s"
+      "note": "elapsed=8.11s"
     },
     {
       "name": "sb_rejects_unsigned_ubm",
@@ -131,8 +131,8 @@
       "uki_image": "uki-signed.efi",
       "qemu_exit_code": -999,
       "qemu_timed_out": true,
-      "esp_sha256_before": "3c1b44b6d500264ddaa7b0cf3ce91ef3ffce418452ba28f977b48b808a5a4c3f",
-      "esp_sha256_after": "3c1b44b6d500264ddaa7b0cf3ce91ef3ffce418452ba28f977b48b808a5a4c3f",
+      "esp_sha256_before": "e808908ec4cf7d683cdf9979f33eccec52c4b0b7f5eec83d87d138637018a69a",
+      "esp_sha256_after": "e808908ec4cf7d683cdf9979f33eccec52c4b0b7f5eec83d87d138637018a69a",
       "esp_unchanged": true,
       "kernel_userspace_reached": false,
       "log": "docs/phase-4/evidence/sb_rejects_unsigned_ubm.serial.log",
@@ -147,13 +147,13 @@
       "uki_image": "uki-unsigned.efi",
       "qemu_exit_code": 0,
       "qemu_timed_out": false,
-      "esp_sha256_before": "fe4e1cc84155c5839952bd9fd49b2fb7338597e0e912b5cb19c829a46e9adfff",
-      "esp_sha256_after": "fe4e1cc84155c5839952bd9fd49b2fb7338597e0e912b5cb19c829a46e9adfff",
+      "esp_sha256_before": "eb92d4366a35eb1123bd4e7de67467bab5dc081617193fa7e6dc07f1eb835ab7",
+      "esp_sha256_after": "eb92d4366a35eb1123bd4e7de67467bab5dc081617193fa7e6dc07f1eb835ab7",
       "esp_unchanged": true,
       "kernel_userspace_reached": true,
       "log": "docs/phase-4/evidence/sb_off_control.serial.log",
       "problems": [],
-      "note": "elapsed=10.03s"
+      "note": "elapsed=11.01s"
     }
   ],
   "overall_passed": true

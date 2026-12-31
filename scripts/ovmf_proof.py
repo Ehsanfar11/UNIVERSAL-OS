@@ -424,12 +424,16 @@ def main() -> int:
     print("== build UBM (x86_64-unknown-uefi) ==")
     build_env = tools.env.copy()
     build_env["UBM_MANIFEST_MIN_SERIAL"] = "0"
+    # Explicit test build: plain OVMF without Secure Boot uses the dev-only
+    # unsigned manifest path; production defaults stay strict.
+    build_env["UBM_BUILD_TEST_MODE"] = "1"
     build_env["PATH"] = os.pathsep.join(
         [str(Path.home() / ".cargo" / "bin"), build_env.get("PATH", "")]
     )
     b = subprocess.run(
         [CARGO, "build", "--release", "--target", "x86_64-unknown-uefi",
-         "--manifest-path", str(REPO / "ubm" / "Cargo.toml")],
+         "--manifest-path", str(REPO / "ubm" / "Cargo.toml"),
+         "--features", "dev-legacy-serial,dev-optional-tpm,dev-unsigned-manifest"],
         env=build_env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     )
     print(b.stdout.strip().splitlines()[-1] if b.stdout.strip() else "(no output)")
@@ -470,7 +474,7 @@ def main() -> int:
             problems.append(f"qemu exit code {rc} ({note})")
         if before != after:
             problems.append(f"ESP image changed: {before} -> {after}")
-        if "UBM: start build=ubm-p6-1" not in log:
+        if "UBM: start build=ubm-p6-2" not in log:
             problems.append("UBM did not start in OVMF")
         for marker in spec["expect_present"]:
             if marker not in log:

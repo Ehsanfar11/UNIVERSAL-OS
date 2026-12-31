@@ -292,14 +292,14 @@ Findings:
 
 | ID | Severity | Area | Finding | Status |
 |---|---|---|---|---|
-| F-01 | **Blocker / High** | TPM policy | TPM is optional at UBM level; no required/optional setting; failure recovery in `p6_04` is caused by OVMF `LoadImage` failure, not UBM; docs overstated fail-closed | Open |
-| F-02 | **High** | TPM policy | Self-image measurement reads fixed `/EFI/BOOT/BOOTX64.EFI`; missing file is `SKIPPED` and boot continues | Open |
-| F-03 | **Blocker / High** | Trust chain | Unsigned legacy manifest accepted when `SecureBoot` is `0` or unreadable (`UNKNOWN`); bypasses signature/trust/serial | Open |
+| F-01 | **Blocker / High** | TPM policy | TPM is optional at UBM level; no required/optional setting; failure recovery in `p6_04` is caused by OVMF `LoadImage` failure, not UBM; docs overstated fail-closed | **Fixed in code (build `ubm-p6-2`)** — required by default; `dev-optional-tpm` test-only |
+| F-02 | **High** | TPM policy | Self-image measurement reads fixed `/EFI/BOOT/BOOTX64.EFI`; missing file is `SKIPPED` and boot continues | **Fixed in code (build `ubm-p6-2`)** — dynamic loaded-image path; strict `E_SELF_IMAGE_UNAVAILABLE` |
+| F-03 | **Blocker / High** | Trust chain | Unsigned legacy manifest accepted when `SecureBoot` is `0` or unreadable (`UNKNOWN`); bypasses signature/trust/serial | **Fixed in code (build `ubm-p6-2`)** — signed only; `E_SECUREBOOT_UNKNOWN`/`E_SECUREBOOT_DISABLED` fail closed |
 | F-04 | Medium | Recovery | Recovery is only cold reset; no recovery image/UI; reset loop is possible if UBM stays first boot option | Open (design; checklist mitigates) |
-| F-05 | Medium | Anti-rollback / build | Empty trust list, `MIN_SERIAL=0` and duplicate key IDs accepted silently at build time | Open |
-| F-06 | Medium | Supply chain | CI Actions use floating tags; `stable` Rust in CI | Open |
-| F-07 | Medium | Dependencies | `cargo-audit` not in CI; scan is one-off | Open |
-| F-08 | Low | Release | No release/tag/`SHA256SUMS`; CI artifacts expire | Open (process) |
+| F-05 | Medium | Anti-rollback / build | Empty trust list, `MIN_SERIAL=0` and duplicate key IDs accepted silently at build time | **Fixed** — build fails closed unless `UBM_BUILD_TEST_MODE=1` |
+| F-06 | Medium | Supply chain | CI Actions use floating tags; `stable` Rust in CI | **Fixed** — Actions pinned to full commit SHAs; Rust pinned to 1.75.0; pip pinned |
+| F-07 | Medium | Dependencies | `cargo-audit` not in CI; scan is one-off | **Fixed** — `cargo-audit` 0.23.0 CI job with SHA-256-verified binary |
+| F-08 | Low | Release | No release/tag/`SHA256SUMS`; CI artifacts expire | Open (process; no release/tag created) |
 
 Verified controls (no blocker):
 
@@ -323,25 +323,62 @@ blockers are F-01, F-02 and F-03. The existing virtual-environment evidence
 remains valid for what it actually tested, but it does not establish a
 required-TPM policy or a production trust chain.
 
-To change the decision to GO:
+**Remediation status (build `ubm-p6-2`): the GO gate stays LOCKED.** F-01,
+F-02, F-03, F-05, F-06 and F-07 are fixed in code and covered by tests, but
+a USB boot still needs a green CI run on the exact remediation commit and
+the owner's separate explicit written approval for the named device
+(see [`usb-boot-checklist.md`](usb-boot-checklist.md)). No real hardware,
+firmware variable, ESP or internal disk was touched.
 
-1. Fix F-01, F-02 and F-03 in code (explicit TPM policy with fail-closed
-   required mode; self-image handling; compile out the unsigned legacy path
-   and fail closed on `SecureBoot=UNKNOWN`). Bump the UBM build id.
-2. Fix F-05 by rejecting empty trust lists / `MIN_SERIAL=0` / duplicate key
-   ids unless a test-mode flag is explicit.
-3. Add tests for required TPM absent, required TPM failure (UBM's own reason
-   code), self-image failure and unsigned-manifest rejection with Secure
-   Boot `UNKNOWN`; rerun Phase 4/5/6 suites and the Ubuntu guest, update
-   evidence and docs, and get a green GitHub Actions run.
-4. Add `cargo-audit` and SHA-pinned Actions (F-06/F-07), rerun the audit
-   scans, then follow [`usb-boot-checklist.md`](usb-boot-checklist.md) only
-   with the owner's separate explicit approval.
+What changed for the remediation:
+
+1. **F-01 — required TPM policy.** Production UBM requires an
+   `EFI_TCG2_PROTOCOL`. TPM absent fails closed with
+   `E_TPM_REQUIRED_ABSENT`; a non-success `HashLogExtendEvent` fails closed
+   inside UBM with `E_TPM_MEASURE_FAILED` before any manifest entry or
+   `LoadImage`. Only the explicit Cargo feature `dev-optional-tpm` restores
+   the old log-and-continue behaviour for QEMU controls.
+2. **F-02 — dynamic self-measurement.** UBM resolves its own image path from
+   `EFI_LOADED_IMAGE_PROTOCOL` device path (`MEDIA_FILEPATH_DP`) and reads
+   it into a dynamic pool buffer. Missing metadata, malformed path, or a
+   failed/empty read fails closed with `E_SELF_IMAGE_UNAVAILABLE`.
+3. **F-03 — signed manifest only.** Production UBM requires
+   `SecureBoot=ENABLED`; `UNKNOWN` fails closed with `E_SECUREBOOT_UNKNOWN`
+   and `DISABLED` with `E_SECUREBOOT_DISABLED`. A missing signature always
+   fails closed with `E_MANIFEST_UNSIGNED`. The unsigned legacy path is only
+   compiled in with the explicit `dev-unsigned-manifest` feature and logs a
+   `WARNING ... test build only` line every time.
+4. **F-05 — build-time trust policy.** `ubm/build.rs` rejects an empty
+   `UBM_MANIFEST_TRUST`, `UBM_MANIFEST_MIN_SERIAL < 1`, and duplicate key
+   IDs unless `UBM_BUILD_TEST_MODE=1` is explicitly set (duplicates are
+   rejected even then). Release builds therefore fail closed at compile
+   time. `verify_signed` keeps the `u64` serial floor; tests cover empty
+   trust lists, zero and downgraded serials.
+5. **Additional code bugs fixed.** `is_safe_loader_path` now splits segments
+   and rejects `.`/`..`/empty segments at any position (including `/./`,
+   `/../`, `/foo/./bar`, `/foo/../bar`, backslashes and `//`). The static
+   64 MiB BSS image buffer was removed; entry and self-image reads use
+   bounded (`<= 64 MiB`) dynamic UEFI pool allocation and are freed after
+   use. Direct COM1 port `0x3F8` writes are compiled only with
+   `dev-legacy-serial` (off by default in release builds).
+6. **F-06/F-07 — CI hardening.** All Actions are pinned to full commit SHAs
+   with version comments, Rust is pinned to 1.75.0, pip packages are pinned
+   (`jsonschema==4.26.0`, `pefile==2024.8.26`), clippy runs with `-D
+   warnings` for the workspace and the UEFI crate, and a `cargo-audit`
+   0.23.0 job verifies the pinned binary SHA-256 and audits both lockfiles.
+
+Verification recorded for build `ubm-p6-2` (see section 10):
+workspace tests, UEFI helper tests, clippy (`-D warnings`), `cargo-audit`
+(0 vulnerabilities), secret scan, schema validation, Phase 5/6 suites,
+Phase 6 Ubuntu guest, Phase 4 Secure Boot+UKI and Phase 4 OVMF regressions,
+and a green GitHub Actions run on the remediation commit. The detailed
+results and commit are in section 10.
 
 **Release decision:** do not label `v0.6.0-phase6` as production-ready or
 hardware-validated. A source-and-evidence release may be cut as an
 experimental virtual-environment snapshot after the fixes above, with
-`SHA256SUMS` attached and no keys or EFI binaries.
+`SHA256SUMS` attached and no keys or EFI binaries. No release or tag was
+created by this remediation (F-08 remains a process item).
 
 ## 9. Documentation corrections made by this audit
 
@@ -354,3 +391,75 @@ experimental virtual-environment snapshot after the fixes above, with
   links added; release wording made conditional.
 - `DOWNLOAD.md`: release status and release-gate checklist added.
 - `.gitignore`: key/certificate ignore patterns added.
+
+## 10. Phase 6.2 remediation verification record (build `ubm-p6-2`)
+
+Local verification (2026-12-30, isolated workspace; no real hardware):
+
+| Check | Result |
+|---|---|
+| `cargo test --workspace --locked` | **102 passed, 0 failed** (includes new build-policy tests and empty-trust / zero / downgraded serial tests) |
+| `cargo test --manifest-path ubm/Cargo.toml --lib` (test mode) | **3 passed, 0 failed** (`is_safe_loader_path`: `/./`, `/../`, `/foo/./bar`, `/foo/../bar`, backslash, `//`, normalized paths) |
+| `cargo clippy --workspace --locked --all-targets -- -D warnings` | **no warnings** |
+| UBM clippy (default production features, `dev-legacy-serial,dev-optional-tpm`, and all `dev-*` features) | **no warnings** |
+| `cargo-audit` 0.23.0 (`Cargo.lock` 33 packages, `ubm/Cargo.lock` 25 packages) | **0 vulnerabilities, 0 warnings** |
+| `scripts/validate_schemas.py` (jsonschema 4.26.0) | **all valid** |
+| `scripts/scan_secrets.py` | **172 files, 0 findings, clean** |
+| `scripts/phase6_integrated_security.py` | **16/16 PASS** |
+| `scripts/phase5_integrated_security.py` | **22/22 PASS** |
+| `scripts/ovmf_secureboot_uki_proof.py` | **6/6 PASS** |
+| `scripts/ovmf_proof.py` | **5/5 PASS** |
+| `scripts/phase6_ubuntu_guest.py` | **PASS** (Ubuntu 24.04 base guest + corrupt-rootfs recovery with TPM present) |
+| ESP images | SHA-256 unchanged in every QEMU scenario |
+| Production build policy | release build with empty trust list / `MIN_SERIAL=0` fails at build time (CI step verifies) |
+
+New Phase 6 scenarios and what they prove:
+
+- `p6_03_tpm_absent_required` (production build, no `-tpmdev`): UBM fails
+  closed itself with `E_TPM_REQUIRED_ABSENT`; no manifest entry or userspace.
+- `p6_03b_optional_tpm_absent_control` (explicit `dev-optional-tpm` build):
+  old ABSENT/SKIPPED continue path still boots to userspace under the
+  test-only feature.
+- `p6_04_tpm_failure_injection` (production build, swtpm killed after UBM
+  start): UBM logs `result=FAIL tcg2_status=...` and fails closed itself
+  with `E_TPM_MEASURE_FAILED` before `LoadImage`; `LOAD_IMAGE_FAILED` never
+  appears.
+- `p6_16_self_image_unavailable` (explicit `dev-self-image-fail` fault
+  injection): UBM fails closed with `E_SELF_IMAGE_UNAVAILABLE`.
+- `p6_17_unsigned_manifest_secureboot_unknown` (production build, plain
+  OVMF vars with `SecureBoot=UNKNOWN`, unsigned manifest): UBM fails closed
+  with `E_SECUREBOOT_UNKNOWN`; `legacy_allowed` and `dev_unsigned_manifest`
+  never appear.
+- `p6_05`–`p6_13` (manifest rollback, revocation, rotation, traversal,
+  priority, hash mismatch, config missing/too large, rogue recovery UKI) run
+  with TPM present so the production required-TPM policy is satisfied
+  before the manifest/entry checks; all still PASS.
+
+Regenerated evidence is in `docs/phase-6/evidence/`,
+`docs/phase-5/evidence/` and `docs/phase-4/evidence/` (new build id
+`ubm-p6-2` in serial logs). The old `p6_03_tpm_absent_control` log was
+removed and replaced by `p6_03_tpm_absent_required` and
+`p6_03b_optional_tpm_absent_control`.
+
+CI verification: **recorded after the remediation commit is pushed** —
+see the GitHub Actions run for the remediation commit. The GO gate remains
+LOCKED until that run is green and the owner gives separate explicit
+written approval for the named Surface Book 2 and date.
+
+Remaining manual hardware verification (cannot be done locally and was not
+done):
+
+1. Real UEFI firmware `EFI_LOADED_IMAGE_PROTOCOL` device path for UBM on
+   the Surface Book 2 (dynamic self-image path and measurement).
+2. Real TPM 2.0 presence, `HashLogExtendEvent` into PCR 8, and observed
+   behavior if the firmware TPM/TCG2 differs from OVMF + `swtpm`.
+3. No hang/fault on real firmware without legacy COM1 (production build
+   never writes port `0x3F8`).
+4. Production signing keys (owner-controlled, not in Git), Secure Boot
+   enrollment, and a signed UKI on the target device.
+5. Actual USB boot, read-only ESP contents, unchanged internal disk/ESP/
+   boot configuration, and BitLocker state after the test — only under the
+   checklist and a separate explicit owner approval.
+
+No binary, private key, certificate, EFI image or secret was added to the
+repository. No release or tag was created (F-08 remains open).

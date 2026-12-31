@@ -554,7 +554,7 @@ def make_scenarios(files: dict[str, bytes], kernel_version: str) -> dict[str, di
             "timeout": 120,
             "allow_timeout": False,
             "expect_present": [
-                "UBM: start build=ubm-p6-1",
+                "UBM: start build=ubm-p6-2",
                 "UBM: secureboot status=UNKNOWN setupmode=UNKNOWN",
                 "UBM: entry id=linux-uki os=linux mode=native strategy=chainload_signed "
                 f"loader=/EFI/UniversalOS/loaders/linux-uki.efi result=VALID sha256={uki_hashes['uki-unsigned']}",
@@ -603,9 +603,13 @@ def main() -> int:
     )
     build_env["UBM_MANIFEST_TRUST"] = f"{MANIFEST_KEY_ID}:{manifest_key['pub_hex']}"
     build_env["UBM_MANIFEST_MIN_SERIAL"] = "0"
+    # Explicit QEMU/test build: no TPM device, and the SB-off control needs
+    # the dev-only unsigned manifest path. Production defaults stay strict.
+    build_env["UBM_BUILD_TEST_MODE"] = "1"
     b = subprocess.run(
         [CARGO, "build", "--release", "--target", "x86_64-unknown-uefi",
-         "--manifest-path", str(REPO / "ubm" / "Cargo.toml")],
+         "--manifest-path", str(REPO / "ubm" / "Cargo.toml"),
+         "--features", "dev-legacy-serial,dev-optional-tpm,dev-unsigned-manifest"],
         env=build_env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     )
     print(b.stdout.strip().splitlines()[-1] if b.stdout.strip() else "(no output)")

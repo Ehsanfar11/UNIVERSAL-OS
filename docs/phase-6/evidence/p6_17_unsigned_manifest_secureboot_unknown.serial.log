@@ -1,0 +1,11 @@
+BdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
+UBM: start build=ubm-p6-2 mode=read-only catalog=[linux] implemented=[linux/native/chainload_signed]
+UBM: secureboot status=UNKNOWN setupmode=UNKNOWN
+UOS_BOOT_EVENT seq=1 prev=0000000000000000 event=firmware secureboot=UNKNOWN setupmode=UNKNOWN
+UOS_BOOT_EVENT seq=2 prev=9cc78af9c4fe45dc event=ubm_start build=ubm-p6-2 mode=read-only
+UBM: secureboot policy=fail_closed reason=E_SECUREBOOT_UNKNOWN
+UOS_BOOT_EVENT seq=3 prev=ac7f22ffdb6b75fb event=firmware policy=fail_closed reason=E_SECUREBOOT_UNKNOWN
+UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_SECUREBOOT_UNKNOWN
+UOS_BOOT_EVENT seq=4 prev=916e88dd4d400c2b event=recovery reason=E_SECUREBOOT_UNKNOWN stage=secureboot
+UBM: exit action=reset_cold mode=recovery

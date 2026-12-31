@@ -19,9 +19,11 @@
 //! ```
 //!
 //! Anti-rollback: `serial` is a decimal `u64` that must be `>=` the minimum
-//! serial pinned into the UBM build (`UBM_MANIFEST_MIN_SERIAL`, default 0).
-//! A validly signed manifest with a lower serial is rejected with
-//! `E_MANIFEST_ROLLBACK` / `E_MANIFEST_BAD_SERIAL`.
+//! serial pinned into the UBM build (`UBM_MANIFEST_MIN_SERIAL`). Production
+//! builds require a minimum of at least 1 (see `ubm/build.rs`); `0` is only
+//! allowed in an explicit test build (`UBM_BUILD_TEST_MODE=1`). A validly
+//! signed manifest with a lower serial is rejected with `E_MANIFEST_ROLLBACK`
+//! / `E_MANIFEST_BAD_SERIAL`.
 //!
 //! The detached signature is a raw 64-byte Ed25519 signature stored in
 //! `/EFI/UniversalOS/ubm.cfg.sig`. It does not cover itself (no
@@ -269,8 +271,11 @@ pub fn parse_header(canonical: &[u8]) -> Result<ManifestHeader<'_>, ManifestErro
 /// Verify a signed manifest against the pinned trust list.
 ///
 /// `trusted` is a list of `(key_id, 32-byte public key)` pairs compiled into
-/// UBM. Returns the canonical manifest length on success. The signature is
-/// checked before the header is trusted; any mismatch is fail-closed.
+/// UBM. Returns the canonical manifest length on success. The header is
+/// parsed first, the serial floor is enforced, and the Ed25519 signature is
+/// then verified strictly (`verify_strict`) before any entry is used; an
+/// empty trust list yields `E_MANIFEST_UNKNOWN_KEY` and any mismatch is
+/// fail-closed.
 pub fn verify_signed(
     raw: &[u8],
     sig: &[u8],

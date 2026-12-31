@@ -1,33 +1,25 @@
 BdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
 BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
-UBM: start build=ubm-p6-1 mode=read-only catalog=[linux] implemented=[linux/native/chainload_signed]
+UBM: start build=ubm-p6-2 mode=read-only catalog=[linux] implemented=[linux/native/chainload_signed]
 UBM: secureboot status=ENABLED setupmode=USER
 UOS_BOOT_EVENT seq=1 prev=0000000000000000 event=firmware secureboot=ENABLED setupmode=USER
-UOS_BOOT_EVENT seq=2 prev=83bf8d594133b420 event=ubm_start build=ubm-p6-1 mode=read-only
-UBM: tpm status=PRESENT pcr=8 policy=measure_and_log
-UOS_BOOT_EVENT seq=3 prev=6009bc3c28043587 event=tpm status=PRESENT pcr=8 policy=measure_and_log
-UBM: measure pcr=8 label=ubm_policy sha256=0b269dd0be53f6dfc76da78b5566fd17e0a65a993736778368d5b6421a1feffe result=OK tcg2_status=0x0
-UOS_BOOT_EVENT seq=4 prev=25af5d29329aa3e1 event=measure pcr=8 label=ubm_policy sha256=0b269dd0be53f6dfc76da78b5566fd17e0a65a993736778368d5b6421a1feffe result=OK
-UBM: measure pcr=8 label=ubm_image sha256=78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5 result=OK tcg2_status=0x0
-UOS_BOOT_EVENT seq=5 prev=16b596f3c1f82ad5 event=measure pcr=8 label=ubm_image sha256=78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5 result=OK
+UOS_BOOT_EVENT seq=2 prev=83bf8d594133b420 event=ubm_start build=ubm-p6-2 mode=read-only
+UBM: tpm status=PRESENT pcr=8 policy=measure_and_log tpm_policy=required
+UOS_BOOT_EVENT seq=3 prev=bae610ff61894267 event=tpm status=PRESENT pcr=8 policy=measure_and_log tpm_policy=required
+UBM: measure pcr=8 label=ubm_policy sha256=4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33 result=OK tcg2_status=0x0
+UOS_BOOT_EVENT seq=4 prev=0a43950d9bba5930 event=measure pcr=8 label=ubm_policy sha256=4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33 result=OK
+UBM: self_image path=/EFI/BOOT/BOOTX64.EFI
+UBM: measure pcr=8 label=ubm_image sha256=cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0 result=OK tcg2_status=0x0
+UOS_BOOT_EVENT seq=5 prev=9611719202557be7 event=measure pcr=8 label=ubm_image sha256=cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0 result=OK
 UBM: bootorder status=PRESENT entries=2 duplicate=false odd_length=false first_duplicate=0 truncated=false
-UOS_BOOT_EVENT seq=6 prev=aa337b423bbf33df event=bootorder entries=2 duplicate=false odd_length=false
+UOS_BOOT_EVENT seq=6 prev=8188af7fd3b9b602 event=bootorder entries=2 duplicate=false odd_length=false
 UBM: bootnext status=ABSENT
-UOS_BOOT_EVENT seq=7 prev=2f748be2018f4106 event=bootnext status=ABSENT
+UOS_BOOT_EVENT seq=7 prev=fe659bff43d96389 event=bootnext status=ABSENT
 UBM: manifest status=SIGNED alg=ed25519 version=1 key_id=uos-test-manifest-old serial=5 entries=1 sig=VALID
-UOS_BOOT_EVENT seq=8 prev=6668e5bc722df5c0 event=manifest result=VALID alg=ed25519 version=1 serial=5 entries=1
+UOS_BOOT_EVENT seq=8 prev=edbd35ac5b5c80d2 event=manifest result=VALID alg=ed25519 version=1 serial=5 entries=1
 UBM: config status=LOADED path=/EFI/UniversalOS/ubm.cfg bytes=282 signed=true
-UBM: measure pcr=8 label=manifest sha256=7922998abe38edda2d98fefd4c0a607a78f9a4ed269ed4f04eec3a7c1ba5ec29 result=FAIL tcg2_status=0x8000000000000003
-UOS_BOOT_EVENT seq=9 prev=60cf50afdb3357bf event=measure pcr=8 label=manifest sha256=7922998abe38edda2d98fefd4c0a607a78f9a4ed269ed4f04eec3a7c1ba5ec29 result=FAIL
-UBM: entry id=linux-uki os=linux mode=native strategy=chainload_signed loader=/EFI/UniversalOS/loaders/linux-uki.efi result=VALID sha256=3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f
-UOS_BOOT_EVENT seq=10 prev=3c55ee3d90bd29e9 event=entry id=linux-uki result=VALID os=linux strategy=chainload_signed
-UBM: summary entries=1 valid=1 invalid=0 disabled=0
-UOS_BOOT_EVENT seq=11 prev=717f5ebed2ec2266 event=manifest_summary entries=1 valid=1 invalid=0 disabled=0
-UBM: decision selected=linux-uki priority=10
-UOS_BOOT_EVENT seq=12 prev=42d43ec17fe342cd event=decision selected=linux-uki priority=10
-UBM: measure pcr=8 label=uki sha256=3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f result=FAIL tcg2_status=0x8000000000000003
-UOS_BOOT_EVENT seq=13 prev=5f245a95a499db23 event=measure pcr=8 label=uki sha256=3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f result=FAIL
-UBM: recovery status=NO_VALID_BOOT_ENTRY reason=LOAD_IMAGE_FAILED status=0x8000000000000003
-UOS_BOOT_EVENT seq=14 prev=827ccf7063c6e213 event=uki_load result=FAILED code=LOAD_IMAGE_FAILED status=0x8000000000000003
-UOS_BOOT_EVENT seq=15 prev=1207b3f633b4fa69 event=recovery stage=load_image
+UBM: measure pcr=8 label=manifest sha256=3520c24157a5f5fc3525aea70cb8a9204fd7055233487edce1a92312198ca3cd result=FAIL tcg2_status=0x8000000000000003
+UOS_BOOT_EVENT seq=9 prev=411b6d1d96f3a70b event=measure pcr=8 label=manifest sha256=3520c24157a5f5fc3525aea70cb8a9204fd7055233487edce1a92312198ca3cd result=FAIL
+UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_TPM_MEASURE_FAILED
+UOS_BOOT_EVENT seq=10 prev=c4d7ebbdd8a1f98d event=recovery reason=E_TPM_MEASURE_FAILED stage=measure
 UBM: exit action=reset_cold mode=recovery

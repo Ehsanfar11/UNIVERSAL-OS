@@ -38,10 +38,12 @@ virtual TPM only (not hardware TPM validation), no remote attestation, no
 production keys, BootNext write API is design only, unsigned legacy manifest
 path remains only for Secure Boot-off control, Ubuntu guest is base rootfs
 with bash PID 1 (not systemd). All 16 Surface Book 2 features stay `untested`.
-No real hardware was touched. The Phase 6.1 pre-USB audit (2026-12-30) is
-**NO-GO** for a Surface Book 2 USB boot until blockers F-01/F-02/F-03 are
-fixed and re-tested; the USB checklist applies only after that and with
-separate owner approval.
+No real hardware was touched. The Phase 6.1 pre-USB audit (2026-12-30)
+found blockers F-01/F-02/F-03; the Phase 6.2 remediation (UBM build
+`ubm-p6-2`) fixes them in code and adds tests for required TPM, dynamic
+self-image measurement and fail-closed Secure Boot/unsigned manifest
+handling. The USB GO gate stays **LOCKED** until the remediation commit has
+a green GitHub Actions run and the owner gives separate explicit approval.
 
 The four operating systems are now formally identified: **Android (AOSP)**,
 **Windows**, **Linux** and **macOS** (see `config/os-catalog.json`).

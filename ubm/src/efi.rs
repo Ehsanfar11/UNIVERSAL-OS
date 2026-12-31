@@ -115,8 +115,8 @@ pub struct BootServices {
     pub allocate_pages: *const c_void,
     pub free_pages: *const c_void,
     pub get_memory_map: *const c_void,
-    pub allocate_pool: *const c_void,
-    pub free_pool: *const c_void,
+    pub allocate_pool: AllocatePoolFn,
+    pub free_pool: FreePoolFn,
     pub create_event: *const c_void,
     pub set_timer: *const c_void,
     pub wait_for_event: *const c_void,
@@ -216,9 +216,30 @@ pub struct FileProtocol {
     pub write: *const c_void,
     pub get_position: *const c_void,
     pub set_position: *const c_void,
-    pub get_info: *const c_void,
+    pub get_info:
+        unsafe extern "efiapi" fn(*mut FileProtocol, *const Guid, *mut usize, *mut c_void) -> Status,
     pub set_info: *const c_void,
     pub flush: *const c_void,
 }
 
 pub const EFI_FILE_MODE_READ: u64 = 0x0000_0000_0000_0001;
+
+/// EFI_FILE_INFO_ID: {09576e92-6d3f-11d2-8e39-00a0c969723b}.
+pub const EFI_FILE_INFO_ID: Guid = Guid {
+    data1: 0x09576e92,
+    data2: 0x6d3f,
+    data3: 0x11d2,
+    data4: [0x8e, 0x39, 0x00, 0xa0, 0xc9, 0x69, 0x72, 0x3b],
+};
+
+/// EFI_LOADER_DATA pool type.
+pub const EFI_LOADER_DATA: u32 = 2;
+
+/// EFI_DEVICE_PATH_PROTOCOL node header (packed 4-byte header).
+pub const END_DEVICE_PATH_TYPE: u8 = 0x7f;
+pub const MEDIA_DEVICE_PATH: u8 = 0x04;
+pub const MEDIA_FILEPATH_DP: u8 = 0x04;
+
+pub type AllocatePoolFn =
+    unsafe extern "efiapi" fn(u32, usize, *mut *mut c_void) -> Status;
+pub type FreePoolFn = unsafe extern "efiapi" fn(*mut c_void) -> Status;

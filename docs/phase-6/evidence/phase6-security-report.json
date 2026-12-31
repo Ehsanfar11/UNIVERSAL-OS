@@ -1,17 +1,19 @@
 {
   "suite": "Universal OS Phase 6 integrated security, TPM measured boot and anti-rollback suite",
-  "date_utc": "2026-12-29T23:21:59Z",
+  "date_utc": "2026-12-31T00:44:33Z",
   "environment": "QEMU 8.2.2 + OVMF 2024.02 (TCG) + swtpm (virtual TPM 2.0); no real hardware",
   "min_manifest_serial_pinned": 5,
-  "manifest_trust_base": "uos-test-manifest-old:39ee53817305633109f52e8d6d06e61e8e18cd8aa400720ad24ccb387c76bcab,uos-test-manifest-new:ac809e5507159376236ea4b222ba85601193f75917a1c8c80ebaaced60cc289e",
-  "manifest_trust_revoked": "uos-test-manifest-new:ac809e5507159376236ea4b222ba85601193f75917a1c8c80ebaaced60cc289e",
+  "production_tpm_policy": "required",
+  "production_secureboot_policy": "ENABLED required; signed manifest required",
+  "manifest_trust_base": "uos-test-manifest-old:607778c577c1affda10f61d88e5df37d7060edd2726c0dccc7c92c955e2bbf82,uos-test-manifest-new:9952c57802039afb039beae43de4f8d36a0e86d4433dc1f4648ca718f36d3f16",
+  "manifest_trust_revoked": "uos-test-manifest-new:9952c57802039afb039beae43de4f8d36a0e86d4433dc1f4648ca718f36d3f16",
   "tpm_note": "swtpm is a software TPM 2.0 emulator. PCR 8 measurement proves the UBM flow only in this isolated environment; it is not hardware TPM validation and not remote attestation.",
   "artifacts": {
-    "ubm_base_unsigned_sha256": "262d925adf7c7d39f8432ad50df311ce57928ca84d91e5c009e49f45e861b3f4",
-    "ubm_base_signed_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
-    "ubm_revoked_signed_sha256": "8d8da44bcc1e3c588744ee2cb84681a3747a9080b16cd412fb8e37e63ef64691",
-    "uki_valid_sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
-    "uki_alt_sha256": "2166e259f797db86e2d3cae1dc62012455ca96072ccc098b31a0a9f5a9e6b04a",
+    "ubm_base_unsigned_sha256": "a5cd30ac8b4fec6b856f806d68d6e1dd6663689e666bda4638b11db1aad90dbb",
+    "ubm_base_signed_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
+    "ubm_revoked_signed_sha256": "f8553fb58edc8f0e8be0fc569d6a3346577efdb7c5affcd137832e0889e9c10b",
+    "uki_valid_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+    "uki_alt_sha256": "03cb7ae8780018e09dbc8f15881407660019c356443b39b3212ca18cddece362",
     "kernel_sha256": "6e7e00364bf626ec648cf3dcf7c32c0baaad4f6602e366e740c5be8ac59e9e31",
     "stub_sha256": "f3ff12dda94ade395e46c69b542a6e731d19e2be63995c63f8929ad17546b0d0",
     "swtpm_version": "TPM emulator version 0.7.3, Copyright (c) 2014-2021 IBM Corp.",
@@ -19,82 +21,82 @@
     "ukis": {
       "valid": {
         "path": "/tmp/uos-phase6-security/uki/uki-valid.efi",
-        "sha256": "387ecf5bad8e5803ac26436a27c86a5a7158b24c01a8e995a8348ec45aae0a6d",
+        "sha256": "43f199a85cec3b06af156974d1256926d6519062628c99e66d914b0175ae9680",
         "bytes": 17431040
       },
       "no_rootfs": {
         "path": "/tmp/uos-phase6-security/uki/uki-no-rootfs.efi",
-        "sha256": "2544cac5920ceb2bc8de3f553793919fea4f444a3535016a7a5387abca1bc1d1",
-        "bytes": 16322048
+        "sha256": "d29828d2ee6b79cd0adc824b9cdd2760fe1d32360a1571a476c302eec65285ab",
+        "bytes": 16321536
       },
       "no_init": {
         "path": "/tmp/uos-phase6-security/uki/uki-no-init.efi",
-        "sha256": "b4f6e013fb28b45490e89796115f58d6810742a17aab91a29ea9c5a20b81cbb9",
+        "sha256": "7a64428706277f07724738804a47e189469cb9dcc4199ac826e7687003cbb141",
         "bytes": 17430528
       },
       "bad_init_exec": {
         "path": "/tmp/uos-phase6-security/uki/uki-bad-init.efi",
-        "sha256": "4b595ab0feb20e1529b8cb36abd860f2bc41e8e75612cc1070683bc988f0e81a",
+        "sha256": "0cbc5c3f6afd7a48147117d94f343bed67d6b40fc3e9131937bf6e2235004f56",
         "bytes": 17430528
       },
       "recovery_requested": {
         "path": "/tmp/uos-phase6-security/uki/uki-recovery-requested.efi",
-        "sha256": "62fdc46478b03606e873c5211a6261b5ad3418e37aa38a12d73a4f8dee82568a",
+        "sha256": "5d56b23555bf773dea740adb887ffe4c51df1228f334ccdd0f15f760645e6f85",
         "bytes": 17431040
       },
       "alt_cmdline": {
         "path": "/tmp/uos-phase6-security/uki/uki-alt-cmdline.efi",
-        "sha256": "e25027e033760c7f0750134f6a4c5cdc298037185c13ae1ed20ee18551a27081",
+        "sha256": "39859d4705dbf2e1c239e7929e16b73d0661ed9575383ae3b6c126690d6467d9",
         "bytes": 17431040
       },
       "corrupt_initramfs": {
         "path": "/tmp/uos-phase6-security/uki/uki-corrupt-initramfs.efi",
-        "sha256": "67e0302782ee6dfe46c449ee4a2b32b99484158ad0b7982a7f24235a005e0b6b",
+        "sha256": "5adbaa49dfab38e6ddf793e32646039cf2b9efd7bbae45d9bbdc2b0b7a68589d",
         "bytes": 17431040
       },
       "corrupt_kernel": {
         "path": "/tmp/uos-phase6-security/uki/uki-corrupt-kernel.efi",
-        "sha256": "4e7ef1506f577aeea4d93c2dd32110f47a684ebab5aba82bf9bec6bf27be58e0",
+        "sha256": "93a398852b99aaa60f0b1678b62ea65d0a204d0ea64587cf62f4075a18870654",
         "bytes": 17431040
       },
       "valid_signed": {
         "path": "/tmp/uos-phase6-security/uki/signed/uki-valid-signed.efi",
-        "sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
+        "sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
         "bytes": 17432680
       },
       "no_rootfs_signed": {
         "path": "/tmp/uos-phase6-security/uki/signed/uki-no_rootfs-signed.efi",
-        "sha256": "7c7c5323437aa53c2717846854ccb6e17b9332272224ee9bdbd1f03f42b9fb8f",
-        "bytes": 16323688
+        "sha256": "1fa8be314dd1b6bb97f8cbf164c203371bc254ce96d44b2cc560cf76068e9d5d",
+        "bytes": 16323176
       },
       "no_init_signed": {
         "path": "/tmp/uos-phase6-security/uki/signed/uki-no_init-signed.efi",
-        "sha256": "315f33669bc6b74b3779b73c487a84693d2fb23cedad92408d9b899f5a6c8195",
+        "sha256": "64d90ef89de1f7f971252c53ce414805f2dda400b388d4dce6b5b1a692a699b9",
         "bytes": 17432168
       },
       "bad_init_exec_signed": {
         "path": "/tmp/uos-phase6-security/uki/signed/uki-bad_init_exec-signed.efi",
-        "sha256": "8da19e06e4e9812afbd1856c83b6509195ddf3b922be9389fd751d747897068d",
+        "sha256": "87f902e9f7b1e3cf504305020c3c8c0c98311a7c6a8ae7f47f9369dd4f104fee",
         "bytes": 17432168
       },
       "recovery_requested_signed": {
         "path": "/tmp/uos-phase6-security/uki/signed/uki-recovery_requested-signed.efi",
-        "sha256": "85c8615de4695e1c8814a4ea4d70426c0743da4fa580d25ee432ea0884bdf619",
+        "sha256": "7d50788391794b8ac01b6ca355ef9e2e6c0674831a7d3602467c5477b1d494df",
         "bytes": 17432680
       },
       "alt_cmdline_signed": {
         "path": "/tmp/uos-phase6-security/uki/signed/uki-alt_cmdline-signed.efi",
-        "sha256": "2166e259f797db86e2d3cae1dc62012455ca96072ccc098b31a0a9f5a9e6b04a",
+        "sha256": "03cb7ae8780018e09dbc8f15881407660019c356443b39b3212ca18cddece362",
         "bytes": 17432680
       },
       "corrupt_initramfs_signed": {
         "path": "/tmp/uos-phase6-security/uki/signed/uki-corrupt_initramfs-signed.efi",
-        "sha256": "8a4be0964968eb4d05cdb118330c1922c97fdfff15b08b590b27f33b7c1926cc",
+        "sha256": "e8e86daa7871348e54c7022879f3057a36458cfa717af5422d093e675b9ad80e",
         "bytes": 17432680
       },
       "corrupt_kernel_signed": {
         "path": "/tmp/uos-phase6-security/uki/signed/uki-corrupt_kernel-signed.efi",
-        "sha256": "e42931f82cf0cec9854488f08e235a32192753ddffefa5d9c369316d293d582d",
+        "sha256": "8b6e4ecdba8106484a9ce480fc5841f959c1edff4c05d71fd23959486b7880a3",
         "bytes": 17432680
       }
     }
@@ -107,12 +109,12 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_base",
-        "ubm_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+        "ubm_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
         "uki": "uki_valid",
-        "uki_sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
-        "manifest_sha256": "7922998abe38edda2d98fefd4c0a607a78f9a4ed269ed4f04eec3a7c1ba5ec29",
-        "manifest_signature_sha256": "2f8a6c7ebf7df6226225a83b2d0da07356e2c5b7fc38874fcbcb1ceb14b43726",
-        "esp_before_sha256": "fb14f4dcfa3f86c146491221c55de0b98060ff88ccbc3d192d05853c019be6d8"
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+        "manifest_sha256": "3520c24157a5f5fc3525aea70cb8a9204fd7055233487edce1a92312198ca3cd",
+        "manifest_signature_sha256": "4c827c7a86146f28ef265653be5599ee1fc622be2d522c1571d33c9cc5ee6f81",
+        "esp_before_sha256": "cb2718e4cb64ebf7b8d4d74b9fcb7a87b2eb4a2d65770521e231feef9181a05c"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -125,29 +127,29 @@
         "event_chain_valid": true,
         "tpm": {
           "mode": "present",
-          "elapsed": 20.33,
-          "expected_pcr8": "cd09530997d375050e19ef5a98fab04ef02774ad08006f5d4e82c3c688c04b88",
-          "actual_pcr8": "cd09530997d375050e19ef5a98fab04ef02774ad08006f5d4e82c3c688c04b88",
+          "elapsed": 27.21,
+          "expected_pcr8": "cff406c8838889f603010395ffe0fc67af8d0c192df3c4e55cacc387e493f0e8",
+          "actual_pcr8": "cff406c8838889f603010395ffe0fc67af8d0c192df3c4e55cacc387e493f0e8",
           "match": true,
           "measured_events": [
             {
               "label": "ubm_policy",
-              "sha256": "0b269dd0be53f6dfc76da78b5566fd17e0a65a993736778368d5b6421a1feffe",
+              "sha256": "4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33",
               "result": "OK"
             },
             {
               "label": "ubm_image",
-              "sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+              "sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
               "result": "OK"
             },
             {
               "label": "manifest",
-              "sha256": "7922998abe38edda2d98fefd4c0a607a78f9a4ed269ed4f04eec3a7c1ba5ec29",
+              "sha256": "3520c24157a5f5fc3525aea70cb8a9204fd7055233487edce1a92312198ca3cd",
               "result": "OK"
             },
             {
               "label": "uki",
-              "sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
+              "sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
               "result": "OK"
             }
           ],
@@ -156,11 +158,11 @@
         }
       },
       "output": {
-        "esp_after_sha256": "fb14f4dcfa3f86c146491221c55de0b98060ff88ccbc3d192d05853c019be6d8",
+        "esp_after_sha256": "cb2718e4cb64ebf7b8d4d74b9fcb7a87b2eb4a2d65770521e231feef9181a05c",
         "esp_unchanged": true,
         "serial_log": "docs/phase-6/evidence/p6_01_tpm_valid_pcr_match.serial.log"
       },
-      "note": "elapsed=20.33s"
+      "note": "elapsed=27.21s"
     },
     {
       "name": "p6_02_changed_uki_changes_pcr",
@@ -169,12 +171,12 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_base",
-        "ubm_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+        "ubm_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
         "uki": "uki_alt",
-        "uki_sha256": "2166e259f797db86e2d3cae1dc62012455ca96072ccc098b31a0a9f5a9e6b04a",
-        "manifest_sha256": "e14f28e837c6f7ab90da5a107e1a7c53ed8e3db5156e0417f23776ff8bd6e191",
-        "manifest_signature_sha256": "2f1c632e9010248ec6448cc32098bc5f592bb5e8ccfea4981050eeab2336fc20",
-        "esp_before_sha256": "3a77bea959105f1c876970a90e78c1b0ab96b2ab74d39b62e90aab8302e4eb2e"
+        "uki_sha256": "03cb7ae8780018e09dbc8f15881407660019c356443b39b3212ca18cddece362",
+        "manifest_sha256": "3d934fdd9cc4aad32d98c9c3db5586856be93d57326e8c77a498ef0b769c49f7",
+        "manifest_signature_sha256": "62921572ac71dc0e2abb036e922fec76e28d8f1c75a1bd5f51b506d092569802",
+        "esp_before_sha256": "c65d0cb30b95479e28ee2bb0bff17cbadec4aa8f51076f6619023e45ddf068f6"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -187,29 +189,29 @@
         "event_chain_valid": true,
         "tpm": {
           "mode": "present",
-          "elapsed": 20.64,
-          "expected_pcr8": "dbe8ade1115d7b9baf3e51164efa48fe3be5d8a5a2e15d24469931b307e908e1",
-          "actual_pcr8": "dbe8ade1115d7b9baf3e51164efa48fe3be5d8a5a2e15d24469931b307e908e1",
+          "elapsed": 26.92,
+          "expected_pcr8": "93dd1b541f37c1f69794f0a8a1cccd0a6cd2af9aa81eb4b1b3d74de6eb94dffe",
+          "actual_pcr8": "93dd1b541f37c1f69794f0a8a1cccd0a6cd2af9aa81eb4b1b3d74de6eb94dffe",
           "match": true,
           "measured_events": [
             {
               "label": "ubm_policy",
-              "sha256": "0b269dd0be53f6dfc76da78b5566fd17e0a65a993736778368d5b6421a1feffe",
+              "sha256": "4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33",
               "result": "OK"
             },
             {
               "label": "ubm_image",
-              "sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+              "sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
               "result": "OK"
             },
             {
               "label": "manifest",
-              "sha256": "e14f28e837c6f7ab90da5a107e1a7c53ed8e3db5156e0417f23776ff8bd6e191",
+              "sha256": "3d934fdd9cc4aad32d98c9c3db5586856be93d57326e8c77a498ef0b769c49f7",
               "result": "OK"
             },
             {
               "label": "uki",
-              "sha256": "2166e259f797db86e2d3cae1dc62012455ca96072ccc098b31a0a9f5a9e6b04a",
+              "sha256": "03cb7ae8780018e09dbc8f15881407660019c356443b39b3212ca18cddece362",
               "result": "OK"
             }
           ],
@@ -219,25 +221,67 @@
         }
       },
       "output": {
-        "esp_after_sha256": "3a77bea959105f1c876970a90e78c1b0ab96b2ab74d39b62e90aab8302e4eb2e",
+        "esp_after_sha256": "c65d0cb30b95479e28ee2bb0bff17cbadec4aa8f51076f6619023e45ddf068f6",
         "esp_unchanged": true,
         "serial_log": "docs/phase-6/evidence/p6_02_changed_uki_changes_pcr.serial.log"
       },
-      "note": "elapsed=20.64s"
+      "note": "elapsed=26.92s"
     },
     {
-      "name": "p6_03_tpm_absent_control",
-      "description": "no TPM device: UBM logs ABSENT/SKIPPED and still boots the valid chain",
+      "name": "p6_03_tpm_absent_required",
+      "description": "production build, no TPM device: UBM fails closed with E_TPM_REQUIRED_ABSENT",
       "passed": true,
       "problems": [],
       "inputs": {
         "ubm": "ubm_base",
-        "ubm_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+        "ubm_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
         "uki": "uki_valid",
-        "uki_sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
-        "manifest_sha256": "7922998abe38edda2d98fefd4c0a607a78f9a4ed269ed4f04eec3a7c1ba5ec29",
-        "manifest_signature_sha256": "2f8a6c7ebf7df6226225a83b2d0da07356e2c5b7fc38874fcbcb1ceb14b43726",
-        "esp_before_sha256": "5b619a003f1e338f24b388cfdda4881fcdaa6b6699fb60c8687562ce068b6fe2"
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+        "manifest_sha256": "3520c24157a5f5fc3525aea70cb8a9204fd7055233487edce1a92312198ca3cd",
+        "manifest_signature_sha256": "4c827c7a86146f28ef265653be5599ee1fc622be2d522c1571d33c9cc5ee6f81",
+        "esp_before_sha256": "bf4f41f54ad3a4f57dbbeebe4eea7973754874549e72abf2d0c8f182b18bc9e6"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "UNKNOWN",
+        "uki_status": "REJECTED",
+        "userspace_reached": false,
+        "ubm_error_codes": [
+          "E_TPM_REQUIRED_ABSENT"
+        ],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "absent",
+          "elapsed": 5.63,
+          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [],
+          "measured_count": 0
+        }
+      },
+      "output": {
+        "esp_after_sha256": "bf4f41f54ad3a4f57dbbeebe4eea7973754874549e72abf2d0c8f182b18bc9e6",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_03_tpm_absent_required.serial.log"
+      },
+      "note": "elapsed=5.63s"
+    },
+    {
+      "name": "p6_03b_optional_tpm_absent_control",
+      "description": "explicit dev-optional-tpm test build: logs ABSENT/SKIPPED and boots the valid chain",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_opt_tpm",
+        "ubm_sha256": "a378232307b64063f1fc93f6b277eb7d9694e1ff97cfd7f4c9dc620f3d0f1d25",
+        "uki": "uki_valid",
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+        "manifest_sha256": "3520c24157a5f5fc3525aea70cb8a9204fd7055233487edce1a92312198ca3cd",
+        "manifest_signature_sha256": "4c827c7a86146f28ef265653be5599ee1fc622be2d522c1571d33c9cc5ee6f81",
+        "esp_before_sha256": "de740c255c8f591cd4544bb4f6e64fbe7bbee7eaf02e74da38c62ccf5d24e2d8"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -250,7 +294,7 @@
         "event_chain_valid": true,
         "tpm": {
           "mode": "absent",
-          "elapsed": 12.48,
+          "elapsed": 15.78,
           "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
           "actual_pcr8": null,
           "match": false,
@@ -259,25 +303,25 @@
         }
       },
       "output": {
-        "esp_after_sha256": "5b619a003f1e338f24b388cfdda4881fcdaa6b6699fb60c8687562ce068b6fe2",
+        "esp_after_sha256": "de740c255c8f591cd4544bb4f6e64fbe7bbee7eaf02e74da38c62ccf5d24e2d8",
         "esp_unchanged": true,
-        "serial_log": "docs/phase-6/evidence/p6_03_tpm_absent_control.serial.log"
+        "serial_log": "docs/phase-6/evidence/p6_03b_optional_tpm_absent_control.serial.log"
       },
-      "note": "elapsed=12.48s"
+      "note": "elapsed=15.78s"
     },
     {
       "name": "p6_04_tpm_failure_injection",
-      "description": "swtpm killed after UBM starts: TPM command fails, UBM fails closed into recovery",
+      "description": "swtpm killed after UBM starts: UBM fails closed itself with E_TPM_MEASURE_FAILED",
       "passed": true,
       "problems": [],
       "inputs": {
         "ubm": "ubm_base",
-        "ubm_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+        "ubm_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
         "uki": "uki_valid",
-        "uki_sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
-        "manifest_sha256": "7922998abe38edda2d98fefd4c0a607a78f9a4ed269ed4f04eec3a7c1ba5ec29",
-        "manifest_signature_sha256": "2f8a6c7ebf7df6226225a83b2d0da07356e2c5b7fc38874fcbcb1ceb14b43726",
-        "esp_before_sha256": "ccf04e77a16728319e353dc9256775cf4af8498c9804aca54c4723a69bdd67ca"
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+        "manifest_sha256": "3520c24157a5f5fc3525aea70cb8a9204fd7055233487edce1a92312198ca3cd",
+        "manifest_signature_sha256": "4c827c7a86146f28ef265653be5599ee1fc622be2d522c1571d33c9cc5ee6f81",
+        "esp_before_sha256": "367d62432d870280371205c67deb313c30ff1f55cc07910d2705467f11666ee1"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -286,24 +330,26 @@
         "manifest_status": "SIGNED",
         "uki_status": "REJECTED",
         "userspace_reached": false,
-        "ubm_error_codes": [],
+        "ubm_error_codes": [
+          "E_TPM_MEASURE_FAILED"
+        ],
         "event_chain_valid": true,
         "tpm": {
           "mode": "fail",
           "swtpm_killed": true,
-          "elapsed": 12.68,
-          "expected_pcr8": "cce80f5f3181f04d0b6b66926bc5d429cda799ce7d0b82b8bbdeb8efd0645137",
+          "elapsed": 7.15,
+          "expected_pcr8": "41cd0a26ed696e5a08a69ccf65d0497eaacd5e0a739aeb67416c9a86b4b56a88",
           "actual_pcr8": null,
           "match": false,
           "measured_events": [
             {
               "label": "ubm_policy",
-              "sha256": "0b269dd0be53f6dfc76da78b5566fd17e0a65a993736778368d5b6421a1feffe",
+              "sha256": "4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33",
               "result": "OK"
             },
             {
               "label": "ubm_image",
-              "sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+              "sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
               "result": "OK"
             }
           ],
@@ -311,11 +357,11 @@
         }
       },
       "output": {
-        "esp_after_sha256": "ccf04e77a16728319e353dc9256775cf4af8498c9804aca54c4723a69bdd67ca",
+        "esp_after_sha256": "367d62432d870280371205c67deb313c30ff1f55cc07910d2705467f11666ee1",
         "esp_unchanged": true,
         "serial_log": "docs/phase-6/evidence/p6_04_tpm_failure_injection.serial.log"
       },
-      "note": "elapsed=12.68s qemu-system-x86_64: Unable to write to socket: Broken pipe\nqemu-system-x86_64: Unable to write to socket: Broken pipe\nqemu-system-x86_64: Unable to write to socket: Broken pipe\nqemu-system-x86_64: Unable to write to socket: Broken pipe\nqemu-system-x86_64: tpm-emulator: Could not cleanly shutdown the TPM: Input/output error"
+      "note": "elapsed=7.15s qemu-system-x86_64: Unable to write to socket: Broken pipe\nqemu-system-x86_64: Unable to write to socket: Broken pipe\nqemu-system-x86_64: tpm-emulator: Could not cleanly shutdown the TPM: Input/output error"
     },
     {
       "name": "p6_05_manifest_rollback_rejected",
@@ -324,12 +370,12 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_base",
-        "ubm_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+        "ubm_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
         "uki": "uki_valid",
-        "uki_sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
-        "manifest_sha256": "6c24485d85509141d27e6b75a7c1ffee739ac43f313d89e58c0b90726ef7194e",
-        "manifest_signature_sha256": "88cb0d37a9a38a28ba801aae4dd58600fb8cbe66ae1b969c563062d492c09739",
-        "esp_before_sha256": "3b18326cc191ebdbac3266fa287cfd33327f5c4fadf92170b44d4b9addf09a4e"
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+        "manifest_sha256": "8772289b3c5e24df58eca45c5c2fec3bffd9600834b9940e3cb1c530c3eadcc2",
+        "manifest_signature_sha256": "522cb19ed3e37a60e686464736c95ac388f7ca660f7a9c717b41c92208c6a0c3",
+        "esp_before_sha256": "b8275e79f939c6b0bd90498ebe0229db7e74776cef94df6b5336f0631e24ed58"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -343,21 +389,32 @@
         ],
         "event_chain_valid": true,
         "tpm": {
-          "mode": "absent",
-          "elapsed": 4.41,
-          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mode": "present",
+          "elapsed": 7.33,
+          "expected_pcr8": "41cd0a26ed696e5a08a69ccf65d0497eaacd5e0a739aeb67416c9a86b4b56a88",
           "actual_pcr8": null,
           "match": false,
-          "measured_events": [],
-          "measured_count": 0
+          "measured_events": [
+            {
+              "label": "ubm_policy",
+              "sha256": "4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33",
+              "result": "OK"
+            },
+            {
+              "label": "ubm_image",
+              "sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
+              "result": "OK"
+            }
+          ],
+          "measured_count": 2
         }
       },
       "output": {
-        "esp_after_sha256": "3b18326cc191ebdbac3266fa287cfd33327f5c4fadf92170b44d4b9addf09a4e",
+        "esp_after_sha256": "b8275e79f939c6b0bd90498ebe0229db7e74776cef94df6b5336f0631e24ed58",
         "esp_unchanged": true,
         "serial_log": "docs/phase-6/evidence/p6_05_manifest_rollback_rejected.serial.log"
       },
-      "note": "elapsed=4.41s"
+      "note": "elapsed=7.33s"
     },
     {
       "name": "p6_06_revoked_key_rejected",
@@ -366,12 +423,12 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_revoked",
-        "ubm_sha256": "8d8da44bcc1e3c588744ee2cb84681a3747a9080b16cd412fb8e37e63ef64691",
+        "ubm_sha256": "f8553fb58edc8f0e8be0fc569d6a3346577efdb7c5affcd137832e0889e9c10b",
         "uki": "uki_valid",
-        "uki_sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
-        "manifest_sha256": "7922998abe38edda2d98fefd4c0a607a78f9a4ed269ed4f04eec3a7c1ba5ec29",
-        "manifest_signature_sha256": "2f8a6c7ebf7df6226225a83b2d0da07356e2c5b7fc38874fcbcb1ceb14b43726",
-        "esp_before_sha256": "3532f6a9d283de5479cd01a23757be49a5f1d4aabadb7f3c28a91fd95d7b6467"
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+        "manifest_sha256": "3520c24157a5f5fc3525aea70cb8a9204fd7055233487edce1a92312198ca3cd",
+        "manifest_signature_sha256": "4c827c7a86146f28ef265653be5599ee1fc622be2d522c1571d33c9cc5ee6f81",
+        "esp_before_sha256": "2c44acd3ea8ad5f220b0a34675497f53cb48b23fd5f6a9efc598d6dd7bddb13b"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -385,21 +442,32 @@
         ],
         "event_chain_valid": true,
         "tpm": {
-          "mode": "absent",
-          "elapsed": 4.45,
-          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mode": "present",
+          "elapsed": 7.23,
+          "expected_pcr8": "8c9933e74ba11de74f59efa6b31b6d8c3af528bcbaceae9314120a10403fcea9",
           "actual_pcr8": null,
           "match": false,
-          "measured_events": [],
-          "measured_count": 0
+          "measured_events": [
+            {
+              "label": "ubm_policy",
+              "sha256": "0eab725b85b3eec2b1d4aad6f17a8437ae00a53d96a5edcad9700580691474d9",
+              "result": "OK"
+            },
+            {
+              "label": "ubm_image",
+              "sha256": "f8553fb58edc8f0e8be0fc569d6a3346577efdb7c5affcd137832e0889e9c10b",
+              "result": "OK"
+            }
+          ],
+          "measured_count": 2
         }
       },
       "output": {
-        "esp_after_sha256": "3532f6a9d283de5479cd01a23757be49a5f1d4aabadb7f3c28a91fd95d7b6467",
+        "esp_after_sha256": "2c44acd3ea8ad5f220b0a34675497f53cb48b23fd5f6a9efc598d6dd7bddb13b",
         "esp_unchanged": true,
         "serial_log": "docs/phase-6/evidence/p6_06_revoked_key_rejected.serial.log"
       },
-      "note": "elapsed=4.45s"
+      "note": "elapsed=7.23s"
     },
     {
       "name": "p6_07_rotated_key_accepted",
@@ -408,12 +476,12 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_base",
-        "ubm_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+        "ubm_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
         "uki": "uki_valid",
-        "uki_sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
-        "manifest_sha256": "e21d8b256169f5bcc3937f21e82f9b9b46fd9cf8656c2ecc7a3acaa983362a13",
-        "manifest_signature_sha256": "84398cb3e81c614864452e96fb7d386cd6060cc1ac4eeda3522a5997f0d9c8a9",
-        "esp_before_sha256": "266b2e250241dd6b58c1812fd4c0017eceeb9f887f5d3c0b52168c455c2b8e9d"
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+        "manifest_sha256": "1e5c6cd2061a44426704f2bdd9ca0a0c126e4bcf8d5f1978463c382a91f4045b",
+        "manifest_signature_sha256": "f427176e04fcaa85a597480378b9d3f00a36017e1fc9fffc8d7f8d48c1f1479d",
+        "esp_before_sha256": "ae4a8e621d466f96b02ba35f13b26db024d10387a72db69bdbe5035dfcc924d0"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -425,21 +493,42 @@
         "ubm_error_codes": [],
         "event_chain_valid": true,
         "tpm": {
-          "mode": "absent",
-          "elapsed": 12.31,
-          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
-          "actual_pcr8": null,
-          "match": false,
-          "measured_events": [],
-          "measured_count": 0
+          "mode": "present",
+          "elapsed": 25.81,
+          "expected_pcr8": "27f5da616f6ef25d4332e45066fe78fe89ed37439c875834aa8c0b919c9e5608",
+          "actual_pcr8": "27f5da616f6ef25d4332e45066fe78fe89ed37439c875834aa8c0b919c9e5608",
+          "match": true,
+          "measured_events": [
+            {
+              "label": "ubm_policy",
+              "sha256": "4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33",
+              "result": "OK"
+            },
+            {
+              "label": "ubm_image",
+              "sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
+              "result": "OK"
+            },
+            {
+              "label": "manifest",
+              "sha256": "1e5c6cd2061a44426704f2bdd9ca0a0c126e4bcf8d5f1978463c382a91f4045b",
+              "result": "OK"
+            },
+            {
+              "label": "uki",
+              "sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+              "result": "OK"
+            }
+          ],
+          "measured_count": 4
         }
       },
       "output": {
-        "esp_after_sha256": "266b2e250241dd6b58c1812fd4c0017eceeb9f887f5d3c0b52168c455c2b8e9d",
+        "esp_after_sha256": "ae4a8e621d466f96b02ba35f13b26db024d10387a72db69bdbe5035dfcc924d0",
         "esp_unchanged": true,
         "serial_log": "docs/phase-6/evidence/p6_07_rotated_key_accepted.serial.log"
       },
-      "note": "elapsed=12.31s"
+      "note": "elapsed=25.81s"
     },
     {
       "name": "p6_08_path_traversal_rejected",
@@ -448,12 +537,12 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_base",
-        "ubm_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+        "ubm_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
         "uki": "uki_valid",
-        "uki_sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
-        "manifest_sha256": "7370ba08b408217b03a536db7cdf9041670d2ada516942df4425e0fcb565bffb",
-        "manifest_signature_sha256": "241fe1051e808948f75c352f9d28f27f6d8d1c8a242116323404f436f4f6209c",
-        "esp_before_sha256": "580da21c262eef1444ef08ef10a825300d9b017be8dace603568f5f0c145367c"
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+        "manifest_sha256": "e61d1e266624814b9e490e71daa19a6a0e65f866f12870b50c301b58733530af",
+        "manifest_signature_sha256": "82ceadade8614bbd180028f1042a0593e0961282a5cc2bdc8a60d8de57496269",
+        "esp_before_sha256": "ff2aaf9fb9201ab04606ec8a833107011de9789fb2f6a693bba39a337001eb04"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -467,21 +556,37 @@
         ],
         "event_chain_valid": true,
         "tpm": {
-          "mode": "absent",
-          "elapsed": 4.79,
-          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mode": "present",
+          "elapsed": 8.06,
+          "expected_pcr8": "c1007df06f3dc1629688830d37bb9f044cec7cb026ed99ab44a5aa263f8caae2",
           "actual_pcr8": null,
           "match": false,
-          "measured_events": [],
-          "measured_count": 0
+          "measured_events": [
+            {
+              "label": "ubm_policy",
+              "sha256": "4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33",
+              "result": "OK"
+            },
+            {
+              "label": "ubm_image",
+              "sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
+              "result": "OK"
+            },
+            {
+              "label": "manifest",
+              "sha256": "e61d1e266624814b9e490e71daa19a6a0e65f866f12870b50c301b58733530af",
+              "result": "OK"
+            }
+          ],
+          "measured_count": 3
         }
       },
       "output": {
-        "esp_after_sha256": "580da21c262eef1444ef08ef10a825300d9b017be8dace603568f5f0c145367c",
+        "esp_after_sha256": "ff2aaf9fb9201ab04606ec8a833107011de9789fb2f6a693bba39a337001eb04",
         "esp_unchanged": true,
         "serial_log": "docs/phase-6/evidence/p6_08_path_traversal_rejected.serial.log"
       },
-      "note": "elapsed=4.79s"
+      "note": "elapsed=8.06s"
     },
     {
       "name": "p6_09_priority_out_of_range",
@@ -490,12 +595,12 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_base",
-        "ubm_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+        "ubm_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
         "uki": "uki_valid",
-        "uki_sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
-        "manifest_sha256": "ceba44960583f57c333538c9e746d4300b79753e724fe8624b8cf6b79dc1107c",
-        "manifest_signature_sha256": "2335ae76eaa1c731fb5b36c0ca826f371648d854a14b118ef5b606b9b62c55e4",
-        "esp_before_sha256": "981d0354a6dc692e5ae8166a3595a7c5d4dec9060c9b6e17a06cdadb61fa9dda"
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+        "manifest_sha256": "62d0b1a8d05d68df398b5da3235de0b7479959584e37ca6c1d16ae97a9b9ce81",
+        "manifest_signature_sha256": "68d9f24772cc050b618d571fc15d4a4fc3b2cabec282a50e5ddd83e6d6dd81e7",
+        "esp_before_sha256": "a52dd1606686a3b91b3c4e420b9a73d18a3dc05713157b5accf3c200762d4970"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -509,21 +614,37 @@
         ],
         "event_chain_valid": true,
         "tpm": {
-          "mode": "absent",
-          "elapsed": 4.37,
-          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mode": "present",
+          "elapsed": 7.77,
+          "expected_pcr8": "7eef4b2a1f6d9d60e561fecc5c9f6308759aca76168361af9b601b523c0b3804",
           "actual_pcr8": null,
           "match": false,
-          "measured_events": [],
-          "measured_count": 0
+          "measured_events": [
+            {
+              "label": "ubm_policy",
+              "sha256": "4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33",
+              "result": "OK"
+            },
+            {
+              "label": "ubm_image",
+              "sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
+              "result": "OK"
+            },
+            {
+              "label": "manifest",
+              "sha256": "62d0b1a8d05d68df398b5da3235de0b7479959584e37ca6c1d16ae97a9b9ce81",
+              "result": "OK"
+            }
+          ],
+          "measured_count": 3
         }
       },
       "output": {
-        "esp_after_sha256": "981d0354a6dc692e5ae8166a3595a7c5d4dec9060c9b6e17a06cdadb61fa9dda",
+        "esp_after_sha256": "a52dd1606686a3b91b3c4e420b9a73d18a3dc05713157b5accf3c200762d4970",
         "esp_unchanged": true,
         "serial_log": "docs/phase-6/evidence/p6_09_priority_out_of_range.serial.log"
       },
-      "note": "elapsed=4.37s"
+      "note": "elapsed=7.77s"
     },
     {
       "name": "p6_10_replaced_boot_file_hash_mismatch",
@@ -532,12 +653,12 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_base",
-        "ubm_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+        "ubm_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
         "uki": "uki_alt",
-        "uki_sha256": "2166e259f797db86e2d3cae1dc62012455ca96072ccc098b31a0a9f5a9e6b04a",
-        "manifest_sha256": "7922998abe38edda2d98fefd4c0a607a78f9a4ed269ed4f04eec3a7c1ba5ec29",
-        "manifest_signature_sha256": "2f8a6c7ebf7df6226225a83b2d0da07356e2c5b7fc38874fcbcb1ceb14b43726",
-        "esp_before_sha256": "5175be86cd4fe71226efa0e39e3bb28cdee6f2a7f2d090d828051559b7f76c29"
+        "uki_sha256": "03cb7ae8780018e09dbc8f15881407660019c356443b39b3212ca18cddece362",
+        "manifest_sha256": "3520c24157a5f5fc3525aea70cb8a9204fd7055233487edce1a92312198ca3cd",
+        "manifest_signature_sha256": "4c827c7a86146f28ef265653be5599ee1fc622be2d522c1571d33c9cc5ee6f81",
+        "esp_before_sha256": "8a9e8603d937e25506897b01849728b39f8411039d6d2609a50cd7e1533ec112"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -551,21 +672,37 @@
         ],
         "event_chain_valid": true,
         "tpm": {
-          "mode": "absent",
-          "elapsed": 4.67,
-          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mode": "present",
+          "elapsed": 8.31,
+          "expected_pcr8": "8aec66c172dbe0c99706f6b4a39ec4ea768af163019b573464708420cedbd609",
           "actual_pcr8": null,
           "match": false,
-          "measured_events": [],
-          "measured_count": 0
+          "measured_events": [
+            {
+              "label": "ubm_policy",
+              "sha256": "4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33",
+              "result": "OK"
+            },
+            {
+              "label": "ubm_image",
+              "sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
+              "result": "OK"
+            },
+            {
+              "label": "manifest",
+              "sha256": "3520c24157a5f5fc3525aea70cb8a9204fd7055233487edce1a92312198ca3cd",
+              "result": "OK"
+            }
+          ],
+          "measured_count": 3
         }
       },
       "output": {
-        "esp_after_sha256": "5175be86cd4fe71226efa0e39e3bb28cdee6f2a7f2d090d828051559b7f76c29",
+        "esp_after_sha256": "8a9e8603d937e25506897b01849728b39f8411039d6d2609a50cd7e1533ec112",
         "esp_unchanged": true,
         "serial_log": "docs/phase-6/evidence/p6_10_replaced_boot_file_hash_mismatch.serial.log"
       },
-      "note": "elapsed=4.67s"
+      "note": "elapsed=8.31s"
     },
     {
       "name": "p6_11_config_missing",
@@ -574,12 +711,12 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_base",
-        "ubm_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+        "ubm_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
         "uki": "uki_valid",
-        "uki_sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
         "manifest_sha256": null,
         "manifest_signature_sha256": null,
-        "esp_before_sha256": "b97639104bdfb3880f8454aead8561cf6affa03fb44b17f1fce2b2787090ca72"
+        "esp_before_sha256": "8b9171b540f2b618ed58ac659664d2625e86e3c6f75709a9ba97a0c182941cbd"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -593,21 +730,32 @@
         ],
         "event_chain_valid": true,
         "tpm": {
-          "mode": "absent",
-          "elapsed": 4.28,
-          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mode": "present",
+          "elapsed": 8.01,
+          "expected_pcr8": "41cd0a26ed696e5a08a69ccf65d0497eaacd5e0a739aeb67416c9a86b4b56a88",
           "actual_pcr8": null,
           "match": false,
-          "measured_events": [],
-          "measured_count": 0
+          "measured_events": [
+            {
+              "label": "ubm_policy",
+              "sha256": "4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33",
+              "result": "OK"
+            },
+            {
+              "label": "ubm_image",
+              "sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
+              "result": "OK"
+            }
+          ],
+          "measured_count": 2
         }
       },
       "output": {
-        "esp_after_sha256": "b97639104bdfb3880f8454aead8561cf6affa03fb44b17f1fce2b2787090ca72",
+        "esp_after_sha256": "8b9171b540f2b618ed58ac659664d2625e86e3c6f75709a9ba97a0c182941cbd",
         "esp_unchanged": true,
         "serial_log": "docs/phase-6/evidence/p6_11_config_missing.serial.log"
       },
-      "note": "elapsed=4.28s"
+      "note": "elapsed=8.01s"
     },
     {
       "name": "p6_12_config_too_large",
@@ -616,12 +764,12 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_base",
-        "ubm_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+        "ubm_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
         "uki": "uki_valid",
-        "uki_sha256": "3b384b654b815289af9665fd8c40180f78424128f2ca07f1e98e07b87f0af86f",
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
         "manifest_sha256": "0dd6d137895d8259afc1e1a3e331f1b95e89483f17107e08c1b6700b908448ea",
-        "manifest_signature_sha256": "16191e8503c6a756508b2c6eb38abc4e334d9826cab267eec272d5944e2ddd66",
-        "esp_before_sha256": "8a9dac3d315e4b0e7a3290f08c2c902b685824ae9e54d298cd8e047d11e3eda4"
+        "manifest_signature_sha256": "c6fc520a8974de54b8e9a60b3fe8584700dd2df430eeceefe61a764531744896",
+        "esp_before_sha256": "97429decadacb596bd14c42018820d3b1d6b6728a53c143c11aded1892040062"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -635,21 +783,32 @@
         ],
         "event_chain_valid": true,
         "tpm": {
-          "mode": "absent",
-          "elapsed": 4.18,
-          "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
+          "mode": "present",
+          "elapsed": 7.99,
+          "expected_pcr8": "41cd0a26ed696e5a08a69ccf65d0497eaacd5e0a739aeb67416c9a86b4b56a88",
           "actual_pcr8": null,
           "match": false,
-          "measured_events": [],
-          "measured_count": 0
+          "measured_events": [
+            {
+              "label": "ubm_policy",
+              "sha256": "4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33",
+              "result": "OK"
+            },
+            {
+              "label": "ubm_image",
+              "sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
+              "result": "OK"
+            }
+          ],
+          "measured_count": 2
         }
       },
       "output": {
-        "esp_after_sha256": "8a9dac3d315e4b0e7a3290f08c2c902b685824ae9e54d298cd8e047d11e3eda4",
+        "esp_after_sha256": "97429decadacb596bd14c42018820d3b1d6b6728a53c143c11aded1892040062",
         "esp_unchanged": true,
         "serial_log": "docs/phase-6/evidence/p6_12_config_too_large.serial.log"
       },
-      "note": "elapsed=4.18s"
+      "note": "elapsed=7.99s"
     },
     {
       "name": "p6_13_recovery_request_rogue_uki",
@@ -658,12 +817,12 @@
       "problems": [],
       "inputs": {
         "ubm": "ubm_base",
-        "ubm_sha256": "78fb923772485621e3d777040efbe5515b6f87c9c498ea9e59b4c95f5fc241b5",
+        "ubm_sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
         "uki": "uki_recovery_rogue",
-        "uki_sha256": "b60a601957e672d414b006f48a72055b1a47f6968dc52ebd4586ba365ed2bab0",
-        "manifest_sha256": "5d08e1d8f5bd73bea2c8997ec44356af303785f0d2a0e2bb939d87c019d7e040",
-        "manifest_signature_sha256": "9bf2f69847e845ecc9b5977dbd6071e6c75da07c41145eece3b0da0c55b30b63",
-        "esp_before_sha256": "c0646a896eeb16b111ec2ec2ffea410a7e121a9b8b925192374f27c648c8fe04"
+        "uki_sha256": "77a4f73630e83dfc3839f37a23230794d0fe3ff790982b18b4e4e020a6944e3c",
+        "manifest_sha256": "0baf168f1c8aa8fd734113d797d37fc4899a4ba7746f7009384a626dc69c6ae7",
+        "manifest_signature_sha256": "fd38354d3062a9cef2be0514687474c1b060d2f97248483cb2f37d467927f034",
+        "esp_before_sha256": "882ecb9f615da42a10df620ca74209fca33a61e4c085d4834447fd8ef71b57db"
       },
       "actual": {
         "qemu_exit_code": 0,
@@ -677,8 +836,119 @@
         ],
         "event_chain_valid": true,
         "tpm": {
+          "mode": "present",
+          "elapsed": 12.1,
+          "expected_pcr8": "6fc2b0fca7ccb77720472628375d094b726bbe9e5bda617b63c3c79fbaee271c",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [
+            {
+              "label": "ubm_policy",
+              "sha256": "4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33",
+              "result": "OK"
+            },
+            {
+              "label": "ubm_image",
+              "sha256": "cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0",
+              "result": "OK"
+            },
+            {
+              "label": "manifest",
+              "sha256": "0baf168f1c8aa8fd734113d797d37fc4899a4ba7746f7009384a626dc69c6ae7",
+              "result": "OK"
+            },
+            {
+              "label": "uki",
+              "sha256": "77a4f73630e83dfc3839f37a23230794d0fe3ff790982b18b4e4e020a6944e3c",
+              "result": "OK"
+            }
+          ],
+          "measured_count": 4
+        }
+      },
+      "output": {
+        "esp_after_sha256": "882ecb9f615da42a10df620ca74209fca33a61e4c085d4834447fd8ef71b57db",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_13_recovery_request_rogue_uki.serial.log"
+      },
+      "note": "elapsed=12.1s"
+    },
+    {
+      "name": "p6_16_self_image_unavailable",
+      "description": "fault-injected missing UBM self-image path: strict recovery E_SELF_IMAGE_UNAVAILABLE",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_self_fail",
+        "ubm_sha256": "30c53a401f611c1c58c3cedb56c11d213bb24364db9509b80298773321ac2951",
+        "uki": "uki_valid",
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+        "manifest_sha256": "3520c24157a5f5fc3525aea70cb8a9204fd7055233487edce1a92312198ca3cd",
+        "manifest_signature_sha256": "4c827c7a86146f28ef265653be5599ee1fc622be2d522c1571d33c9cc5ee6f81",
+        "esp_before_sha256": "e1480dcac849fdf237b6a96105dbca20952beb0d9d6881963e7862d47e946038"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=ENABLED setupmode=USER",
+        "manifest_status": "UNKNOWN",
+        "uki_status": "REJECTED",
+        "userspace_reached": false,
+        "ubm_error_codes": [
+          "E_SELF_IMAGE_UNAVAILABLE"
+        ],
+        "event_chain_valid": true,
+        "tpm": {
+          "mode": "present",
+          "elapsed": 8.02,
+          "expected_pcr8": "2f7e98c69fb5e11980429a02986f093be01a31b3e5b501761734096cc2897b01",
+          "actual_pcr8": null,
+          "match": false,
+          "measured_events": [
+            {
+              "label": "ubm_policy",
+              "sha256": "4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33",
+              "result": "OK"
+            }
+          ],
+          "measured_count": 1
+        }
+      },
+      "output": {
+        "esp_after_sha256": "e1480dcac849fdf237b6a96105dbca20952beb0d9d6881963e7862d47e946038",
+        "esp_unchanged": true,
+        "serial_log": "docs/phase-6/evidence/p6_16_self_image_unavailable.serial.log"
+      },
+      "note": "elapsed=8.02s"
+    },
+    {
+      "name": "p6_17_unsigned_manifest_secureboot_unknown",
+      "description": "production build, Secure Boot UNKNOWN + unsigned manifest: fail closed, no legacy path",
+      "passed": true,
+      "problems": [],
+      "inputs": {
+        "ubm": "ubm_base_raw",
+        "ubm_sha256": "a5cd30ac8b4fec6b856f806d68d6e1dd6663689e666bda4638b11db1aad90dbb",
+        "uki": "uki_valid",
+        "uki_sha256": "4c4235b153b745bd7ef63e2cb7b7356bbbef093d57482f2cc0ddcdb8073d2d42",
+        "manifest_sha256": "226b0bc6d509b9b7f318bf9ed8f9ef02e3f54a0c70d3bf9d39a97ba5e96b4570",
+        "manifest_signature_sha256": null,
+        "esp_before_sha256": "2637ebb7fd6541d4d380db1f4129cb93b3ee29d7aaa89f931b24288131e5dbd4"
+      },
+      "actual": {
+        "qemu_exit_code": 0,
+        "qemu_timed_out": false,
+        "firmware_status": "secureboot=UNKNOWN setupmode=UNKNOWN",
+        "manifest_status": "UNKNOWN",
+        "uki_status": "REJECTED",
+        "userspace_reached": false,
+        "ubm_error_codes": [
+          "E_SECUREBOOT_UNKNOWN"
+        ],
+        "event_chain_valid": true,
+        "tpm": {
           "mode": "absent",
-          "elapsed": 5.62,
+          "elapsed": 5.06,
           "expected_pcr8": "0000000000000000000000000000000000000000000000000000000000000000",
           "actual_pcr8": null,
           "match": false,
@@ -687,16 +957,16 @@
         }
       },
       "output": {
-        "esp_after_sha256": "c0646a896eeb16b111ec2ec2ffea410a7e121a9b8b925192374f27c648c8fe04",
+        "esp_after_sha256": "2637ebb7fd6541d4d380db1f4129cb93b3ee29d7aaa89f931b24288131e5dbd4",
         "esp_unchanged": true,
-        "serial_log": "docs/phase-6/evidence/p6_13_recovery_request_rogue_uki.serial.log"
+        "serial_log": "docs/phase-6/evidence/p6_17_unsigned_manifest_secureboot_unknown.serial.log"
       },
-      "note": "elapsed=5.62s"
+      "note": "elapsed=5.06s"
     }
   ],
   "summary": {
-    "total": 13,
-    "passed": 13,
+    "total": 16,
+    "passed": 16,
     "failed": 0
   },
   "overall_passed": true

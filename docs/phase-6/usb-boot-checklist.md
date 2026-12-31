@@ -1,9 +1,13 @@
 # Surface Book 2 USB Boot Checklist (no internal-disk changes)
 
-Status: **NOT ACTIVE — NO-GO until Phase 6.1 blockers F-01, F-02 and F-03 are
-fixed and re-tested.** This checklist is the procedure for a later,
-separately approved, removable-media-only boot experiment. It is written in
-English so it can be reviewed line by line before execution.
+Status: **NOT ACTIVE — the GO gate is LOCKED.** Phase 6.1 blockers F-01,
+F-02 and F-03 are fixed in code (UBM build `ubm-p6-2`), but this checklist
+stays inactive until the remediation commit has green unit tests, Python
+integration suites, `cargo clippy`, `cargo audit`, a green GitHub Actions
+run, and the owner gives a separate explicit written approval for the named
+device and date. This checklist is the procedure for that later,
+removable-media-only boot experiment. It is written in English so it can be
+reviewed line by line before execution.
 
 Scope rules:
 
@@ -28,10 +32,13 @@ Scope rules:
 
 - [ ] Owner wrote an explicit approval for a removable-media-only USB boot
       on the named Surface Book 2, with date and serial number.
-- [ ] Phase 6.1 blockers F-01, F-02 and F-03 are closed in code, the UBM
-      build id was bumped, and new tests exist for: required TPM absent,
-      required TPM measurement failure (UBM's own reason code), self-image
-      failure, and unsigned manifest rejection with `SecureBoot=UNKNOWN`.
+- [ ] Phase 6.1 blockers F-01, F-02 and F-03 are verified closed at the
+      exact commit to be tested: UBM build id `ubm-p6-2`, dynamic self-image
+      path from `EFI_LOADED_IMAGE_PROTOCOL`, no static 64 MiB image buffer,
+      and tests for: required TPM absent (`E_TPM_REQUIRED_ABSENT`), required
+      TPM measurement failure (`E_TPM_MEASURE_FAILED`), self-image failure
+      (`E_SELF_IMAGE_UNAVAILABLE`), and unsigned manifest / Secure Boot
+      `UNKNOWN` rejection (`E_SECUREBOOT_UNKNOWN`).
 - [ ] Phase 4/5/6 suites, Ubuntu guest, schema validation, secret scan,
       `cargo-audit` and a real GitHub Actions run are green for the exact
       commit to be tested.
@@ -42,11 +49,16 @@ Scope rules:
       public keys and `UBM_MANIFEST_MIN_SERIAL` greater than or equal to the
       last serial ever accepted on this device. `UBM_MANIFEST_TRUST=""` and
       `MIN_SERIAL=0` are forbidden for this test.
-- [ ] The UBM build is a required-TPM build (after F-01 fix), and its log
-      shows `policy=measure_and_log` and `tpm=required`. Optional-TPM builds
-      are not allowed for this test.
-- [ ] The unsigned legacy manifest path is compiled out of this UBM build
-      (F-03 fix); the console must never print `legacy_allowed`.
+- [ ] The UBM build is a required-TPM production build: no `dev-*` Cargo
+      features and no `UBM_BUILD_TEST_MODE=1` were set. Its log must show
+      `tpm status=PRESENT pcr=8 policy=measure_and_log tpm_policy=required`.
+      Optional-TPM (`dev-optional-tpm`) builds are not allowed for this test.
+- [ ] The unsigned legacy manifest path and `dev-unsigned-manifest` feature
+      are compiled out of this UBM build (F-03 fix); the console must never
+      print `legacy_allowed` or `dev_unsigned_manifest`.
+- [ ] Secure Boot must read `ENABLED`. A `SecureBoot=UNKNOWN` or `DISABLED`
+      state must fail closed with `E_SECUREBOOT_UNKNOWN` /
+      `E_SECUREBOOT_DISABLED`; stop and report if it appears.
 - [ ] Firmware state is captured first (read-only): Secure Boot status,
       SetupMode, PK/KEK/db/dbx fingerprints, firmware version, and Windows
       BitLocker recovery key (both saved offline and verified readable).
@@ -57,8 +69,11 @@ Scope rules:
 
 ## B. Build and sign (on the build machine, keys never leave owner control)
 
-- [ ] Build UBM with release settings: `UBM_TPM_POLICY=required`, owner
-      trust list, `UBM_MANIFEST_MIN_SERIAL=<n>`, no legacy unsigned path.
+- [ ] Build UBM with release settings (default Cargo features, no `--features`
+      and no `UBM_BUILD_TEST_MODE`): non-empty owner trust list
+      `UBM_MANIFEST_TRUST=<key_id>:<pubkey>` and
+      `UBM_MANIFEST_MIN_SERIAL=<n>` with `n >= 1`. The build must fail if the
+      trust list is empty, a key id is duplicated, or `MIN_SERIAL=0`.
 - [ ] Create the manifest with `serial=<n>`, one `linux`/`native`/
       `chainload_signed` entry pointing to the signed UKI, its SHA-256, and
       priority. Sign the canonical manifest with the owner's offline manifest
@@ -112,9 +127,11 @@ lsblk -dno NAME,SIZE,MODEL,TRAN "$DEV"   # must show TRAN=usb
       Boot, remove the USB and stop. Do not disable Secure Boot.
 - [ ] Expected on-screen UBM output (capture photos or, if available, serial
       output to a host; do not rely on internal-disk logs):
-      - `UBM: start build=<new-build-id> ...`
+      - `UBM: start build=ubm-p6-2 ...`
       - `UBM: secureboot status=ENABLED setupmode=USER`
-      - `UBM: tpm status=PRESENT pcr=8 policy=measure_and_log`
+      - `UBM: tpm status=PRESENT pcr=8 policy=measure_and_log tpm_policy=required`
+      - `UBM: self_image path=/EFI/...` (the actual running image path from
+        the loaded-image device path)
       - four `UBM: measure pcr=8 ... result=OK` lines (`ubm_policy`,
         `ubm_image`, `manifest`, `uki`)
       - `UBM: manifest status=SIGNED ... serial=<n> ... sig=VALID`
@@ -123,7 +140,8 @@ lsblk -dno NAME,SIZE,MODEL,TRAN "$DEV"   # must show TRAN=usb
       - `UBM: exit action=reset_cold mode=normal` and the guest marker
         (`LINUX_USERS:` or `UBUNTU_GUEST:`).
 - [ ] Stop and remove the USB immediately if any of these appear:
-      `legacy_allowed`, `result=FAIL`, `result=SKIPPED reason=TPM`,
+      `legacy_allowed`, `dev_unsigned_manifest`, `result=FAIL`,
+      `result=SKIPPED`, `E_SELF_IMAGE_UNAVAILABLE`, `E_SECUREBOOT_*`,
       `E_MANIFEST_*`, `E_TPM_*`, `E_SECURE_BOOT_*`, `UBM_PANIC`,
       `mode=recovery`, or a Windows/BitLocker prompt that was not expected.
       Note: the virtual test used a virtual TPM; a real Surface Book 2 TPM
@@ -172,9 +190,11 @@ lsblk -dno NAME,SIZE,MODEL,TRAN "$DEV"   # must show TRAN=usb
 - The USB device is not clearly identified as removable (`TRAN=usb`), or
   its size/model does not match the recorded stick.
 - The manifest is not `SIGNED`, `serial` is below the minimum, the trust
-  list is empty, or `legacy_allowed` appears.
-- TPM is absent, TPM measurement returns `FAIL`/`SKIPPED`, or the build is
-  not a required-TPM build.
+  list is empty, or `legacy_allowed` / `dev_unsigned_manifest` appears.
+- Secure Boot is not `ENABLED`, or the log contains `E_SECUREBOOT_*`.
+- TPM is absent, TPM measurement returns `FAIL`/`SKIPPED`, the UBM image
+  path is unavailable (`E_SELF_IMAGE_UNAVAILABLE`), or the build is not a
+  required-TPM production build.
 - The guest attempts to touch an internal block device, or Windows shows a
   BitLocker recovery prompt.
 - Reset loop: hold power, remove USB, boot the normal system, and report.

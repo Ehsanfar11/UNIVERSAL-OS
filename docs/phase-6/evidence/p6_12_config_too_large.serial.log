@@ -1,21 +1,22 @@
 BdsDxe: loading Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
 BdsDxe: starting Boot0001 "UEFI Non-Block Boot Device" from PciRoot(0x0)/Pci(0x1,0x0)
-UBM: start build=ubm-p6-1 mode=read-only catalog=[linux] implemented=[linux/native/chainload_signed]
+UBM: start build=ubm-p6-2 mode=read-only catalog=[linux] implemented=[linux/native/chainload_signed]
 UBM: secureboot status=ENABLED setupmode=USER
 UOS_BOOT_EVENT seq=1 prev=0000000000000000 event=firmware secureboot=ENABLED setupmode=USER
-UOS_BOOT_EVENT seq=2 prev=83bf8d594133b420 event=ubm_start build=ubm-p6-1 mode=read-only
-UBM: tpm status=ABSENT policy=continue_unmeasured
-UOS_BOOT_EVENT seq=3 prev=6009bc3c28043587 event=tpm status=ABSENT pcr=8 policy=continue_unmeasured
-UBM: measure pcr=8 label=ubm_policy result=SKIPPED reason=TPM_ABSENT
-UOS_BOOT_EVENT seq=4 prev=749ec15f73405ae0 event=measure pcr=8 label=ubm_policy result=SKIPPED reason=TPM_ABSENT
-UBM: measure pcr=8 label=ubm_image result=SKIPPED reason=TPM_ABSENT
-UOS_BOOT_EVENT seq=5 prev=6cf64de4a40efe54 event=measure pcr=8 label=ubm_image result=SKIPPED reason=TPM_ABSENT
+UOS_BOOT_EVENT seq=2 prev=83bf8d594133b420 event=ubm_start build=ubm-p6-2 mode=read-only
+UBM: tpm status=PRESENT pcr=8 policy=measure_and_log tpm_policy=required
+UOS_BOOT_EVENT seq=3 prev=bae610ff61894267 event=tpm status=PRESENT pcr=8 policy=measure_and_log tpm_policy=required
+UBM: measure pcr=8 label=ubm_policy sha256=4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33 result=OK tcg2_status=0x0
+UOS_BOOT_EVENT seq=4 prev=0a43950d9bba5930 event=measure pcr=8 label=ubm_policy sha256=4147c3101de99aa051871e81fb448272f85777c0587bea5068eb2c7ea53fae33 result=OK
+UBM: self_image path=/EFI/BOOT/BOOTX64.EFI
+UBM: measure pcr=8 label=ubm_image sha256=cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0 result=OK tcg2_status=0x0
+UOS_BOOT_EVENT seq=5 prev=9611719202557be7 event=measure pcr=8 label=ubm_image sha256=cbe91a49951664a9503483dd9d2f52b4b425e364f8be276df3c6c6501696ded0 result=OK
 UBM: bootorder status=PRESENT entries=2 duplicate=false odd_length=false first_duplicate=0 truncated=false
-UOS_BOOT_EVENT seq=6 prev=d34cc7fb1c7ca425 event=bootorder entries=2 duplicate=false odd_length=false
+UOS_BOOT_EVENT seq=6 prev=8188af7fd3b9b602 event=bootorder entries=2 duplicate=false odd_length=false
 UBM: bootnext status=ABSENT
-UOS_BOOT_EVENT seq=7 prev=e4aa470f758fc9c3 event=bootnext status=ABSENT
+UOS_BOOT_EVENT seq=7 prev=fe659bff43d96389 event=bootnext status=ABSENT
 UBM: manifest status=REJECTED reason=E_MANIFEST_TOO_LARGE
-UOS_BOOT_EVENT seq=8 prev=1796cb32c68df795 event=manifest result=REJECTED code=E_MANIFEST_TOO_LARGE
+UOS_BOOT_EVENT seq=8 prev=edbd35ac5b5c80d2 event=manifest result=REJECTED code=E_MANIFEST_TOO_LARGE
 UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_MANIFEST_TOO_LARGE
-UOS_BOOT_EVENT seq=9 prev=eb1ec72fef11393e event=recovery reason=E_MANIFEST_TOO_LARGE stage=manifest
+UOS_BOOT_EVENT seq=9 prev=2e51f15e404103c6 event=recovery reason=E_MANIFEST_TOO_LARGE stage=manifest
 UBM: exit action=reset_cold mode=recovery

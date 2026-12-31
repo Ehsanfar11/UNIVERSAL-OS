@@ -5,11 +5,11 @@
 //!    `BootOrder`, `BootNext` (read-only),
 //! 2. reads `/EFI/UniversalOS/ubm.cfg` and its detached Ed25519 signature
 //!    `/EFI/UniversalOS/ubm.cfg.sig`,
-//! 3. verifies the signature over the canonical manifest against the pinned
-//!    trust list compiled into this build (fail-closed when Secure Boot is on;
-//!    an unsigned legacy manifest is accepted only when Secure Boot is
-//!    explicitly off/unknown and is logged as such), enforces the pinned
-//!    minimum manifest `serial` (anti-rollback),
+//! 3. requires Secure Boot to be ENABLED and verifies the Ed25519 signature
+//!    over the canonical manifest against the pinned trust list compiled into
+//!    this build (fail-closed; an unsigned legacy manifest is only possible
+//!    in an explicit `dev-unsigned-manifest` test build and logs a warning),
+//!    enforces the pinned minimum manifest `serial` (anti-rollback),
 //! 4. validates every entry against the fixed catalog list and this build,
 //! 5. rejects invalid boot files with an explicit reason code,
 //! 6. loads and starts only a valid, hash-matching PE32+ `x86_64` EFI app,
@@ -17,10 +17,17 @@
 //!    firmware with ResetSystem(EfiResetCold),
 //! 8. writes a hash-chained boot event log to the serial line
 //!    (`UOS_BOOT_EVENT seq=.. prev=.. ..`),
-//! 9. when an EFI_TCG2_PROTOCOL is present, extends TPM 2.0 PCR 8 with the
-//!    SHA-256 of the UBM image, policy bytes, canonical manifest and the
-//!    selected UKI (`event=measure ...` lines); when no TPM is present it
-//!    logs `tpm status=ABSENT` and continues (measurement is not sealed).
+//! 9. requires an EFI_TCG2_PROTOCOL and extends TPM 2.0 PCR 8 with the
+//!    SHA-256 of the UBM policy bytes, the running UBM image (path taken from
+//!    EFI_LOADED_IMAGE_PROTOCOL), the canonical manifest and the selected UKI
+//!    (`event=measure ...` lines). Production builds fail closed when the
+//!    TPM is absent, a measurement fails, or the running image path/file is
+//!    unavailable. `dev-optional-tpm` is an explicit test-build opt-out.
+//!
+//! - Image files (UBM self-image and boot entries) are read into bounded
+//!   dynamic UEFI pool buffers (max 64 MiB) and freed after use; there is no
+//!   static 64 MiB BSS image buffer.
+//! - Direct COM1 port writes are compiled only with `dev-legacy-serial`.
 //!
 //! It never writes a file, the ESP, a disk or a firmware variable.
 
@@ -34,8 +41,8 @@ use core::ptr;
 use ubm_core::efi::*;
 use ubm_core::sha256;
 use ubm_core::{
-    is_safe_loader_path, is_valid_id, log, raw_serial_line, read_esp_file, reset_cold,
-    validate_efi_app, FileError,
+    free_pool_buf, is_safe_loader_path, is_valid_id, loaded_image_file_path, log, raw_serial_line,
+    read_esp_file, read_esp_file_alloc, reset_cold, validate_efi_app, FileError,
 };
 use ubm_manifest::bootvars;
 use ubm_manifest::manifest;
@@ -54,14 +61,18 @@ fn panic(_info: &PanicInfo) -> ! {
     }
 }
 
-const BUILD_ID: &str = "ubm-p6-1";
+const BUILD_ID: &str = "ubm-p6-2";
 const CONFIG_PATH: &str = "/EFI/UniversalOS/ubm.cfg";
-const SELF_PATH: &str = "/EFI/BOOT/BOOTX64.EFI";
 const TPM_PCR: u32 = 8;
+/// Compile-time TPM policy: production builds require TPM 2.0 and fail
+/// closed on absence or measurement failure. Only the explicit
+/// `dev-optional-tpm` test feature relaxes this.
+const TPM_REQUIRED: bool = !cfg!(feature = "dev-optional-tpm");
 const SIG_PATH: &str = "/EFI/UniversalOS/ubm.cfg.sig";
 const MAX_CFG: usize = 16 * 1024;
-/// Large enough for a signed UKI (systemd-stub + Linux kernel + initrd),
-/// including the 45 MB Ubuntu 24.04 base guest rootfs used in Phase 6.
+/// Upper bound for one image file read into a dynamic pool buffer. Large
+/// enough for a signed UKI (systemd-stub + Linux kernel + initrd), including
+/// the 45 MB Ubuntu 24.04 base guest rootfs used in Phase 6.
 const MAX_IMAGE: usize = 64 * 1024 * 1024;
 const MAX_ENTRIES: usize = 32;
 const MAX_VAR: usize = 256;
@@ -206,39 +217,108 @@ const EV_IPL: u32 = 0x0000_000D;
 /// PCRIndex u32, EventType u32 = 14 bytes; Event data follows.
 const TCG2_EVENT_HEADER_SIZE: u32 = 14;
 
+/// Log a fail-closed recovery decision and reset cold. No firmware variable,
+/// disk or ESP write is performed.
+unsafe fn recovery_reset(st: *mut SystemTable, reason: &str, stage: &str) -> ! {
+    log!(
+        st,
+        "UBM: recovery status=NO_VALID_BOOT_ENTRY reason={}",
+        reason
+    );
+    emit_event(
+        st,
+        format_args!("event=recovery reason={} stage={}", reason, stage),
+    );
+    log!(st, "UBM: exit action=reset_cold mode=recovery");
+    reset_cold(st);
+}
+
+unsafe fn tpm_policy_str() -> &'static str {
+    if TPM_REQUIRED {
+        "required"
+    } else {
+        "optional"
+    }
+}
+
 unsafe fn tpm_init(st: *mut SystemTable) {
     let bs = &*(*st).boot_services;
     let mut proto: *mut core::ffi::c_void = ptr::null_mut();
     let s = (bs.locate_protocol)(&EFI_TCG2_PROTOCOL_GUID, ptr::null(), &mut proto);
+    let policy = tpm_policy_str();
     if s == EFI_SUCCESS && !proto.is_null() {
         TPM_PROTO = proto as *mut Tcg2Protocol;
-        log!(st, "UBM: tpm status=PRESENT pcr={} policy=measure_and_log", TPM_PCR);
+        log!(
+            st,
+            "UBM: tpm status=PRESENT pcr={} policy=measure_and_log tpm_policy={}",
+            TPM_PCR,
+            policy
+        );
         emit_event(
             st,
-            format_args!("event=tpm status=PRESENT pcr={} policy=measure_and_log", TPM_PCR),
+            format_args!(
+                "event=tpm status=PRESENT pcr={} policy=measure_and_log tpm_policy={}",
+                TPM_PCR, policy
+            ),
         );
     } else {
         TPM_PROTO = ptr::null_mut();
-        log!(st, "UBM: tpm status=ABSENT policy=continue_unmeasured");
+        if TPM_REQUIRED {
+            log!(
+                st,
+                "UBM: tpm status=ABSENT pcr={} policy=fail_closed tpm_policy=required",
+                TPM_PCR
+            );
+            emit_event(
+                st,
+                format_args!(
+                    "event=tpm status=ABSENT pcr={} policy=fail_closed tpm_policy=required",
+                    TPM_PCR
+                ),
+            );
+            recovery_reset(st, "E_TPM_REQUIRED_ABSENT", "tpm");
+        }
+        log!(
+            st,
+            "UBM: tpm status=ABSENT policy=continue_unmeasured tpm_policy=optional"
+        );
         emit_event(
             st,
-            format_args!("event=tpm status=ABSENT pcr={} policy=continue_unmeasured", TPM_PCR),
+            format_args!(
+                "event=tpm status=ABSENT pcr={} policy=continue_unmeasured tpm_policy=optional",
+                TPM_PCR
+            ),
         );
     }
 }
 
 /// Extend TPM PCR 8 with `data` through EFI_TCG2_PROTOCOL
 /// `HashLogExtendEvent` (hash + PCR extend + TCG2 event log) and log the
-/// measurement event. A failure is logged (`result=FAIL`) and does not stop
-/// the boot decision: measurements are recorded, not sealed.
+/// measurement event.
+///
+/// Production policy (`TPM_REQUIRED`): a missing TPM protocol or a non-success
+/// `HashLogExtendEvent` status fails closed with `E_TPM_MEASURE_FAILED`.
+/// The explicit `dev-optional-tpm` test build logs `result=FAIL`/`SKIPPED`
+/// and continues.
 unsafe fn measure(st: *mut SystemTable, label: &str, data: &[u8]) {
     let proto = TPM_PROTO;
     if proto.is_null() {
-        log!(st, "UBM: measure pcr={} label={} result=SKIPPED reason=TPM_ABSENT", TPM_PCR, label);
+        log!(
+            st,
+            "UBM: measure pcr={} label={} result=SKIPPED reason=TPM_ABSENT",
+            TPM_PCR,
+            label
+        );
         emit_event(
             st,
-            format_args!("event=measure pcr={} label={} result=SKIPPED reason=TPM_ABSENT", TPM_PCR, label),
+            format_args!(
+                "event=measure pcr={} label={} result=SKIPPED reason=TPM_ABSENT",
+                TPM_PCR, label
+            ),
         );
+        if TPM_REQUIRED {
+            recovery_reset(st, "E_TPM_MEASURE_FAILED", "measure");
+        }
         return;
     }
     let digest = sha256::sha256(data);
@@ -283,6 +363,9 @@ unsafe fn measure(st: *mut SystemTable, label: &str, data: &[u8]) {
             TPM_PCR, label, dhex_str, result
         ),
     );
+    if status != EFI_SUCCESS && TPM_REQUIRED {
+        recovery_reset(st, "E_TPM_MEASURE_FAILED", "measure");
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -292,7 +375,6 @@ unsafe fn measure(st: *mut SystemTable, label: &str, data: &[u8]) {
 static mut CFG_BUF: [u8; MAX_CFG] = [0; MAX_CFG];
 static mut CANON_BUF: [u8; MAX_CFG] = [0; MAX_CFG];
 static mut SIG_BUF: [u8; 128] = [0; 128];
-static mut IMG_BUF: [u8; MAX_IMAGE] = [0; MAX_IMAGE];
 static mut SEEN_IDS: [[u8; 64]; MAX_ENTRIES] = [[0; 64]; MAX_ENTRIES];
 static mut SEEN_COUNT: usize = 0;
 
@@ -516,17 +598,22 @@ fn is_implemented(e: &Entry) -> bool {
 unsafe fn manifest_reject(st: *mut SystemTable, code: &str) -> ! {
     log!(st, "UBM: manifest status=REJECTED reason={}", code);
     emit_event(st, format_args!("event=manifest result=REJECTED code={}", code));
-    log!(
-        st,
-        "UBM: recovery status=NO_VALID_BOOT_ENTRY reason={}",
-        code
-    );
-    emit_event(
-        st,
-        format_args!("event=recovery reason={} stage=manifest", code),
-    );
-    log!(st, "UBM: exit action=reset_cold mode=recovery");
-    reset_cold(st);
+    recovery_reset(st, code, "manifest");
+}
+
+/// Fault-injection hook for the self-image path. Production builds always
+/// return `None` (use the loaded-image device path); only the explicit
+/// `dev-self-image-fail` test feature returns a missing path.
+#[cfg(feature = "dev-self-image-fail")]
+fn self_path_override(buf: &mut [u8; 256]) -> Option<usize> {
+    let missing = b"/EFI/UniversalOS/__dev_missing_self__.efi";
+    buf[..missing.len()].copy_from_slice(missing);
+    Some(missing.len())
+}
+
+#[cfg(not(feature = "dev-self-image-fail"))]
+fn self_path_override(_buf: &mut [u8; 256]) -> Option<usize> {
+    None
 }
 
 unsafe fn run(st: *mut SystemTable, image: Handle) -> Status {
@@ -564,34 +651,125 @@ unsafe fn run(st: *mut SystemTable, image: Handle) -> Status {
         st,
         format_args!("event=ubm_start build={} mode=read-only", BUILD_ID),
     );
-    let secure_boot_on = sb == Some(1);
+    // Secure Boot trust policy. Production builds require Secure Boot to be
+    // ENABLED; an unreadable variable (UNKNOWN) or a disabled state fails
+    // closed. Only the explicit `dev-unsigned-manifest` test feature allows
+    // a Secure-Boot-off/unknown control run, and it logs a clear warning.
+    if sb != Some(1) {
+        if cfg!(feature = "dev-unsigned-manifest") {
+            log!(
+                st,
+                "UBM: WARNING dev_unsigned_manifest feature active secureboot={} - test build only",
+                sb_str
+            );
+            emit_event(
+                st,
+                format_args!(
+                    "event=manifest warning=dev_unsigned_manifest secureboot={}",
+                    sb_str
+                ),
+            );
+        } else {
+            let code = if sb.is_none() {
+                "E_SECUREBOOT_UNKNOWN"
+            } else {
+                "E_SECUREBOOT_DISABLED"
+            };
+            log!(st, "UBM: secureboot policy=fail_closed reason={}", code);
+            emit_event(
+                st,
+                format_args!("event=firmware policy=fail_closed reason={}", code),
+            );
+            recovery_reset(st, code, "secureboot");
+        }
+    }
 
-    // TPM 2.0 measured boot: locate EFI_TCG2_PROTOCOL, measure the UBM image
-    // and the policy bytes. Absence is logged and does not stop the boot.
+    // TPM 2.0 measured boot: locate EFI_TCG2_PROTOCOL, measure the UBM policy
+    // bytes and the running UBM image. Production builds require the TPM and
+    // every measurement; see `TPM_REQUIRED`.
     tpm_init(st);
     {
         let mut policy = TextBuf::new();
         let _ = write!(
             &mut policy,
-            "build={} secureboot={} setupmode={} trusted_keys={} min_serial={}",
+            "build={} secureboot={} setupmode={} trusted_keys={} min_serial={} tpm_policy={}",
             BUILD_ID,
             sb_str,
             setup_str,
             trust::TRUSTED_MANIFEST_KEYS.len(),
-            trust::MIN_MANIFEST_SERIAL
+            trust::MIN_MANIFEST_SERIAL,
+            tpm_policy_str()
         );
         measure(st, "ubm_policy", &policy.buf[..policy.len]);
     }
     {
-        let img = &mut *ptr::addr_of_mut!(IMG_BUF);
-        match read_esp_file(st, image, SELF_PATH, img) {
-            Ok(n) if n > 0 && n < MAX_IMAGE => measure(st, "ubm_image", &img[..n]),
-            _ => {
-                log!(st, "UBM: measure pcr={} label=ubm_image result=SKIPPED reason=SELF_FILE_UNAVAILABLE", TPM_PCR);
+        // Dynamic self-measurement: resolve the running image path from the
+        // firmware EFI_LOADED_IMAGE_PROTOCOL device path instead of a fixed
+        // /EFI/BOOT/BOOTX64.EFI path. Unavailable metadata/path is a strict
+        // error (dev-self-image-fail injects a missing path in tests).
+        let mut self_path_buf = [0u8; 256];
+        let self_path_len = match self_path_override(&mut self_path_buf) {
+            Some(n) => n,
+            None => match loaded_image_file_path(st, image, &mut self_path_buf) {
+                Some(n) => n,
+                None => {
+                    log!(
+                        st,
+                        "UBM: measure pcr={} label=ubm_image result=FAIL reason=E_SELF_IMAGE_UNAVAILABLE detail=loaded_image_path",
+                        TPM_PCR
+                    );
+                    emit_event(
+                        st,
+                        format_args!(
+                            "event=measure pcr={} label=ubm_image result=FAIL reason=E_SELF_IMAGE_UNAVAILABLE",
+                            TPM_PCR
+                        ),
+                    );
+                    recovery_reset(st, "E_SELF_IMAGE_UNAVAILABLE", "self_image");
+                }
+            },
+        };
+        let self_path = match core::str::from_utf8(&self_path_buf[..self_path_len]) {
+            Ok(p) => p,
+            Err(_) => recovery_reset(st, "E_SELF_IMAGE_UNAVAILABLE", "self_image"),
+        };
+        log!(st, "UBM: self_image path={}", self_path);
+        match read_esp_file_alloc(st, image, self_path, MAX_IMAGE) {
+            Ok((ptr, n)) if n > 0 => {
+                let data = core::slice::from_raw_parts(ptr, n);
+                measure(st, "ubm_image", data);
+                free_pool_buf(st, ptr);
+            }
+            Ok((ptr, _)) => {
+                free_pool_buf(st, ptr);
+                log!(
+                    st,
+                    "UBM: measure pcr={} label=ubm_image result=FAIL reason=E_SELF_IMAGE_UNAVAILABLE detail=empty",
+                    TPM_PCR
+                );
                 emit_event(
                     st,
-                    format_args!("event=measure pcr={} label=ubm_image result=SKIPPED", TPM_PCR),
+                    format_args!(
+                        "event=measure pcr={} label=ubm_image result=FAIL reason=E_SELF_IMAGE_UNAVAILABLE",
+                        TPM_PCR
+                    ),
                 );
+                recovery_reset(st, "E_SELF_IMAGE_UNAVAILABLE", "self_image");
+            }
+            Err(_) => {
+                log!(
+                    st,
+                    "UBM: measure pcr={} label=ubm_image result=FAIL reason=E_SELF_IMAGE_UNAVAILABLE detail=read",
+                    TPM_PCR
+                );
+                emit_event(
+                    st,
+                    format_args!(
+                        "event=measure pcr={} label=ubm_image result=FAIL reason=E_SELF_IMAGE_UNAVAILABLE",
+                        TPM_PCR
+                    ),
+                );
+                recovery_reset(st, "E_SELF_IMAGE_UNAVAILABLE", "self_image");
             }
         }
     }
@@ -650,6 +828,7 @@ unsafe fn run(st: *mut SystemTable, image: Handle) -> Status {
                 FileError::NotFound => "E_CONFIG_NOT_FOUND",
                 FileError::Open => "E_CONFIG_OPEN",
                 FileError::Read => "E_CONFIG_READ",
+                FileError::TooLarge => "E_MANIFEST_TOO_LARGE",
             };
             log!(st, "UBM: config status=MISSING path={} reason={}", CONFIG_PATH, code);
             emit_event(st, format_args!("event=manifest result=MISSING code={}", code));
@@ -708,21 +887,30 @@ unsafe fn run(st: *mut SystemTable, image: Handle) -> Status {
             }
         }
         None => {
-            if secure_boot_on {
+            // Production builds never accept an unsigned manifest. The legacy
+            // control path exists only when the explicit dev-only feature is
+            // compiled in, and it logs a clear warning every time.
+            if cfg!(feature = "dev-unsigned-manifest") && sb != Some(1) {
+                log!(
+                    st,
+                    "UBM: WARNING dev_unsigned_manifest active - unsigned legacy manifest accepted (test build only) secureboot={}",
+                    sb_str
+                );
+                log!(
+                    st,
+                    "UBM: manifest status=UNSIGNED policy=legacy_allowed_secureboot_off warning=DEV_BUILD secureboot={}",
+                    sb_str
+                );
+                emit_event(
+                    st,
+                    format_args!(
+                        "event=manifest result=UNSIGNED policy=dev_legacy_allowed warning=DEV_BUILD secureboot={}",
+                        sb_str
+                    ),
+                );
+            } else {
                 manifest_reject(st, "E_MANIFEST_UNSIGNED");
             }
-            log!(
-                st,
-                "UBM: manifest status=UNSIGNED policy=legacy_allowed_secureboot_off secureboot={}",
-                sb_str
-            );
-            emit_event(
-                st,
-                format_args!(
-                    "event=manifest result=UNSIGNED policy=legacy_allowed secureboot={}",
-                    sb_str
-                ),
-            );
         }
     }
     log!(
@@ -883,15 +1071,15 @@ unsafe fn run(st: *mut SystemTable, image: Handle) -> Status {
         }
 
         let path = cstr(&e.loader);
-        let img = &mut *ptr::addr_of_mut!(IMG_BUF);
-        let size = match read_esp_file(st, image, path, img) {
-            Ok(n) => n,
+        let (img_ptr, size) = match read_esp_file_alloc(st, image, path, MAX_IMAGE) {
+            Ok(v) => v,
             Err(err) => {
                 invalid += 1;
                 let code = match err {
                     FileError::NotFound => "E_FILE_NOT_FOUND",
                     FileError::Open => "E_FILE_OPEN",
                     FileError::Read => "E_FILE_READ",
+                    FileError::TooLarge => "E_FILE_TOO_LARGE",
                 };
                 log!(
                     st,
@@ -907,21 +1095,18 @@ unsafe fn run(st: *mut SystemTable, image: Handle) -> Status {
                 continue;
             }
         };
-        if size == MAX_IMAGE {
-            invalid += 1;
-            log!(
-                st,
-                "UBM: entry id={} loader={} result=INVALID reason=E_FILE_TOO_LARGE",
-                id_str,
-                path
-            );
-            emit_event(
-                st,
-                format_args!("event=entry id={} result=INVALID code=E_FILE_TOO_LARGE", id_str),
-            );
-            continue;
+        let img = core::slice::from_raw_parts(img_ptr, size);
+        let mut entry_error: Option<&'static str> = None;
+        if let Err(code) = validate_efi_app(img) {
+            entry_error = Some(code);
+        } else {
+            let digest = sha256::sha256(img);
+            if !sha256::hex_matches(&digest, &e.sha) {
+                entry_error = Some("E_HASH_MISMATCH");
+            }
         }
-        if let Err(code) = validate_efi_app(&img[..size]) {
+        free_pool_buf(st, img_ptr);
+        if let Some(code) = entry_error {
             invalid += 1;
             log!(
                 st,
@@ -933,21 +1118,6 @@ unsafe fn run(st: *mut SystemTable, image: Handle) -> Status {
             emit_event(
                 st,
                 format_args!("event=entry id={} result=INVALID code={}", id_str, code),
-            );
-            continue;
-        }
-        let digest = sha256::sha256(&img[..size]);
-        if !sha256::hex_matches(&digest, &e.sha) {
-            invalid += 1;
-            log!(
-                st,
-                "UBM: entry id={} loader={} result=INVALID reason=E_HASH_MISMATCH",
-                id_str,
-                path
-            );
-            emit_event(
-                st,
-                format_args!("event=entry id={} result=INVALID code=E_HASH_MISMATCH", id_str),
             );
             continue;
         }
@@ -1015,55 +1185,43 @@ unsafe fn run(st: *mut SystemTable, image: Handle) -> Status {
         format_args!("event=decision selected={} priority={}", selected_id, best_priority),
     );
 
-    // Re-read the selected valid file (the shared buffer was reused by later
-    // entries) and verify it again immediately before LoadImage.
-    let img = &mut *ptr::addr_of_mut!(IMG_BUF);
-    let size = match read_esp_file(st, image, selected_path, img) {
-        Ok(n) => n,
+    // Re-read the selected valid file into a fresh bounded pool buffer and
+    // verify it again immediately before LoadImage.
+    let (img_ptr, size) = match read_esp_file_alloc(st, image, selected_path, MAX_IMAGE) {
+        Ok(v) => v,
         Err(_) => {
-            log!(
-                st,
-                "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=SELECTED_FILE_RECOVERY_READ_FAILED"
-            );
             emit_event(
                 st,
                 format_args!("event=recovery reason=SELECTED_FILE_RECOVERY_READ_FAILED stage=recheck"),
             );
-            log!(st, "UBM: exit action=reset_cold mode=recovery");
-            reset_cold(st);
+            recovery_reset(st, "SELECTED_FILE_RECOVERY_READ_FAILED", "recheck");
         }
     };
-    if size == MAX_IMAGE || validate_efi_app(&img[..size]).is_err() {
-        log!(
-            st,
-            "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=SELECTED_FILE_RECHECK_FAILED"
-        );
+    let img = core::slice::from_raw_parts(img_ptr, size);
+    if validate_efi_app(img).is_err() {
+        free_pool_buf(st, img_ptr);
         emit_event(
             st,
             format_args!("event=recovery reason=SELECTED_FILE_RECHECK_FAILED stage=recheck"),
         );
-        log!(st, "UBM: exit action=reset_cold mode=recovery");
-        reset_cold(st);
+        recovery_reset(st, "SELECTED_FILE_RECHECK_FAILED", "recheck");
     }
-    let digest = sha256::sha256(&img[..size]);
+    let digest = sha256::sha256(img);
     if !sha256::hex_matches(&digest, &best.sha) {
-        log!(
-            st,
-            "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=SELECTED_FILE_RECHECK_HASH_MISMATCH"
-        );
+        free_pool_buf(st, img_ptr);
         emit_event(
             st,
             format_args!("event=recovery reason=SELECTED_FILE_RECHECK_HASH_MISMATCH stage=recheck"),
         );
-        log!(st, "UBM: exit action=reset_cold mode=recovery");
-        reset_cold(st);
+        recovery_reset(st, "SELECTED_FILE_RECHECK_HASH_MISMATCH", "recheck");
     }
     // Measure the exact verified UKI buffer that is passed to LoadImage.
-    measure(st, "uki", &img[..size]);
+    measure(st, "uki", img);
 
     let bs = &*(*st).boot_services;
     let mut child: Handle = ptr::null_mut();
     let load_status = (bs.load_image)(0, image, ptr::null(), img.as_ptr(), size, &mut child);
+    free_pool_buf(st, img_ptr);
     if load_status != EFI_SUCCESS || child.is_null() {
         if is_security_rejection(load_status) {
             log!(
@@ -1158,6 +1316,7 @@ unsafe fn run(st: *mut SystemTable, image: Handle) -> Status {
 }
 
 #[no_mangle]
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
 pub extern "efiapi" fn efi_main(image: Handle, st: *mut SystemTable) -> Status {
     unsafe { run(st, image) }
 }

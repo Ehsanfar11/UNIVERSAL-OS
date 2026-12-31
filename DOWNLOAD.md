@@ -30,9 +30,11 @@ The CI workflow uploads these artifacts for every run:
 - `ovmf-evidence` — serial logs and JSON reports for Phase 4, 5 and 6;
 - `linux-uki-build-report` — UKI/initramfs build report with hashes.
 
-Release status (2026-12-30): **no GitHub Release and no tag exist yet**, and
-the Phase 6.1 pre-USB audit is **NO-GO** for USB hardware testing until
-blockers F-01/F-02/F-03 are fixed and re-tested. See
+Release status (2026-12-30): **no GitHub Release and no tag exist yet.**
+Phase 6.1 blockers F-01/F-02/F-03 are fixed in code in the Phase 6.2
+remediation (UBM build `ubm-p6-2`), but the USB GO gate stays **LOCKED**
+until the remediation commit has a green GitHub Actions run and the owner
+gives separate explicit approval. See
 [`docs/phase-6/pre-usb-security-and-release-audit.md`](docs/phase-6/pre-usb-security-and-release-audit.md)
 and [`docs/phase-6/usb-boot-checklist.md`](docs/phase-6/usb-boot-checklist.md).
 
@@ -45,9 +47,10 @@ or provenance only. Never attach private keys, certificates, test keys or
 pre-signed EFI images. The release page URL above is the single download
 page for those assets.
 
-وضعیت انتشار (۲۰۲۶-۱۲-۳۰): هنوز هیچ Release یا تگی ساخته نشده و ممیزی
-فاز ۶.۱ برای تست USB وضعیت **NO-GO** دارد تا یافته‌های F-01/F-02/F-03 رفع و
-دوباره تست شوند. راهنما:
+وضعیت انتشار (۲۰۲۶-۱۲-۳۰): هنوز هیچ Release یا تگی ساخته نشده است. یافته‌های
+F-01/F-02/F-03 در بازسازی فاز ۶.۲ (UBM build `ubm-p6-2`) در کد رفع شده‌اند،
+اما دروازه GO تا سبز شدن GitHub Actions روی همان کامیت و تأیید جداگانه مالک
+بسته می‌ماند. راهنما:
 [`docs/phase-6/pre-usb-security-and-release-audit.md`](docs/phase-6/pre-usb-security-and-release-audit.md)
 و [`docs/phase-6/usb-boot-checklist.md`](docs/phase-6/usb-boot-checklist.md).
 

@@ -7,6 +7,7 @@
 
 use ubm_manifest::ed25519;
 use ubm_manifest::manifest::{self, ManifestError};
+use ubm_manifest::policy::{self, BuildPolicyError};
 use ubm_manifest::sha512;
 
 fn hex_bytes(s: &str) -> Vec<u8> {
@@ -427,5 +428,74 @@ fn manifest_canonicalize_rejects_non_printable_and_oversize_input() {
     assert_eq!(
         manifest::canonicalize(b"this line is definitely longer than 32 bytes\n", &mut out),
         Err(ManifestError::TooLarge)
+    );
+}
+
+
+#[test]
+fn build_policy_rejects_empty_trust_and_zero_min_serial_in_release() {
+    let key = ("uos-key-1", hex32(TEST_MANIFEST_PUB));
+    // Production policy: one key and min serial >= 1 is accepted.
+    assert_eq!(policy::validate_build_policy(&[key], 1, false), Ok(()));
+    assert_eq!(policy::validate_build_policy(&[key], 5, false), Ok(()));
+    // Empty trust list is rejected unless test mode is explicit.
+    assert_eq!(
+        policy::validate_build_policy(&[], 5, false),
+        Err(BuildPolicyError::EmptyTrust)
+    );
+    // MIN_SERIAL=0 is rejected in release, even with a key.
+    assert_eq!(
+        policy::validate_build_policy(&[key], 0, false),
+        Err(BuildPolicyError::ZeroMinSerial)
+    );
+    // Explicit test mode allows empty trust and min serial 0.
+    assert_eq!(policy::validate_build_policy(&[], 0, true), Ok(()));
+    // Duplicate key IDs are rejected even in test mode.
+    let dup = [key, ("uos-key-1", hex32(TEST_MANIFEST_PUB))];
+    assert_eq!(
+        policy::validate_build_policy(&dup, 1, false),
+        Err(BuildPolicyError::DuplicateKeyId)
+    );
+    assert_eq!(
+        policy::validate_build_policy(&dup, 0, true),
+        Err(BuildPolicyError::DuplicateKeyId)
+    );
+    assert_eq!(BuildPolicyError::EmptyTrust.code(), "E_BUILD_EMPTY_TRUST");
+    assert_eq!(BuildPolicyError::ZeroMinSerial.code(), "E_BUILD_ZERO_MIN_SERIAL");
+    assert_eq!(BuildPolicyError::DuplicateKeyId.code(), "E_BUILD_DUPLICATE_KEY_ID");
+}
+
+#[test]
+fn manifest_zero_and_downgraded_serial_and_empty_keys_rejected() {
+    let mut out = [0u8; 4096];
+    let sig = hex_bytes(TEST_MANIFEST_SIG);
+    let good = signed_manifest_text(); // serial=5, key_id=uos-test-manifest-1
+    // The signed serial=5 manifest is rejected by every higher floor.
+    for floor in [6u64, 7, 100, u64::MAX] {
+        assert_eq!(
+            manifest::verify_signed(good.as_bytes(), &sig, &trust(), floor, &mut out),
+            Err(ManifestError::Rollback),
+            "serial 5 must fail rollback floor {floor}"
+        );
+    }
+    // serial=0 is rejected by the production floor of 1.
+    let zero = "ubm-manifest version=1\nalg=ed25519\nkey_id=uos-test-manifest-1\nserial=0\nentry id=linux-uki os=linux mode=native strategy=chainload_signed loader=/EFI/UniversalOS/loaders/linux-uki.efi sha256=0000000000000000000000000000000000000000000000000000000000000000 priority=10 enabled=true\n";
+    let n = manifest::canonicalize(zero.as_bytes(), &mut out).unwrap();
+    let header = manifest::parse_header(&out[..n]).unwrap();
+    assert_eq!(header.serial, 0);
+    assert_eq!(
+        manifest::verify_signed(zero.as_bytes(), &sig, &trust(), 1, &mut out),
+        Err(ManifestError::Rollback)
+    );
+    // Empty trust list: a correctly signed manifest still fails closed.
+    assert_eq!(
+        manifest::verify_signed(good.as_bytes(), &sig, &[], 1, &mut out),
+        Err(ManifestError::UnknownKey)
+    );
+    // Wrong key id with a non-empty list also fails closed.
+    let other = [("other-key", hex32(TEST_MANIFEST_PUB))];
+    assert_eq!(
+        manifest::verify_signed(good.as_bytes(), &sig, &other, 1, &mut out),
+        Err(ManifestError::UnknownKey)
     );
 }

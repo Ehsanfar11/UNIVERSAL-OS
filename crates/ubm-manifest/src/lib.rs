@@ -8,6 +8,7 @@
 //! - `manifest`: canonical manifest text, header parsing (including the
 //!   monotonic `serial` anti-rollback value) and signature verification
 //!   against a pinned trust list.
+//! - `policy`: build-time trust-list and rollback-floor validation.
 //! - `bootvars`: BootOrder / BootNext variable parsing helpers.
 
 #![no_std]
@@ -15,4 +16,5 @@
 pub mod bootvars;
 pub mod ed25519;
 pub mod manifest;
+pub mod policy;
 pub mod sha512;

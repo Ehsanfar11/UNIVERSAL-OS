@@ -220,7 +220,7 @@ fn reference_hardware_lists_sixteen_independent_untested_features() {
     assert!(gpus.contains("Intel Integrated Graphics"));
 
     // The record is a reference target only. No support claim is allowed.
-    assert_eq!(value["claim_rule"].as_str().unwrap().contains("HCD"), true);
+    assert!(value["claim_rule"].as_str().unwrap().contains("HCD"));
 
     // No real HCD record exists for this device yet.
     let hcd_dir = repo_path("fixtures/hcd");

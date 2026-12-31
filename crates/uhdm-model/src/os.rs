@@ -212,17 +212,19 @@ impl OsCatalog {
                 format!("must contain exactly {} operating systems", OFFICIAL_OS_IDS.len()),
             ));
         }
-        for i in 0..OFFICIAL_OS_IDS.len() {
-            if self.os[i].os_id != OFFICIAL_OS_IDS[i] {
+        for (i, (entry, expected_id)) in
+            self.os.iter().zip(OFFICIAL_OS_IDS.iter()).enumerate()
+        {
+            if entry.os_id != *expected_id {
                 return Err(ModelError::new(
                     format!("os[{i}].os_id"),
                     format!(
                         "expected '{}' at this position; the catalog must list android, windows, linux, macos",
-                        OFFICIAL_OS_IDS[i]
+                        expected_id
                     ),
                 ));
             }
-            self.os[i].validate()?;
+            entry.validate()?;
         }
         if self.development_order.len() != OFFICIAL_OS_IDS.len() {
             return Err(ModelError::new(

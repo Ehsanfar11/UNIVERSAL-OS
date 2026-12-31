@@ -7,14 +7,16 @@ emulator. It is not hardware TPM validation and not remote attestation.**
 
 ## 1. What is implemented
 
-UBM (`ubm/src/bin/ubm.rs`, build `ubm-p6-1`) locates
+UBM (`ubm/src/bin/ubm.rs`, build `ubm-p6-2`) locates
 `EFI_TCG2_PROTOCOL` with `LocateProtocol` and measures boot components with
-`HashLogExtendEvent` (hash + PCR extend + TCG2 event log):
+`HashLogExtendEvent` (hash + PCR extend + TCG2 event log). Production builds
+require the TPM (`tpm_policy=required`); see section 3 and the Phase 6.2
+remediation below:
 
 | Measurement (`label`) | Data | When |
 |---|---|---|
-| `ubm_policy` | `build=ubm-p6-1 secureboot=.. setupmode=.. trusted_keys=<n> min_serial=<n>` | start of UBM |
-| `ubm_image` | bytes of `/EFI/BOOT/BOOTX64.EFI` (the UBM file on the ESP) | start of UBM |
+| `ubm_policy` | `build=ubm-p6-2 secureboot=.. setupmode=.. trusted_keys=<n> min_serial=<n> tpm_policy=required` | start of UBM |
+| `ubm_image` | bytes of the running UBM image, whose path is resolved from `EFI_LOADED_IMAGE_PROTOCOL` (no fixed `/EFI/BOOT/BOOTX64.EFI`); read into a bounded dynamic pool buffer | start of UBM |
 | `manifest` | exact canonical manifest bytes used for the decision | after signature verification |
 | `uki` | exact verified UKI buffer passed to `LoadImage` | immediately before `LoadImage` |
 
@@ -26,10 +28,15 @@ UBM (`ubm/src/bin/ubm.rs`, build `ubm-p6-1`) locates
   and `UOS_BOOT_EVENT ... event=measure pcr=8 label=<l> sha256=<hex> result=...`.
 - Expected PCR value: `PCR_i = SHA-256(PCR_{i-1} || digest_i)` starting from
   32 zero bytes.
-- Without a TPM: `UBM: tpm status=ABSENT policy=continue_unmeasured` and
-  `measure ... result=SKIPPED reason=TPM_ABSENT`; Secure Boot and signed
-  manifest checks still apply. Measurements are recorded, **not sealed**:
-  a TPM failure logs `result=FAIL` and does not stop the boot decision.
+- Production TPM policy is **required**: without a TPM UBM logs
+  `UBM: tpm status=ABSENT pcr=8 policy=fail_closed tpm_policy=required` and
+  fails closed with `E_TPM_REQUIRED_ABSENT`; a non-success
+  `HashLogExtendEvent` fails closed inside UBM with `E_TPM_MEASURE_FAILED`.
+  An explicit test-only Cargo feature `dev-optional-tpm` restores the old
+  log-and-continue behaviour (`policy=continue_unmeasured tpm_policy=optional`,
+  `measure ... result=SKIPPED reason=TPM_ABSENT`) for isolated QEMU controls.
+  Measurements are recorded, **not sealed**; remote attestation is still not
+  implemented.
 
 ## 2. PCR read-back and event-log reconciliation
 
@@ -45,12 +52,12 @@ the `measure ... result=OK` event ledger and compares it with the guest value.
 
 Scenario `p6_01_tpm_valid_pcr_match` (valid signed chain, TPM present):
 4 measured events (`ubm_policy`, `ubm_image`, `manifest`, `uki`), recomputed
-PCR 8 = guest PCR 8 = `cd09530997d375050e19ef5a98fab04ef02774ad08006f5d4e82c3c688c04b88`.
-
-Scenario `p6_02_changed_uki_changes_pcr` (different signed UKI with an extra
-command line argument): same flow, PCR 8 changes to
-`dbe8ade1115d7b9baf3e51164efa48fe3be5d8a5a2e15d24469931b307e908e1`.
-This shows that changing a boot file changes the measurement.
+PCR 8 equals the guest PCR 8 value. Scenario
+`p6_02_changed_uki_changes_pcr` (different signed UKI with an extra command
+line argument) uses the same flow and produces a different PCR 8 value. The
+exact values for the latest run are in
+`docs/phase-6/evidence/phase6-security-report.json`
+(`scenarios[].actual.tpm.expected_pcr8` / `actual_pcr8`).
 
 The harness also does a negative check: changing one digest in the parsed
 event ledger makes the recomputed PCR not match the recorded PCR.
@@ -59,28 +66,27 @@ event ledger makes the recomputed PCR not match the recorded PCR.
 
 | Scenario | Result |
 |---|---|
-| `p6_03_tpm_absent_control` — no `-tpmdev` | `UBM: tpm status=ABSENT`, all `measure ... SKIPPED`, guest prints `LINUX_TPM: pcr8=UNAVAILABLE`, valid chain still boots to userspace |
-| `p6_04_tpm_failure_injection` — swtpm killed after `UBM: start` appears on serial | TPM was `PRESENT`; first two measurements are `result=OK`; then `PCR_Extend` fails (`result=FAIL tcg2_status=0x8000000000000003`). UBM logs the failure and continues to entry validation/decision. Recovery happens one step later: `LoadImage` returns the same error status (`reason=LOAD_IMAGE_FAILED`) and UBM resets into recovery; UKI is not started; no panic, no hang. This is firmware `LoadImage` failure, not a UBM TPM policy (see Phase 6.1 audit F-01) |
+| `p6_03_tpm_absent_required` — production build, no `-tpmdev` | `UBM: tpm status=ABSENT pcr=8 policy=fail_closed tpm_policy=required`; UBM fails closed itself with `reason=E_TPM_REQUIRED_ABSENT` before manifest/entry processing; no userspace |
+| `p6_03b_optional_tpm_absent_control` — explicit `dev-optional-tpm` build, no `-tpmdev` | `policy=continue_unmeasured tpm_policy=optional`, all `measure ... SKIPPED reason=TPM_ABSENT`, guest prints `LINUX_TPM: pcr8=UNAVAILABLE`, valid chain boots to userspace |
+| `p6_04_tpm_failure_injection` — production build, swtpm killed after `UBM: start` appears on serial | TPM was `PRESENT`; after a `PCR_Extend` fails (`result=FAIL tcg2_status=...`), UBM fails closed itself with `reason=E_TPM_MEASURE_FAILED stage=measure` before entry validation or `LoadImage`; UKI is not started; no panic, no hang; `LOAD_IMAGE_FAILED` never appears |
+| `p6_16_self_image_unavailable` — explicit `dev-self-image-fail` fault-injection build | Self-image read fails; UBM logs `reason=E_SELF_IMAGE_UNAVAILABLE` and fails closed before manifest/entry processing |
 | PCR mismatch (verifier negative test) | tampered ledger detected: recomputed PCR != recorded PCR |
 | Tap `p6_01` / `p6_02` TPM present, Secure Boot on | 4 `result=OK` measurements, PCR match |
 
-TPM handling differs by condition: a TPM that is **absent** at firmware
-level lets UBM continue unmeasured (logged `ABSENT`/`SKIPPED`, `p6_03`). A
-TPM that is **present but fails a command** makes `measure()` log
-`result=FAIL` and does **not** stop UBM; in `p6_04`, UBM continued until
-`LoadImage` failed with the same status (`reason=LOAD_IMAGE_FAILED`),
-then reset into recovery. Earlier Phase 6 runs killed swtpm 0.7 s after
-QEMU start, so OVMF saw no TPM at all and boot continued; the harness now
-kills swtpm after the UBM banner, which injects a real mid-operation
-`PCR_Extend` failure. Killing swtpm before OVMF initialises the TPM could
-hang OVMF on slow CI runners, so the timing is tied to the serial banner.
-
-**Phase 6.1 audit correction (2026-12-30):** UBM has no explicit
-required/optional TPM policy and does not itself fail closed on TPM absence
-or on a failed measurement. The virtual-TPM results above stand, but the
-previous "UBM fails closed" wording was inaccurate. Required-TPM policy and
-fail-closed handling are blocker **F-01** in
+**Phase 6.1 audit correction (2026-12-30):** UBM had no explicit
+required/optional TPM policy and did not itself fail closed on TPM absence
+or on a failed measurement. In the old `p6_04`, UBM continued until
+`LoadImage` failed (`reason=LOAD_IMAGE_FAILED`); recovery came from firmware
+`LoadImage`, not a UBM policy. That was blocker **F-01** in
 [`pre-usb-security-and-release-audit.md`](pre-usb-security-and-release-audit.md).
+
+**Phase 6.2 remediation (build `ubm-p6-2`):** production builds now require
+the TPM and fail closed in UBM for TPM absence (`E_TPM_REQUIRED_ABSENT`), a
+failed `HashLogExtendEvent` (`E_TPM_MEASURE_FAILED`), and self-image
+unavailability (`E_SELF_IMAGE_UNAVAILABLE`). The old continue path exists
+only in the explicit `dev-optional-tpm` test build. The harness still kills
+swtpm after the UBM banner so the failure happens mid-operation. See the
+audit remediation section and the regenerated evidence logs.
 
 ## 4. Secure Boot vs Measured Boot vs Remote Attestation
 

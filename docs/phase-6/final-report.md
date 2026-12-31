@@ -78,19 +78,21 @@ Modified:
 | UEFI target build (`x86_64-unknown-uefi`) | PASS (`ubm.efi`, `ubm-payload.efi`) | harness logs + CI job |
 | GitHub Actions CI (run `52636392703`, commit `cce831f`) | **success**, all 5 jobs; OVMF suites ran, none skipped | `docs/phase-6/ci-validation.md` |
 
-Total QEMU runs in the final local regressions: 48 (13 Phase 6 + 22
-Phase 5 + 6 Secure Boot/UKI + 5 OVMF proof + 2 Ubuntu cases); all passed. Every scenario records ESP SHA-256 before/after
-(unchanged) and QEMU exit code (0; the unsigned-UBM firmware-reject case
-matches its 20 s timeout rule from Phase 4/5).
+Total QEMU runs in the Phase 6.2 remediation regressions: 51 (16 Phase 6 +
+22 Phase 5 + 6 Secure Boot/UKI + 5 OVMF proof + 2 Ubuntu cases); all passed.
+Every scenario records ESP SHA-256 before/after (unchanged) and QEMU exit
+code (0; the unsigned-UBM firmware-reject case matches its 20 s timeout rule
+from Phase 4/5). UBM build id for these runs is `ubm-p6-2`.
 
 ### Phase 6 scenario table
 
 | Scenario | QEMU rc | Manifest | UKI | TPM / PCR | Result |
 |---|---|---|---|---|---|
-| p6_01_tpm_valid_pcr_match | 0 | SIGNED | BOOTED | present, 4 events, PCR 8 match `cd095309...4b88` | PASS |
-| p6_02_changed_uki_changes_pcr | 0 | SIGNED | BOOTED | present, PCR 8 `dbe8ade1...08e1` ≠ baseline | PASS |
-| p6_03_tpm_absent_control | 0 | SIGNED | BOOTED | ABSENT/SKIPPED, guest `pcr8=UNAVAILABLE` | PASS |
-| p6_04_tpm_failure_injection | 0 | SIGNED | not started (recovery) | TPM PRESENT, swtpm killed after UBM start → 2×OK then `result=FAIL tcg2_status=0x8000000000000003`; UBM continues, then `LoadImage` fails with the same status → recovery (see Phase 6.1 F-01) | PASS |
+| p6_01_tpm_valid_pcr_match | 0 | SIGNED | BOOTED | production, `tpm_policy=required`, 4 events, PCR 8 match (value in report) | PASS |
+| p6_02_changed_uki_changes_pcr | 0 | SIGNED | BOOTED | production, PCR 8 differs from baseline (values in report) | PASS |
+| p6_03_tpm_absent_required | 0 | SIGNED (not reached) | not started | production, no TPM → UBM fails closed `E_TPM_REQUIRED_ABSENT` | PASS |
+| p6_03b_optional_tpm_absent_control | 0 | SIGNED | BOOTED | explicit `dev-optional-tpm` test build: ABSENT/SKIPPED, guest `pcr8=UNAVAILABLE` | PASS |
+| p6_04_tpm_failure_injection | 0 | SIGNED (not reached) | not started (recovery) | production, TPM PRESENT, swtpm killed after UBM start → `result=FAIL tcg2_status=...`, UBM fails closed itself `E_TPM_MEASURE_FAILED` before `LoadImage` (`LOAD_IMAGE_FAILED` never appears) | PASS |
 | p6_05_manifest_rollback_rejected | 0 | REJECTED `E_MANIFEST_ROLLBACK` | not started | n/a | PASS |
 | p6_06_revoked_key_rejected | 0 | REJECTED `E_MANIFEST_UNKNOWN_KEY` | not started | n/a | PASS |
 | p6_07_rotated_key_accepted | 0 | SIGNED (key `new`) | BOOTED | n/a | PASS |
@@ -100,8 +102,10 @@ matches its 20 s timeout rule from Phase 4/5).
 | p6_11_config_missing | 0 | ABSENT (`E_CONFIG_NOT_FOUND`) | not started | n/a | PASS |
 | p6_12_config_too_large | 0 | REJECTED `E_MANIFEST_TOO_LARGE` | not started | n/a | PASS |
 | p6_13_recovery_request_rogue_uki | 0 | SIGNED, firmware rejects UKI | REJECTED | n/a | PASS |
-| Ubuntu guest (`p6_14`) | 0 | SIGNED serial=7 | BOOTED Ubuntu 24.04.5 | present, PCR 8 `8c9b9039...6c2c` match | PASS |
-| Ubuntu corrupt rootfs (`p6_15`) | 0 | SIGNED serial=7 | kernel fails before userspace | absent | PASS |
+| p6_16_self_image_unavailable | 0 | SIGNED (not reached) | not started | explicit `dev-self-image-fail` build: UBM fails closed `E_SELF_IMAGE_UNAVAILABLE` | PASS |
+| p6_17_unsigned_manifest_secureboot_unknown | 0 | UNSIGNED (not reached) | not started | production, Secure Boot `UNKNOWN` → UBM fails closed `E_SECUREBOOT_UNKNOWN`; no `legacy_allowed` | PASS |
+| Ubuntu guest (`p6_14`) | 0 | SIGNED serial=7 | BOOTED Ubuntu 24.04.5 | present, PCR 8 match (value in report) | PASS |
+| Ubuntu corrupt rootfs (`p6_15`) | 0 | SIGNED serial=7 | kernel fails before userspace | present (required policy satisfied) | PASS |
 
 ### Input/output hashes (final runs)
 
@@ -205,6 +209,13 @@ manifest fallback / `SecureBoot=UNKNOWN`) are fixed and re-tested. See
 [`pre-usb-security-and-release-audit.md`](pre-usb-security-and-release-audit.md)
 and [`usb-boot-checklist.md`](usb-boot-checklist.md).**
 
+**Phase 6.2 remediation update (build `ubm-p6-2`):** F-01, F-02, F-03, F-05,
+F-06 and F-07 are fixed in code and covered by the tests above. The USB GO
+gate remains **LOCKED** until a green GitHub Actions run on the remediation
+commit and the owner's separate explicit approval; F-04 (cold-reset recovery
+design) and F-08 (no release/tag/`SHA256SUMS`) remain open process/design
+items. No real hardware was touched.
+
 The Phase 6 readiness statement was: YES for the boot-chain experiment only,
 and only with explicit owner approval.
 
@@ -217,9 +228,10 @@ Conditions before any attempt (none done in Phase 6):
    key; production keys are not in Git. If Secure Boot is left on with the
    Microsoft keys only, the test image must be signed with the owner's
    enrolled keys or Secure Boot must be handled by the owner (not by scripts).
-3. Capture BitLocker recovery key and firmware state first; keep the
-   unsigned legacy manifest path out of the production build (build with
-   Secure Boot on and a pinned trust list + min serial).
+3. Capture BitLocker recovery key and firmware state first; build with the
+   production defaults (no `dev-*` features, no `UBM_BUILD_TEST_MODE`), a
+   non-empty trust list and `UBM_MANIFEST_MIN_SERIAL >= 1`. The unsigned
+   legacy manifest path is compiled out by default.
 4. Real hardware identifiers (DMI/PCI/USB) and the first signed HCD record
    are still needed; all 16 Surface Book 2 features remain `untested`.
 5. USB test will not prove hardware TPM sealing/attestation; PCR 8 work is

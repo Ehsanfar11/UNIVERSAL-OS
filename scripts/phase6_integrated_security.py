@@ -13,9 +13,13 @@ Builds on the Phase 5 harness helpers and adds the Phase 6 checks:
   - TPM 2.0 measured boot through EFI_TCG2_PROTOCOL HashLogExtendEvent into
     PCR 8 (virtual swtpm), PCR read back from the guest kernel sysfs and
     compared with the event ledger recorded on the serial line
-  - no-TPM control (boot continues unmeasured, logged)
+  - required-TPM policy: absent TPM fails closed (E_TPM_REQUIRED_ABSENT);
+    explicit dev-optional-tpm control build boots unmeasured
   - changed boot file changes the PCR measurement
-  - TPM failure injection (swtpm killed mid-boot; boot must not hang/crash)
+  - TPM failure injection (swtpm killed mid-boot): UBM fails closed itself
+    with E_TPM_MEASURE_FAILED before LoadImage
+  - dynamic self-image measurement; missing self-image fails closed
+  - Secure Boot UNKNOWN / unsigned manifest fails closed (no legacy path)
   - negative check: a tampered event ledger must not match the PCR
 
 No real hardware is touched. Test keys and TPM state stay in /tmp.
@@ -90,14 +94,28 @@ def entry_line(**kw) -> str:
     return " ".join(parts)
 
 
-def build_ubm(trust: str, min_serial: int) -> bytes:
+def build_ubm(trust: str, min_serial: int, features: tuple[str, ...] = (),
+              test_mode: bool = False) -> bytes:
+    """Build UBM for an isolated QEMU test.
+
+    Production policy features stay off unless a test explicitly requests a
+    dev-* feature. `dev-legacy-serial` is always enabled here so the QEMU
+    serial log has line breaks; it is a logging-only feature and does not
+    relax any security check.
+    """
     build_env = os.environ.copy()
     build_env["PATH"] = os.pathsep.join([str(Path.home() / ".cargo" / "bin"), build_env.get("PATH", "")])
     build_env["UBM_MANIFEST_TRUST"] = trust
     build_env["UBM_MANIFEST_MIN_SERIAL"] = str(min_serial)
+    if test_mode:
+        build_env["UBM_BUILD_TEST_MODE"] = "1"
+    else:
+        build_env.pop("UBM_BUILD_TEST_MODE", None)
+    feats = ["dev-legacy-serial", *features]
     b = subprocess.run(
         [CARGO, "build", "--release", "--target", "x86_64-unknown-uefi",
-         "--manifest-path", str(REPO / "ubm" / "Cargo.toml")],
+         "--manifest-path", str(REPO / "ubm" / "Cargo.toml"),
+         "--features", ",".join(feats)],
         env=build_env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
     )
     if b.returncode != 0 or not UBM_ELF.exists():
@@ -274,19 +292,28 @@ def main() -> int:
 
     trust_base = f"{KEY_OLD}:{mkeys['old']['pub_hex']},{KEY_NEW}:{mkeys['new']['pub_hex']}"
     trust_revoked = f"{KEY_NEW}:{mkeys['new']['pub_hex']}"
-    print("== build UBM (trust old+new, min serial 5) ==")
+    print("== build UBM (production policy: required TPM, signed manifest, trust old+new, min serial 5) ==")
     ubm_base = build_ubm(trust_base, MIN_SERIAL)
     print("== build UBM (key 'old' revoked: trust new only, min serial 5) ==")
     ubm_revoked = build_ubm(trust_revoked, MIN_SERIAL)
+    print("== build UBM (dev-optional-tpm control: explicit test feature) ==")
+    ubm_opt_tpm = build_ubm(trust_base, MIN_SERIAL, features=("dev-optional-tpm",))
+    print("== build UBM (dev-self-image-fail fault injection: explicit test feature) ==")
+    ubm_self_fail = build_ubm(trust_base, MIN_SERIAL, features=("dev-self-image-fail",))
 
     vars_enrolled = WORK / "vars-enrolled.fd"
     sbp.make_enrolled_vars(tools, keys, vars_enrolled)
-    ubm_base_signed = WORK / "ubm-base-signed.efi"
-    (WORK / "ubm-base.efi").write_bytes(ubm_base)
-    sbp.sbsign(tools, keydir, "db", WORK / "ubm-base.efi", ubm_base_signed)
-    ubm_revoked_signed = WORK / "ubm-revoked-signed.efi"
-    (WORK / "ubm-revoked.efi").write_bytes(ubm_revoked)
-    sbp.sbsign(tools, keydir, "db", WORK / "ubm-revoked.efi", ubm_revoked_signed)
+
+    def sign_ubm(name: str, data: bytes) -> bytes:
+        (WORK / f"{name}.efi").write_bytes(data)
+        signed = WORK / f"{name}-signed.efi"
+        sbp.sbsign(tools, keydir, "db", WORK / f"{name}.efi", signed)
+        return signed.read_bytes()
+
+    ubm_base_signed_bytes = sign_ubm("ubm-base", ubm_base)
+    ubm_revoked_signed_bytes = sign_ubm("ubm-revoked", ubm_revoked)
+    ubm_opt_tpm_signed_bytes = sign_ubm("ubm-opt-tpm", ubm_opt_tpm)
+    ubm_self_fail_signed_bytes = sign_ubm("ubm-self-fail", ubm_self_fail)
 
     print("== build test userspace and UKI variants ==")
     ukis = lu.build_uki_set(env, WORK / "uki", keydir)
@@ -308,8 +335,11 @@ def main() -> int:
         return entry_line(**kw)
 
     files = {
-        "ubm_base": ubm_base_signed.read_bytes(),
-        "ubm_revoked": ubm_revoked_signed.read_bytes(),
+        "ubm_base": ubm_base_signed_bytes,
+        "ubm_base_raw": ubm_base,
+        "ubm_revoked": ubm_revoked_signed_bytes,
+        "ubm_opt_tpm": ubm_opt_tpm_signed_bytes,
+        "ubm_self_fail": ubm_self_fail_signed_bytes,
         "uki_valid": uki_valid,
         "uki_alt": uki_alt,
         "uki_recovery_rogue": uki_recovery_rogue_bytes,
@@ -339,29 +369,44 @@ def main() -> int:
                                "LINUX_TPM: pcr8=", "LINUX_USERS: REACHED"],
             "expect_absent": ["UBM: recovery status="],
         },
-        "p6_03_tpm_absent_control": {
-            "description": "no TPM device: UBM logs ABSENT/SKIPPED and still boots the valid chain",
+        "p6_03_tpm_absent_required": {
+            "description": "production build, no TPM device: UBM fails closed with E_TPM_REQUIRED_ABSENT",
             "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
             "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], MIN_SERIAL),
+            "sign_key": "old", "expect_userspace": False,
+            "expect_present": ["UBM: tpm status=ABSENT",
+                               "policy=fail_closed tpm_policy=required",
+                               "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_TPM_REQUIRED_ABSENT",
+                               "UBM: exit action=reset_cold mode=recovery"],
+            "expect_absent": ["continue_unmeasured", "UBM: measure pcr=8 label=ubm_policy sha256=",
+                              "UBM: entry id=", "LINUX_USERS:", "Run /init as init process"],
+        },
+        "p6_03b_optional_tpm_absent_control": {
+            "description": "explicit dev-optional-tpm test build: logs ABSENT/SKIPPED and boots the valid chain",
+            "tpm": "absent", "ubm": "ubm_opt_tpm", "uki": "uki_valid",
+            "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], MIN_SERIAL),
             "sign_key": "old", "expect_userspace": True,
-            "expect_present": ["UBM: tpm status=ABSENT policy=continue_unmeasured",
+            "expect_present": ["UBM: tpm status=ABSENT policy=continue_unmeasured tpm_policy=optional",
                                "result=SKIPPED reason=TPM_ABSENT",
                                "LINUX_TPM: pcr8=UNAVAILABLE", "LINUX_USERS: REACHED"],
             "expect_absent": ["UBM: measure pcr=8 label=ubm_policy sha256=", "UBM: recovery status="],
         },
         "p6_04_tpm_failure_injection": {
-            "description": "swtpm killed after UBM starts: TPM command fails, UBM fails closed into recovery",
+            "description": "swtpm killed after UBM starts: UBM fails closed itself with E_TPM_MEASURE_FAILED",
             "tpm": "fail", "ubm": "ubm_base", "uki": "uki_valid",
             "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], MIN_SERIAL),
             "sign_key": "old", "expect_userspace": False, "tpm_failure": True,
-            "expect_present": ["UBM: start build=ubm-p6-1", "UBM: tpm status=PRESENT",
+            "expect_present": ["UBM: start build=ubm-p6-2", "UBM: tpm status=PRESENT",
+                               "policy=measure_and_log tpm_policy=required",
                                "result=FAIL tcg2_status=",
+                               "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_TPM_MEASURE_FAILED",
                                "UBM: exit action=reset_cold mode=recovery"],
-            "expect_absent": ["UBM_PANIC", "LINUX_USERS: REACHED", "Run /init as init process"],
+            "expect_absent": ["UBM_PANIC", "LINUX_USERS: REACHED", "Run /init as init process",
+                              "LOAD_IMAGE_FAILED"],
         },
         "p6_05_manifest_rollback_rejected": {
             "description": "validly signed manifest with serial 2 below pinned minimum 5 is rejected",
-            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "tpm": "present", "ubm": "ubm_base", "uki": "uki_valid",
             "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], 2),
             "sign_key": "old", "expect_userspace": False,
             "expect_present": ["UBM: manifest status=REJECTED reason=E_MANIFEST_ROLLBACK",
@@ -371,7 +416,7 @@ def main() -> int:
         },
         "p6_06_revoked_key_rejected": {
             "description": "manifest signed with revoked key 'old' rejected by UBM pinned to key 'new'",
-            "tpm": "absent", "ubm": "ubm_revoked", "uki": "uki_valid",
+            "tpm": "present", "ubm": "ubm_revoked", "uki": "uki_valid",
             "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], MIN_SERIAL),
             "sign_key": "old", "expect_userspace": False,
             "expect_present": ["UBM: manifest status=REJECTED reason=E_MANIFEST_UNKNOWN_KEY",
@@ -380,7 +425,7 @@ def main() -> int:
         },
         "p6_07_rotated_key_accepted": {
             "description": "rotated key 'new' accepted under the two-key trust list",
-            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "tpm": "present", "ubm": "ubm_base", "uki": "uki_valid",
             "cfg": manifest_text(KEY_NEW, [valid_entry(uki_valid)], MIN_SERIAL),
             "sign_key": "new", "expect_userspace": True,
             "expect_present": [f"key_id={KEY_NEW} serial={MIN_SERIAL} entries=1 sig=VALID",
@@ -389,7 +434,7 @@ def main() -> int:
         },
         "p6_08_path_traversal_rejected": {
             "description": "loader path with '..' rejected as E_BAD_LOADER_PATH even when signed",
-            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "tpm": "present", "ubm": "ubm_base", "uki": "uki_valid",
             "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid, loader="/EFI/UniversalOS/../BOOT/BOOTX64.EFI")], MIN_SERIAL),
             "sign_key": "old", "expect_userspace": False,
             "expect_present": ["result=INVALID reason=E_BAD_LOADER_PATH",
@@ -399,7 +444,7 @@ def main() -> int:
         },
         "p6_09_priority_out_of_range": {
             "description": "entry priority 1001 rejected (E_PRIORITY_OUT_OF_RANGE), recovery",
-            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "tpm": "present", "ubm": "ubm_base", "uki": "uki_valid",
             "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid, priority=1001)], MIN_SERIAL),
             "sign_key": "old", "expect_userspace": False,
             "expect_present": ["UBM: manifest status=REJECTED reason=E_MANIFEST_CONTENT code=E_PRIORITY_OUT_OF_RANGE",
@@ -408,7 +453,7 @@ def main() -> int:
         },
         "p6_10_replaced_boot_file_hash_mismatch": {
             "description": "ESP boot file replaced after manifest signing: hash mismatch rejected",
-            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_alt",
+            "tpm": "present", "ubm": "ubm_base", "uki": "uki_alt",
             "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], MIN_SERIAL),
             "sign_key": "old", "expect_userspace": False,
             "expect_present": ["result=INVALID reason=E_HASH_MISMATCH",
@@ -417,7 +462,7 @@ def main() -> int:
         },
         "p6_11_config_missing": {
             "description": "manifest file missing: fail-closed recovery (E_CONFIG_NOT_FOUND)",
-            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "tpm": "present", "ubm": "ubm_base", "uki": "uki_valid",
             "cfg": None, "sign_key": None, "expect_userspace": False,
             "expect_present": ["UBM: config status=MISSING path=/EFI/UniversalOS/ubm.cfg reason=E_CONFIG_NOT_FOUND",
                                "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=CONFIG_MISSING",
@@ -426,7 +471,7 @@ def main() -> int:
         },
         "p6_12_config_too_large": {
             "description": "signed manifest larger than 16 KiB rejected (E_MANIFEST_TOO_LARGE)",
-            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_valid",
+            "tpm": "present", "ubm": "ubm_base", "uki": "uki_valid",
             "cfg": huge_manifest, "sign_key": "old", "expect_userspace": False,
             "expect_present": ["UBM: manifest status=REJECTED reason=E_MANIFEST_TOO_LARGE",
                                "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_MANIFEST_TOO_LARGE"],
@@ -434,12 +479,39 @@ def main() -> int:
         },
         "p6_13_recovery_request_rogue_uki": {
             "description": "uos.recovery=1 UKI signed outside db is still rejected by firmware",
-            "tpm": "absent", "ubm": "ubm_base", "uki": "uki_recovery_rogue",
+            "tpm": "present", "ubm": "ubm_base", "uki": "uki_recovery_rogue",
             "cfg": manifest_text(KEY_OLD, [valid_entry(uki_recovery_rogue_bytes)], MIN_SERIAL),
             "sign_key": "old", "expect_userspace": False,
             "expect_present": ["UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_SECURE_BOOT_VERIFICATION_FAILED stage=load_image",
                                "UBM: exit action=reset_cold mode=recovery"],
             "expect_absent": ["UOS_RECOVERY:", "LINUX_USERS:", "UOS_INIT: early initramfs pid=1"],
+        },
+        "p6_16_self_image_unavailable": {
+            "description": "fault-injected missing UBM self-image path: strict recovery E_SELF_IMAGE_UNAVAILABLE",
+            "tpm": "present", "ubm": "ubm_self_fail", "uki": "uki_valid",
+            "cfg": manifest_text(KEY_OLD, [valid_entry(uki_valid)], MIN_SERIAL),
+            "sign_key": "old", "expect_userspace": False,
+            "expect_present": ["UBM: tpm status=PRESENT",
+                               "reason=E_SELF_IMAGE_UNAVAILABLE",
+                               "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_SELF_IMAGE_UNAVAILABLE",
+                               "UBM: exit action=reset_cold mode=recovery"],
+            "expect_absent": ["result=SKIPPED", "UBM: entry id=", "LINUX_USERS:",
+                              "Run /init as init process"],
+        },
+        "p6_17_unsigned_manifest_secureboot_unknown": {
+            "description": "production build, Secure Boot UNKNOWN + unsigned manifest: fail closed, no legacy path",
+            "tpm": "absent", "secure_boot": False, "ubm": "ubm_base_raw", "uki": "uki_valid",
+            "cfg": "entry id=linux-uki os=linux mode=native strategy=chainload_signed "
+                   "loader=/EFI/UniversalOS/loaders/linux-uki.efi "
+                   f"sha256={sha256_bytes(uki_valid)} priority=10 enabled=true\n",
+            "sign_key": None, "expect_userspace": False,
+            "expect_present": ["UBM: secureboot status=UNKNOWN",
+                               "UBM: secureboot policy=fail_closed reason=E_SECUREBOOT_UNKNOWN",
+                               "UBM: recovery status=NO_VALID_BOOT_ENTRY reason=E_SECUREBOOT_UNKNOWN",
+                               "UBM: exit action=reset_cold mode=recovery"],
+            "expect_absent": ["legacy_allowed", "dev_unsigned_manifest", "UBM: tpm status=",
+                              "UBM: manifest status=UNSIGNED", "UBM: entry id=",
+                              "LINUX_USERS:", "Run /init as init process"],
         },
     }
 
@@ -460,8 +532,10 @@ def main() -> int:
             sig = p5.sign_manifest_text(env, mk["key"], spec["cfg"], sig_path)
         img = p5.make_esp(tools, case_dir, esp_files, spec["cfg"], sig)
         before = sha256_file(img)
+        secure_boot = spec.get("secure_boot", True)
+        vars_for_case = vars_enrolled if secure_boot else Path(tools.ovmf_vars_plain)
         rc, log, note, tpm_info = run_qemu(
-            tools, case_dir, img, True, vars_enrolled, 180, tpm_mode=spec["tpm"]
+            tools, case_dir, img, secure_boot, vars_for_case, 180, tpm_mode=spec["tpm"]
         )
         after = sha256_file(img)
         log_path = EVIDENCE / f"{name}.serial.log"
@@ -499,12 +573,12 @@ def main() -> int:
         if name == "p6_01_tpm_valid_pcr_match" and pcr["actual_pcr8"]:
             pcr_by_scenario["baseline"] = pcr["actual_pcr8"]
         if spec.get("tpm_failure"):
-            # Accept either ABSENT (TPM disabled by firmware) or measure FAIL
-            # (TPM present but command failed); the boot must still complete.
-            failure_seen = ("UBM: tpm status=ABSENT" in log) or ("result=FAIL tcg2_status=" in log) \
-                or ("result=FAIL tpm_status=" in log)
+            # Required-TPM production build: a failed HashLogExtendEvent must
+            # make UBM fail closed itself (not rely on a later firmware error).
+            failure_seen = ("result=FAIL tcg2_status=" in log) \
+                and ("reason=E_TPM_MEASURE_FAILED" in log)
             if not failure_seen:
-                problems.append("no TPM failure/absence evidence in serial log")
+                problems.append("no UBM TPM fail-closed evidence in serial log")
 
         # Negative check: tampered ledger must NOT match the recorded PCR.
         if spec.get("expect_pcr") and pcr["actual_pcr8"]:
@@ -573,6 +647,8 @@ def main() -> int:
         "date_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "environment": "QEMU 8.2.2 + OVMF 2024.02 (TCG) + swtpm (virtual TPM 2.0); no real hardware",
         "min_manifest_serial_pinned": MIN_SERIAL,
+        "production_tpm_policy": "required",
+        "production_secureboot_policy": "ENABLED required; signed manifest required",
         "manifest_trust_base": trust_base,
         "manifest_trust_revoked": trust_revoked,
         "tpm_note": (
