@@ -280,12 +280,14 @@ Findings:
 - **F-06 (Medium):** floating Action tags and `stable` Rust in CI (see
   section 2).
 - **F-07 (Medium):** no `cargo-audit` CI gate (see section 2).
-- **F-08 (Low/process) — resolved 2026-12-31:** no release, tag or
-  `SHA256SUMS` existed at audit time. The first tagged source snapshot
-  `v0.6.0-phase6` is now published as an experimental virtual-environment
-  snapshot with attached `SHA256SUMS` for the generated source archives,
-  and is labelled as not hardware validation. Evidence artifacts still
-  expire in 90 days, so rebuild from the tagged source for permanent proof.
+- **F-08 (Low/process) — pending publication (2026-12-31):** no release,
+  tag or `SHA256SUMS` exists yet. The first tagged source snapshot
+  `v0.6.0-phase6` is prepared as an experimental virtual-environment
+  snapshot with a planned attached `SHA256SUMS` for the generated source
+  archives, labelled as not hardware validation. Publication is blocked on
+  the owner merging PR #1 and creating the tag/release; evidence artifacts
+  still expire in 90 days, so rebuild from the tagged source for permanent
+  proof.
 - `.gitignore` did not ignore key/certificate extensions; this audit adds
   ignore patterns for them. This is not a security boundary; the content
   scan remains the gate.
@@ -301,7 +303,7 @@ Findings:
 | F-05 | Medium | Anti-rollback / build | Empty trust list, `MIN_SERIAL=0` and duplicate key IDs accepted silently at build time | **Fixed** — build fails closed unless `UBM_BUILD_TEST_MODE=1` |
 | F-06 | Medium | Supply chain | CI Actions use floating tags; `stable` Rust in CI | **Fixed** — Actions pinned to full commit SHAs; Rust pinned to 1.75.0; pip pinned |
 | F-07 | Medium | Dependencies | `cargo-audit` not in CI; scan is one-off | **Fixed** — `cargo-audit` 0.23.0 CI job with SHA-256-verified binary |
-| F-08 | Low | Release | No release/tag/`SHA256SUMS`; CI artifacts expire | **Closed** — tag/release `v0.6.0-phase6` (experimental snapshot) with `SHA256SUMS`; not hardware validation |
+| F-08 | Low | Release | No release/tag/`SHA256SUMS`; CI artifacts expire | **Pending publication** — `v0.6.0-phase6` prepared; owner must merge PR #1 then create tag/release with `SHA256SUMS` (not hardware validation) |
 
 Verified controls (no blocker):
 
@@ -381,12 +383,14 @@ and a green GitHub Actions run on the remediation commit. The detailed
 results and commit are in section 10.
 
 **Release decision:** do not label `v0.6.0-phase6` as production-ready or
-hardware-validated. The tag/release `v0.6.0-phase6` is published as
+hardware-validated. The tag/release `v0.6.0-phase6` is prepared as
 **"v0.6.0-phase6 — Experimental Virtual-Environment Snapshot (NOT for real
-USB / Surface Book 2 hardware yet)"** with attached `SHA256SUMS` for the
-source archives and no keys, EFI binaries or disk images. F-08 is closed by
-this source-only release; F-04 and the five manual hardware checks remain
-open, and the hardware GO gate stays LOCKED.
+USB / Surface Book 2 hardware yet)"** with planned attached `SHA256SUMS` for
+the source archives and no keys, EFI binaries or disk images. Publication
+still needs the owner to merge PR #1 (verified cleanly mergeable, LICENSE
+preserved) and create the annotated tag/release. F-08 stays pending until
+that publication; F-04 and the five manual hardware checks remain open, and
+the hardware GO gate stays LOCKED.
 
 ## 9. Documentation corrections made by this audit
 
@@ -476,8 +480,11 @@ done):
    checklist and a separate explicit owner approval.
 
 No binary, private key, certificate, EFI image or secret was added to the
-repository. The first tagged source snapshot `v0.6.0-phase6` was published
-on 2026-12-31 as an experimental virtual-environment snapshot with attached
-`SHA256SUMS`; F-08 is closed, while F-04 (recovery/reset-loop design) and
-the five manual Surface Book 2 hardware checks remain open and the hardware
-GO gate stays **LOCKED**.
+repository. PR #1 is verified cleanly mergeable with `main` and preserves
+`LICENSE`; CI run `52943536260` on commit `6b2a67c` passed 6/6 jobs. The
+`v0.6.0-phase6` source snapshot is prepared for publication, but no tag or
+release exists yet because the connected GitHub app cannot write tags,
+releases or merges. The owner must merge PR #1, confirm green CI on `main`,
+then create the annotated tag and release with `SHA256SUMS`. F-08 stays
+pending; F-04 (recovery/reset-loop design) and the five manual Surface Book
+2 hardware checks remain open and the hardware GO gate stays **LOCKED**.

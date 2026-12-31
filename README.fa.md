@@ -147,7 +147,7 @@ USB واقعی یا Surface Book 2 مجاز نیست. F-04 (Recovery فقط با
 
 ## دانلود و انتشار
 
-- آخرین نسخه مبدأ با تگ (آزمایشی، محیط مجازی): <https://github.com/Ehsanfar11/UNIVERSAL-OS/releases/tag/v0.6.0-phase6>
+- نسخه مبدأ `v0.6.0-phase6` (آماده انتشار؛ در انتظار ادغام PR #1 و انتشار توسط مالک)
 - سورس (ZIP): <https://github.com/Ehsanfar11/UNIVERSAL-OS/archive/refs/heads/main.zip>
 - صفحه Releaseها: <https://github.com/Ehsanfar11/UNIVERSAL-OS/releases>
 - Artifactهای CI (گزارش‌ها، لاگ سریال، نسخه ابزارها): <https://github.com/Ehsanfar11/UNIVERSAL-OS/actions>

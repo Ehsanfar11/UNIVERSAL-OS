@@ -30,18 +30,19 @@ The CI workflow uploads these artifacts for every run:
 - `ovmf-evidence` — serial logs and JSON reports for Phase 4, 5 and 6;
 - `linux-uki-build-report` — UKI/initramfs build report with hashes.
 
-Release status (2026-12-31): the first tagged source snapshot is
-[`v0.6.0-phase6`](https://github.com/Ehsanfar11/UNIVERSAL-OS/releases/tag/v0.6.0-phase6),
-published as **"v0.6.0-phase6 — Experimental Virtual-Environment Snapshot
-(NOT for real USB / Surface Book 2 hardware yet)"**. The release attaches the
-generated source archives and a `SHA256SUMS` file only; it contains no
+Release status (2026-12-31): **no tag or GitHub Release exists yet.** The
+first tagged source snapshot `v0.6.0-phase6` is prepared as
+**"v0.6.0-phase6 — Experimental Virtual-Environment Snapshot (NOT for real
+USB / Surface Book 2 hardware yet)"**. It is pending the owner merging PR #1
+into `main` (verified cleanly mergeable with LICENSE preserved) and a green
+CI run on `main`, then creating the annotated tag and releasing source
+archives with an attached `SHA256SUMS` file. The release must contain no
 compiled/signed `.efi` binaries, disk images, certificates or private keys.
 Phase 6.1 blockers F-01/F-02/F-03 are fixed in the Phase 6.2 remediation
-(UBM build `ubm-p6-2`), and CI run `52874395152` on commit `4a51c6b` passed
-6/6 jobs including `cargo-audit` 0.23.0 with 0 vulnerabilities. **The
-Surface Book 2 USB GO gate stays LOCKED**: F-04 (reset-loop recovery
-limitation) and the five manual Surface Book 2 hardware checks remain open.
-See
+(UBM build `ubm-p6-2`); CI run `52943536260` on commit `6b2a67c` passed 6/6
+jobs including `cargo-audit` 0.23.0 with 0 vulnerabilities. **The Surface
+Book 2 USB GO gate stays LOCKED**: F-04 (reset-loop recovery limitation) and
+the five manual Surface Book 2 hardware checks remain open. See
 [`docs/phase-6/pre-usb-security-and-release-audit.md`](docs/phase-6/pre-usb-security-and-release-audit.md)
 and [`docs/phase-6/usb-boot-checklist.md`](docs/phase-6/usb-boot-checklist.md).
 
@@ -49,16 +50,16 @@ Release assets must stay source/text/JSON/log or provenance only. Never
 attach private keys, certificates, test keys or pre-signed EFI images. The
 release page URL above is the single download page for those assets.
 
-وضعیت انتشار (۲۰۲۶-۱۲-۳۱): اولین نسخه مبدأ با تگ
-[`v0.6.0-phase6`](https://github.com/Ehsanfar11/UNIVERSAL-OS/releases/tag/v0.6.0-phase6)
-با عنوان «نسخه آزمایشی محیط مجازی (هنوز برای USB واقعی یا Surface Book 2
-مناسب نیست)» منتشر شد. این Release فقط آرشیوهای مبدأ و فایل `SHA256SUMS` را
-پیوست می‌کند و هیچ باینری EFI امضاشده، تصویر دیسک، گواهی یا کلید خصوصی ندارد.
+وضعیت انتشار (۲۰۲۶-۱۲-۳۱): هنوز هیچ تگ یا GitHub Release ساخته نشده است.
+نسخه مبدأ `v0.6.0-phase6` با عنوان «نسخه آزمایشی محیط مجازی (هنوز برای USB
+واقعی یا Surface Book 2 مناسب نیست)» آماده انتشار است و منتظر ادغام PR #1 در
+`main` توسط مالک (بدون تعارض با LICENSE) و سبز شدن CI روی `main` است. پس از آن
+تگ annotate و Release با آرشیوهای مبدأ و فایل `SHA256SUMS` ساخته می‌شود.
 یافته‌های F-01/F-02/F-03 در بازسازی فاز ۶.۲ (UBM build `ubm-p6-2`) رفع شده‌اند و
-اجرای CI با شناسه `52874395152` روی کامیت `4a51c6b` هر ۶ کار را با موفقیت گذراند
+اجرای CI با شناسه `52943536260` روی کامیت `6b2a67c` هر ۶ کار را با موفقیت گذراند
 (شامل `cargo-audit` 0.23.0 با ۰ آسیب‌پذیری). **دروازه GO برای Surface Book 2
-همچنان بسته است**: F-04 (محدودیت Recovery با ریست سرد) و پنج بررسی دستی سخت‌افزار
-Surface Book 2 باز هستند. راهنما:
+همچنان بسته است**: F-04 و پنج بررسی دستی سخت‌افزار Surface Book 2 باز هستند.
+راهنما:
 [`docs/phase-6/pre-usb-security-and-release-audit.md`](docs/phase-6/pre-usb-security-and-release-audit.md)
 و [`docs/phase-6/usb-boot-checklist.md`](docs/phase-6/usb-boot-checklist.md).
 هرگز کلید خصوصی، گواهی، کلید تست یا تصویر EFI امضاشده را پیوست نکنید.

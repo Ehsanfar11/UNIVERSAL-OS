@@ -3,9 +3,10 @@
 Status: **NOT ACTIVE — the GO gate is LOCKED.** Phase 6.1 blockers F-01,
 F-02 and F-03 are fixed in code (UBM build `ubm-p6-2`); unit tests, Python
 integration suites, `cargo clippy`, `cargo audit` and GitHub Actions runs
-`52873073873` (remediation commit `50db71b`) and `52874395152` (commit
-`4a51c6b`, 6/6 jobs green) are green. The experimental source snapshot
-`v0.6.0-phase6` is published, but it is **not** cleared for hardware. F-04
+`52873073873` (remediation commit `50db71b`), `52874395152` (commit
+`4a51c6b`, 6/6 jobs green) and `52943536260` (commit `6b2a67c`, 6/6 jobs
+green) are green. The experimental source snapshot `v0.6.0-phase6` is
+prepared but not yet tagged; it is **not** cleared for hardware. F-04
 (recovery/reset-loop note) and the five manual hardware checks below remain
 open. The checklist stays inactive until the owner gives a separate
 explicit written approval for the named device and date and all manual

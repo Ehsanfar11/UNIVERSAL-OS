@@ -45,10 +45,10 @@ local Phase 6.2 verification on the same code passed 102 workspace Rust tests,
 16/16 Phase 6 scenarios, 22/22 Phase 5 scenarios, 6/6 Secure Boot + UKI
 scenarios, 5/5 OVMF proof scenarios, and the Ubuntu 24.04 base guest test.
 
-The first tagged source snapshot is
-[v0.6.0-phase6](https://github.com/Ehsanfar11/UNIVERSAL-OS/releases/tag/v0.6.0-phase6),
-published as an experimental virtual-environment snapshot only. See
-[DOWNLOAD.md](DOWNLOAD.md) for release assets and checksums.
+The first tagged source snapshot `v0.6.0-phase6` is prepared as an
+experimental virtual-environment snapshot only. Publication is pending the
+owner merging PR #1 and a green CI run on `main`; no tag or GitHub Release
+exists yet. See [DOWNLOAD.md](DOWNLOAD.md) for release assets and checksums.
 
 ## Architecture Overview
 
@@ -211,8 +211,8 @@ them one at a time. Expected evidence is written under
   download rules.
 - [Releases](https://github.com/Ehsanfar11/UNIVERSAL-OS/releases) — tagged
   source snapshots and `SHA256SUMS`.
-- [v0.6.0-phase6](https://github.com/Ehsanfar11/UNIVERSAL-OS/releases/tag/v0.6.0-phase6)
-  — experimental virtual-environment snapshot, NOT for real hardware.
+- `v0.6.0-phase6` — prepared experimental virtual-environment snapshot,
+  NOT for real hardware; pending owner merge and publication.
 - [GitHub Actions](https://github.com/Ehsanfar11/UNIVERSAL-OS/actions) —
   CI runs and evidence artifacts.
 - [README.fa.md](README.fa.md) — Persian overview.
